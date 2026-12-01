@@ -137,3 +137,24 @@ export const IconUpload = (p) => (
     <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
   </Svg>
 );
+export const IconChart = (p) => (
+  <Svg {...p}>
+    <path d="M4 20V10M10 20V4M16 20v-7M21 20H3" />
+  </Svg>
+);
+export const IconCard = (p) => (
+  <Svg {...p}>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="M3 10h18M7 15h4" />
+  </Svg>
+);
+export const IconMegaphone = (p) => (
+  <Svg {...p}>
+    <path d="M4 10v4h3l6 4V6L7 10H4zM17 9a4 4 0 0 1 0 6" />
+  </Svg>
+);
+export const IconChat = (p) => (
+  <Svg {...p}>
+    <path d="M4 5h16v11H9l-5 4V5z" />
+  </Svg>
+);

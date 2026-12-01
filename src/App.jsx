@@ -25,6 +25,15 @@ import Receipts from "./pages/Receipts.jsx";
 import ReceiptEditor from "./pages/ReceiptEditor.jsx";
 import Customers from "./pages/Customers.jsx";
 import Settings from "./pages/Settings.jsx";
+import AdminLayout from "./admin/AdminLayout.jsx";
+import AdminOverview from "./admin/pages/Overview.jsx";
+import AdminUsers from "./admin/pages/Users.jsx";
+import AdminSubscriptions from "./admin/pages/Subscriptions.jsx";
+import AdminTemplates from "./admin/pages/Templates.jsx";
+import AdminRevenue from "./admin/pages/Revenue.jsx";
+import AdminAds from "./admin/pages/Ads.jsx";
+import AdminSupport from "./admin/pages/Support.jsx";
+import AdminSiteSettings from "./admin/pages/SiteSettings.jsx";
 
 /** Signed-out visitors go to sign in, remembering where they were headed. */
 function Protected() {
@@ -80,6 +89,16 @@ export default function App() {
               <Route path="customers" element={<Customers />} />
               <Route path="templates" element={<Templates inApp />} />
               <Route path="settings" element={<Settings />} />
+            </Route>
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminOverview />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="subscriptions" element={<AdminSubscriptions />} />
+              <Route path="templates" element={<AdminTemplates />} />
+              <Route path="revenue" element={<AdminRevenue />} />
+              <Route path="ads" element={<AdminAds />} />
+              <Route path="support" element={<AdminSupport />} />
+              <Route path="settings" element={<AdminSiteSettings />} />
             </Route>
           </Route>
 

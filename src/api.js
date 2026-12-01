@@ -1,6 +1,9 @@
 const BASE =
   import.meta.env.VITE_API_URL || "https://harq-api.onrender.com/api/v1";
 
+/** API root, e.g. https://harq-api.onrender.com/api/v1 */
+export const API_BASE = BASE;
+
 export class ApiError extends Error {
   constructor(status, error) {
     super(error?.message || "Something went wrong");

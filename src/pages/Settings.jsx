@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { request } from "../api.js";
 import { useAuth } from "../AuthContext.jsx";
-import { CURRENCIES } from "../lib.js";
+import { CURRENCIES, planCodeOf } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
 import { IconUpload } from "../components/icons.jsx";
 import {
@@ -739,7 +739,7 @@ function AccountSection({ user }) {
     };
   }, []);
 
-  const planCode = String(user?.plan || "free").toLowerCase();
+  const planCode = planCodeOf(user);
   const plan = plans?.find((p) => String(p.code).toLowerCase() === planCode);
   const planName = plan?.name || planLabel(planCode);
   const isFree = planCode === "free";

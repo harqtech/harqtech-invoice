@@ -29,3 +29,13 @@ export const uid = () => Math.random().toString(36).slice(2, 9);
 const iso = (d) => d.toISOString().slice(0, 10);
 export const today = () => iso(new Date());
 export const inDays = (n) => iso(new Date(Date.now() + n * 864e5));
+
+/**
+ * The signed-in user's plan code ("free", "business", "pro").
+ * /auth/me/ sends plan as an object ({ code, name, limits, usage }); older
+ * responses sent a plain string. Accept both.
+ */
+export const planCodeOf = (user) => {
+  const p = user?.plan;
+  return String((p && typeof p === "object" ? p.code : p) || "free").toLowerCase();
+};

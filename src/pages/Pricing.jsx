@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { request } from "../api.js";
 import { useAuth } from "../AuthContext.jsx";
-import { money } from "../lib.js";
+import { money, planCodeOf } from "../lib.js";
 import PublicHeader, { PublicFooter } from "../components/PublicHeader.jsx";
 import { ErrorNote, Loading } from "../components/ui.jsx";
 
@@ -250,7 +250,7 @@ export default function Pricing() {
   }, [attempt]);
 
   const currency = business?.default_currency === "NGN" ? "NGN" : "USD";
-  const currentCode = String(user?.plan || "").toLowerCase();
+  const currentCode = user ? planCodeOf(user) : "";
 
   // Billing-period toggle only when the API really offers more than one period.
   const periods = useMemo(() => {

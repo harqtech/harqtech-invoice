@@ -7,6 +7,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
+import { planCodeOf } from "../lib.js";
 import {
   IconClose,
   IconCustomers,
@@ -39,8 +40,7 @@ const TABS = [
   ["/app/settings", "Settings", IconSettings, false],
 ];
 
-const planName = (p) =>
-  p ? `${String(p)[0].toUpperCase()}${String(p).slice(1)} plan` : "Free plan";
+const planName = (code) => `${code[0].toUpperCase()}${code.slice(1)} plan`;
 
 /**
  * Signed-in shell.
@@ -52,7 +52,7 @@ export default function AppLayout() {
   const nav = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  const plan = String(user?.plan || "free").toLowerCase();
+  const plan = planCodeOf(user);
   // Editors have their own action bar at the bottom on phones, so no tab bar there.
   const inEditor = /^\/app\/(invoices|receipts)\/[^/]+\/?$/.test(pathname);
 
@@ -140,7 +140,7 @@ export default function AppLayout() {
           {plan !== "pro" && (
             <div className="flex flex-col gap-2 rounded-[14px] bg-sky-tint p-4">
               <span className="text-sm font-semibold text-navy">
-                {planName(user?.plan)}
+                {user?.plan?.name ? `${user.plan.name} plan` : planName(plan)}
               </span>
               <span className="text-[13px] leading-snug text-ink-muted">
                 {plan === "free"

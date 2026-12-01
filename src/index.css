@@ -86,6 +86,12 @@ body {
   .chip-draft {
     @apply bg-[#EEF0F4] text-ink-mid;
   }
+  .chip-biz {
+    @apply bg-sky-tint text-sky-deep;
+  }
+  .chip-pro {
+    @apply bg-navy text-white;
+  }
 
   /* Sidebar links */
   .nav-link {

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { request } from "../api.js";
 import { useAuth } from "../AuthContext.jsx";
-import { money } from "../lib.js";
+import { money, planCodeOf } from "../lib.js";
 import { IconPlus } from "../components/icons.jsx";
 import {
   EmptyState,
@@ -449,7 +449,7 @@ export default function Dashboard() {
             </Link>
           </div>
 
-          {String(user?.plan || "").toLowerCase() !== "pro" && (
+          {planCodeOf(user) !== "pro" && (
             <div className="panel flex flex-col gap-3 border-[#BAE6FD] bg-sky-tint">
               <h2 className="text-lg font-bold text-navy">Get paid faster</h2>
               <p className="text-sm leading-normal text-ink-muted">
