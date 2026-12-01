@@ -4,6 +4,7 @@ import { useAuth } from "../AuthContext.jsx";
 import AuthShell from "../components/AuthShell.jsx";
 import FieldError from "../components/FieldError.jsx";
 import { ErrorNote, Notice } from "../components/ui.jsx";
+import { isAdminUser } from "../lib.js";
 
 function errorText(err) {
   if (!err) return null;
@@ -34,11 +35,13 @@ export default function SignIn() {
     setBusy(true);
     setErr(null);
     try {
-      await login(f.email.trim(), f.password);
+      const me = await login(f.email.trim(), f.password);
       const from = location.state?.from;
       const to = from?.pathname
         ? `${from.pathname}${from.search || ""}${from.hash || ""}`
-        : "/app";
+        : isAdminUser(me)
+          ? "/admin"
+          : "/app";
       nav(to, { replace: true });
     } catch (e) {
       setErr(e);

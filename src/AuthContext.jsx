@@ -20,10 +20,12 @@ export function AuthProvider({ children }) {
       request("/auth/me/"),
       request("/businesses/"),
     ]);
+    const list = Array.isArray(biz) ? biz : biz?.results || [];
     setUser(me);
-    setBusinesses(biz);
-    if (!biz.find((b) => b.id === session.businessId))
-      session.setBusiness(biz[0]?.id ?? null);
+    setBusinesses(list);
+    if (!list.find((b) => b.id === session.businessId))
+      session.setBusiness(list[0]?.id ?? null);
+    return me;
   }, []);
 
   useEffect(() => {
@@ -50,7 +52,7 @@ export function AuthProvider({ children }) {
         auth: false,
       }),
     );
-    await load();
+    return load();
   };
   /**
    * Creates the account only. People then sign in themselves on the Sign in

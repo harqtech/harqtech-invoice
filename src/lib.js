@@ -39,3 +39,19 @@ export const planCodeOf = (user) => {
   const p = user?.plan;
   return String((p && typeof p === "object" ? p.code : p) || "free").toLowerCase();
 };
+
+// Admin accounts. The API does not say which accounts are staff, so list them
+// in VITE_ADMIN_EMAILS (comma separated) on Vercel / in .env.
+export const ADMIN_EMAILS = String(import.meta.env.VITE_ADMIN_EMAILS || "")
+  .split(",")
+  .map((e) => e.trim().toLowerCase())
+  .filter(Boolean);
+
+/** True for staff/superusers (when the API says so) or listed admin emails. */
+export const isAdminUser = (user) =>
+  Boolean(
+    user &&
+      (user.is_staff === true ||
+        user.is_superuser === true ||
+        ADMIN_EMAILS.includes(String(user.email || "").toLowerCase())),
+  );

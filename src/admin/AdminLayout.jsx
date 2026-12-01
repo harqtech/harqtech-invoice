@@ -12,6 +12,7 @@ import {
   IconTemplates,
 } from "../components/icons.jsx";
 import { DJANGO_ADMIN_URL } from "./data.js";
+import { ADMIN_EMAILS as ALLOWED } from "../lib.js";
 
 const LINKS = [
   ["/admin", "Overview", IconDashboard, true],
@@ -28,10 +29,6 @@ const LINKS = [
 // The API does not say which accounts are staff, so without it any signed-in
 // account can open these pages. They show sample data and real public data only;
 // real changes still need a Django admin login.
-const ALLOWED = String(import.meta.env.VITE_ADMIN_EMAILS || "")
-  .split(",")
-  .map((e) => e.trim().toLowerCase())
-  .filter(Boolean);
 
 /** Admin shell from the design: white sidebar with an Admin chip, page on the right. Desktop layout. */
 export default function AdminLayout() {

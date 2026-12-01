@@ -7,7 +7,8 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
-import { planCodeOf } from "../lib.js";
+import { isAdminUser, planCodeOf } from "../lib.js";
+import BusinessSetup from "./BusinessSetup.jsx";
 import {
   IconClose,
   IconCustomers,
@@ -134,6 +135,17 @@ export default function AppLayout() {
               {label}
             </NavLink>
           ))}
+          {isAdminUser(user) && (
+            <NavLink
+              to="/admin"
+              onClick={() => setOpen(false)}
+              className="nav-link mt-2 border-t border-line pt-3 max-lg:py-3 max-lg:text-base"
+            >
+              <IconSettings />
+              Admin
+              <span className="chip chip-pro ml-auto !px-2 !py-0.5 !text-[11px]">Staff</span>
+            </NavLink>
+          )}
         </nav>
 
         <div className="mt-auto flex flex-col gap-4">
@@ -186,7 +198,7 @@ export default function AppLayout() {
             </Link>
           </p>
         )}
-        <Outlet />
+        {business ? <Outlet /> : <BusinessSetup />}
       </main>
 
       {/* Phone / tablet tab bar */}
