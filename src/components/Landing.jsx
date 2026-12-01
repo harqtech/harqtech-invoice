@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { IconClose, IconMenu } from "./icons.jsx";
 import "./Landing.css";
 
 // Monthly prices in US dollars.
@@ -37,14 +39,29 @@ const Logo = ({ h }) => (
 );
 
 export default function Landing() {
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div className="lp">
       <section className="hero">
-        <header className="wrap top">
+        <header className={`wrap top${menuOpen ? " open" : ""}`}>
           <Link to="/">
             <Logo h={44} />
           </Link>
-          <nav aria-label="Main">
+          <button
+            type="button"
+            className="menuBtn"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="landing-nav"
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            {menuOpen ? <IconClose size={24} /> : <IconMenu size={24} />}
+          </button>
+          <nav
+            id="landing-nav"
+            aria-label="Main"
+            onClick={() => setMenuOpen(false)}
+          >
             <a href="#how">How it works</a>
             <a href="#templates">Templates</a>
             <a href="#features">Features</a>
@@ -53,7 +70,7 @@ export default function Landing() {
           </nav>
           <Link
             to="/create"
-            className="btn btn-p"
+            className="btn btn-p cta"
             style={{ height: 44, padding: "0 20px", fontSize: 15 }}
           >
             Create invoice

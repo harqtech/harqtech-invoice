@@ -414,7 +414,7 @@ function CustomerDetail({
           <h2
             ref={headRef}
             tabIndex={-1}
-            className="break-words text-xl font-bold outline-none"
+            className="scroll-mt-24 break-words text-xl font-bold outline-none"
           >
             {customer.name}
           </h2>
@@ -714,8 +714,8 @@ export default function Customers() {
         </section>
       ) : (
         <div className="flex flex-wrap items-start gap-5">
-          <section className="panel flex min-w-0 flex-[2_1_640px] flex-col gap-3">
-            <div className="relative w-full max-w-[360px]">
+          <section className="panel flex min-w-0 flex-[2_1_640px] flex-col gap-3 max-md:!border-0 max-md:!bg-transparent max-md:!p-0 max-md:!shadow-none">
+            <div className="relative w-full md:max-w-[360px]">
               <IconSearch
                 size={18}
                 className="pointer-events-none absolute left-3 top-[15px] text-[#667085]"
@@ -763,8 +763,68 @@ export default function Customers() {
                 </EmptyState>
               )
             ) : (
+              <>
+              {/* Phones: one card per customer, as in the mobile design. */}
+              <ul
+                className={`flex flex-col gap-3 md:hidden ${loading ? "opacity-60" : ""}`}
+                aria-busy={loading}
+              >
+                {rows.map((c) => {
+                  const on = current?.id === c.id;
+                  const count = Number(c.invoice_count);
+                  return (
+                    <li key={c.id}>
+                      <button
+                        type="button"
+                        aria-pressed={on}
+                        className={`flex w-full items-center gap-3.5 rounded-2xl bg-white px-4 py-3.5 text-left ${
+                          on
+                            ? "border-2 border-sky-brand"
+                            : "border border-line"
+                        }`}
+                        onClick={() => {
+                          setNotice("");
+                          setSelected(c);
+                        }}
+                      >
+                        <Avatar name={c.name} />
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <span className="truncate text-base font-semibold">
+                            {c.name}
+                          </span>
+                          {c.email && (
+                            <span className="truncate text-[13px] text-ink-muted">
+                              {c.email}
+                            </span>
+                          )}
+                          {c.phone && (
+                            <span className="truncate text-[13px] text-ink-muted">
+                              {c.phone}
+                            </span>
+                          )}
+                          {yes(c.is_archived) && (
+                            <span className="text-xs text-ink-muted">
+                              Archived
+                            </span>
+                          )}
+                        </span>
+                        <span className="flex shrink-0 flex-col items-end gap-0.5">
+                          <span className="text-[15px] font-bold">
+                            {fmtMoney(c.outstanding, currency)}
+                          </span>
+                          <span className="text-xs text-ink-muted">
+                            {Number.isFinite(count)
+                              ? `${count} ${count === 1 ? "invoice" : "invoices"}`
+                              : "Outstanding"}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
               <div
-                className={`overflow-x-auto ${loading ? "opacity-60" : ""}`}
+                className={`hidden overflow-x-auto md:block ${loading ? "opacity-60" : ""}`}
                 aria-busy={loading}
               >
                 <div className="min-w-[760px]" role="table" aria-label="Customers">
@@ -845,6 +905,7 @@ export default function Customers() {
                   })}
                 </div>
               </div>
+              </>
             )}
             <Pager page={page} data={data} onPage={setPage} />
           </section>
@@ -862,7 +923,7 @@ export default function Customers() {
           ) : (
             rows.length > 0 && (
               <aside
-                className="panel flex min-w-0 flex-[1_1_300px] flex-col items-center gap-2 py-10 text-center"
+                className="panel flex min-w-0 flex-[1_1_300px] flex-col items-center gap-2 py-10 text-center max-md:hidden"
                 aria-label="Customer details"
               >
                 <p className="font-semibold">No customer selected</p>

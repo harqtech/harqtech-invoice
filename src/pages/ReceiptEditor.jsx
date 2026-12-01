@@ -555,7 +555,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
   if (loadErr) {
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="font-display text-[30px] font-extrabold tracking-tight">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight lg:text-[30px]">
           Receipt
         </h1>
         <ApiNote
@@ -591,7 +591,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
             ← All receipts
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-[30px] font-extrabold tracking-tight">
+            <h1 className="font-display text-2xl font-extrabold tracking-tight lg:text-[30px]">
               {title}
             </h1>
             <StatusChip status={f.status} />
@@ -602,7 +602,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap gap-2.5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:border-t max-lg:border-line max-lg:bg-white max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(12px,env(safe-area-inset-bottom))] max-lg:[&>*]:h-12 max-lg:[&>*]:shrink-0">
           <button
             type="button"
             className="btn"
@@ -635,7 +635,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
           )}
           <button
             type="button"
-            className="btn btn-p"
+            className="btn btn-p max-lg:order-first"
             onClick={() => save()}
             disabled={disabled || readOnly || (editing && !dirty)}
           >

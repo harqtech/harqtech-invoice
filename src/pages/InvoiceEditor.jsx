@@ -692,7 +692,7 @@ function Editor({ id }) {
     if (loadErr)
       return (
         <div className="flex flex-col gap-4">
-          <h1 className="font-display text-[30px] font-extrabold tracking-tight">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight lg:text-[30px]">
             Invoice
           </h1>
           <ErrorNote error={loadErr}>
@@ -725,7 +725,7 @@ function Editor({ id }) {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-[30px] font-extrabold tracking-tight">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight lg:text-[30px]">
             {saved ? `Edit ${saved.number || "invoice"}` : "New invoice"}
           </h1>
           <StatusChip status={status} />
@@ -733,7 +733,7 @@ function Editor({ id }) {
             <span className="text-[13px] text-ink-muted">Unsaved changes</span>
           )}
         </div>
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap gap-2.5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:border-t max-lg:border-line max-lg:bg-white max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(12px,env(safe-area-inset-bottom))] max-lg:[&>*]:h-12 max-lg:[&>*]:shrink-0">
           {saved && (
             <button
               type="button"
@@ -768,7 +768,7 @@ function Editor({ id }) {
               </button>
               <button
                 type="button"
-                className="btn btn-p"
+                className="btn btn-p max-lg:order-first"
                 onClick={() => save("pending", "final")}
                 disabled={working || readOnly}
               >
@@ -778,7 +778,7 @@ function Editor({ id }) {
           ) : (
             <button
               type="button"
-              className="btn btn-p"
+              className="btn btn-p max-lg:order-first"
               onClick={() => save(undefined, "final")}
               disabled={working || readOnly || !dirty}
             >

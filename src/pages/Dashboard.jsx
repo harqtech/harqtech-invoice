@@ -180,16 +180,18 @@ const fmtDate = (s) => {
 
 function StatCard({ label, chip, count, amount, suffix, loading }) {
   return (
-    <div className="panel flex flex-col gap-2.5">
+    <div className="panel flex flex-col gap-2.5 max-sm:!p-4">
       {chip ? (
         <div className="flex items-center justify-between gap-2">
           <span className="cap">{label}</span>
-          <StatusChip status={chip} />
+          <span className="max-sm:hidden">
+            <StatusChip status={chip} />
+          </span>
         </div>
       ) : (
         <span className="cap">{label}</span>
       )}
-      <span className="font-display text-[34px] font-extrabold leading-tight tracking-tight">
+      <span className="font-display text-[28px] font-extrabold leading-tight tracking-tight sm:text-[34px]">
         {loading ? "…" : count === undefined ? "—" : count.toLocaleString("en-US")}
       </span>
       <span className="text-[13px] text-ink-muted">
@@ -274,7 +276,7 @@ export default function Dashboard() {
           <ErrorNote error={summary.error} />
         )}
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {CARDS.map((c) => (
             <StatCard
               key={c.key}
@@ -290,7 +292,7 @@ export default function Dashboard() {
       </div>
 
       <div className="flex flex-wrap items-start gap-5">
-        <section className="panel flex min-w-0 flex-[2_1_560px] flex-col gap-1">
+        <section className="panel flex min-w-0 flex-[2_1_560px] flex-col gap-1 max-sm:!px-4 max-sm:!py-4">
           <div className="flex items-center justify-between gap-3 pb-2">
             <h2 className="text-lg font-bold">Recent invoices</h2>
             <Link
@@ -318,7 +320,56 @@ export default function Dashboard() {
               Create your first invoice and it will show up here.
             </EmptyState>
           ) : (
-            <div className="-mx-6 overflow-x-auto px-6">
+            <>
+            {/* Phones: simple rows, as in the mobile design. */}
+            <ul className="flex flex-col md:hidden">
+              {rows.map((inv, i) => {
+                const id = inv?.id;
+                const customer = first(
+                  inv?.customer_name,
+                  inv?.customer_snapshot?.name,
+                  typeof inv?.customer === "object" ? inv?.customer?.name : undefined,
+                );
+                const amount = fmtMoney(
+                  first(inv?.total, inv?.amount),
+                  first(inv?.currency, currency),
+                );
+                const body = (
+                  <>
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="truncate text-[15px] font-semibold">
+                        {customer || inv?.number || "Invoice"}
+                      </span>
+                      <span className="text-[13px] text-ink-muted">
+                        {inv?.number || "—"}
+                        {inv?.due_date ? `, due ${fmtDate(inv.due_date)}` : ""}
+                      </span>
+                    </span>
+                    <span className="flex shrink-0 flex-col items-end gap-1">
+                      <span className="text-[15px] font-semibold">
+                        {amount || "—"}
+                      </span>
+                      <StatusChip status={inv?.status} />
+                    </span>
+                  </>
+                );
+                const cls = `flex items-center justify-between gap-2.5 py-3 ${
+                  i < rows.length - 1 ? "border-b border-[#EEF0F4]" : ""
+                }`;
+                return (
+                  <li key={id ?? i}>
+                    {id ? (
+                      <Link to={`/app/invoices/${id}`} className={cls}>
+                        {body}
+                      </Link>
+                    ) : (
+                      <div className={cls}>{body}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="-mx-6 hidden overflow-x-auto px-6 md:block">
               <table className="w-full min-w-[620px] border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-[#EEF0F4] text-left">
@@ -380,6 +431,7 @@ export default function Dashboard() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </section>
 

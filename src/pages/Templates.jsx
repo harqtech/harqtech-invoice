@@ -348,6 +348,7 @@ function Gallery({ inApp }) {
   return (
     <>
       <PageHeader
+        plain={!inApp}
         title="Templates"
         subtitle={
           inApp
@@ -356,7 +357,11 @@ function Gallery({ inApp }) {
         }
       />
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter templates">
+      <div
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 max-md:w-[calc(100%+2rem)] md:mx-0 md:flex-wrap md:px-0 md:pb-0 [&>*]:shrink-0"
+        role="group"
+        aria-label="Filter templates"
+      >
         {filters.map(([key, label]) => {
           const on = filter === key;
           return (

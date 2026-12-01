@@ -253,9 +253,12 @@ function SettingsBody({ business }) {
 
   return (
     <>
-      <PageHeader title="Settings">
+      <PageHeader title="Settings" actionsClassName="max-lg:hidden">
         {dirty && (
-          <span className="self-center text-sm text-ink-muted" role="status">
+          <span
+            className="self-center text-sm text-ink-muted"
+            role="status"
+          >
             Unsaved changes
           </span>
         )}
@@ -268,6 +271,23 @@ function SettingsBody({ business }) {
           {saving ? "Saving…" : "Save changes"}
         </button>
       </PageHeader>
+
+      {/* Phones and tablets: Save sits just above the tab bar while there are changes. */}
+      {dirty && !readOnly && (
+        <>
+          <div className="fixed inset-x-0 bottom-[calc(61px_+_max(6px,env(safe-area-inset-bottom)))] z-10 flex items-center gap-3 border-t border-line bg-white px-4 py-3 lg:hidden">
+            <span className="flex-1 text-sm text-ink-muted">Unsaved changes</span>
+            <button
+              type="submit"
+              form="settings-form"
+              className="btn btn-p h-12 flex-1"
+              disabled={saving}
+            >
+              {saving ? "Saving…" : "Save changes"}
+            </button>
+          </div>
+        </>
+      )}
 
       <div className="flex max-w-[860px] flex-col gap-5">
         {readOnly && (
@@ -685,6 +705,7 @@ function SettingsBody({ business }) {
 
         <AccountSection user={user} />
       </div>
+      {dirty && !readOnly && <div className="h-16 lg:hidden" aria-hidden="true" />}
     </>
   );
 }

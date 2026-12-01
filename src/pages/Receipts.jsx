@@ -320,9 +320,9 @@ export default function Receipts() {
       )}
       <Notice>{notice}</Notice>
 
-      <section className="panel flex flex-col gap-4 !px-4 !py-5 sm:!px-6">
+      <section className="panel flex flex-col gap-4 max-md:!border-0 max-md:!bg-transparent max-md:!p-0 max-md:!shadow-none md:!px-6 md:!py-5">
         <div className="flex flex-wrap items-center justify-between gap-3.5">
-          <div className="relative min-w-0 max-w-[380px] flex-[1_1_280px]">
+          <div className="relative min-w-0 flex-[1_1_280px] md:max-w-[380px]">
             <IconSearch
               size={18}
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
@@ -336,9 +336,9 @@ export default function Receipts() {
               onChange={(e) => setTerm(e.target.value)}
             />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 max-md:w-full">
             <div
-              className="flex flex-wrap gap-2"
+              className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 max-md:w-[calc(100%+2rem)] md:mx-0 md:flex-wrap md:px-0 md:pb-0"
               role="group"
               aria-label="Filter by status"
             >
@@ -382,7 +382,118 @@ export default function Receipts() {
           empty
         ) : rows.length > 0 ? (
           <>
-            <div className="overflow-x-auto" aria-busy={loading}>
+            {/* Phones: one card per receipt, as in the mobile design. */}
+            <ul
+              className={`flex flex-col gap-3 md:hidden ${loading ? "opacity-60" : ""}`}
+              aria-busy={loading}
+            >
+              {rows.map((rec) => {
+                const rowBusy = busy?.id === rec.id;
+                const disabled = Boolean(busy) || loading;
+                const err = rowError?.id === rec.id ? rowError.error : null;
+                const confirming = confirmId === rec.id;
+                return (
+                  <li
+                    key={rec.id}
+                    className={`flex flex-col gap-2.5 rounded-2xl border border-line bg-white px-4 pb-1.5 pt-3.5 ${
+                      rowBusy ? "opacity-60" : ""
+                    }`}
+                    aria-busy={rowBusy}
+                  >
+                    <Link
+                      to={`/app/receipts/${rec.id}`}
+                      className="flex items-start justify-between gap-2.5"
+                    >
+                      <span className="flex min-w-0 flex-col gap-0.5">
+                        <span className="truncate text-base font-semibold">
+                          {rec.customer_name || "No customer"}
+                        </span>
+                        <span className="text-[13px] text-ink-muted">
+                          {rec.number || "Receipt"}, {fmtDate(rec.issue_date)}
+                        </span>
+                        {rec.invoice_number && (
+                          <span className="truncate text-xs text-ink-muted">
+                            For {rec.invoice_number}
+                          </span>
+                        )}
+                      </span>
+                      <span className="flex shrink-0 flex-col items-end gap-1">
+                        <span className="text-base font-bold tabular-nums">
+                          {fmtMoney(rec.total, rec.currency)}
+                        </span>
+                        <StatusChip status={rec.status} />
+                      </span>
+                    </Link>
+                    <div className="border-t border-[#EEF0F4] pt-1">
+                      {confirming ? (
+                        <div className="flex flex-wrap items-center gap-2 py-1">
+                          <span className="text-sm font-semibold text-[#A4201A]">
+                            Delete {rec.number || "receipt"}?
+                          </span>
+                          <button
+                            type="button"
+                            className="btn btn-danger h-9 px-3 text-sm"
+                            disabled={disabled}
+                            onClick={() => remove(rec)}
+                          >
+                            {rowBusy ? "Deleting…" : "Delete"}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn h-9 px-3 text-sm"
+                            autoFocus
+                            disabled={rowBusy}
+                            onClick={() => setConfirmId(null)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate text-sm text-ink-mid">
+                            {methodName(rec.payment_method)}
+                          </span>
+                          <div className="flex items-center">
+                            <IconButton
+                              label={`Download PDF of ${label(rec)}`}
+                              disabled={disabled}
+                              onClick={() => download(rec)}
+                            >
+                              <IconDownload size={18} />
+                            </IconButton>
+                            {!readOnly && (
+                              <IconButton
+                                label={`Delete ${label(rec)}`}
+                                danger
+                                disabled={disabled}
+                                onClick={() => {
+                                  setRowError(null);
+                                  setConfirmId(rec.id);
+                                }}
+                              >
+                                <IconTrash size={18} />
+                              </IconButton>
+                            )}
+                            {rowBusy && (
+                              <span className="sr-only" role="status">
+                                Working…
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    {err && (
+                      <div className="pb-2">
+                        <RowError error={err} />
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="hidden overflow-x-auto md:block" aria-busy={loading}>
               <table className="w-full min-w-[920px] table-fixed border-collapse text-left text-sm">
                 <colgroup>
                   <col className="w-[130px]" />

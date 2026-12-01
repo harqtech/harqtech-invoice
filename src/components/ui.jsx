@@ -19,17 +19,52 @@ export function StatusChip({ status }) {
   return <span className={`chip ${cls}`}>{label}</span>;
 }
 
-/** Page title, optional subtitle on the left and actions on the right. */
-export function PageHeader({ title, subtitle, children }) {
+/**
+ * Page title, optional subtitle on the left and actions on the right.
+ * On phones and tablets it becomes the navy band from the mobile design,
+ * running edge to edge under the navy top bar, with the actions full width.
+ * Pass `plain` outside the signed-in app shell (public pages) to skip the band.
+ */
+export function PageHeader({
+  title,
+  subtitle,
+  children,
+  plain = false,
+  actionsClassName = "",
+}) {
+  if (plain)
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="font-display text-[30px] font-extrabold tracking-tight">
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="text-[15px] text-ink-muted">{subtitle}</p>
+          )}
+        </div>
+        {children && <div className="flex flex-wrap gap-2.5">{children}</div>}
+      </div>
+    );
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-display text-[30px] font-extrabold tracking-tight">
+    <div className="-mx-4 -mt-6 flex flex-col gap-4 bg-navy px-5 pb-6 pt-2 text-white sm:-mx-8 sm:-mt-7 sm:px-8 lg:m-0 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:bg-transparent lg:p-0 lg:text-ink">
+      <div className="flex min-w-0 flex-col gap-1">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight lg:text-[30px]">
           {title}
         </h1>
-        {subtitle && <p className="text-[15px] text-ink-muted">{subtitle}</p>}
+        {subtitle && (
+          <p className="text-sm text-[#CBD5E1] lg:text-[15px] lg:text-ink-muted">
+            {subtitle}
+          </p>
+        )}
       </div>
-      {children && <div className="flex flex-wrap gap-2.5">{children}</div>}
+      {children && (
+        <div
+          className={`flex flex-wrap gap-2.5 max-lg:[&>*]:flex-1 ${actionsClassName}`}
+        >
+          {children}
+        </div>
+      )}
     </div>
   );
 }
@@ -84,7 +119,7 @@ export function Notice({ children }) {
 export function Pager({ page, data, onPage }) {
   if (!data || (!data.next && !data.previous)) return null;
   return (
-    <div className="flex items-center justify-between gap-3 pt-4 text-sm text-ink-muted">
+    <div className="flex flex-wrap items-center justify-between gap-3 pt-4 text-sm text-ink-muted">
       <span>
         Page {page}
         {data.count != null ? ` · ${data.count} total` : ""}

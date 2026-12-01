@@ -258,6 +258,135 @@ export default function Invoices() {
       setTick((t) => t + 1);
     });
 
+  // What each row needs, shared by the phone cards and the desktop table.
+  const rowInfo = (inv) => {
+    const st = String(inv.status || "").toLowerCase();
+    return {
+      st,
+      rowBusy: busy?.id === inv.id,
+      disabled: Boolean(busy) || loading,
+      err: rowError?.id === inv.id ? rowError.error : null,
+      confirming: confirmId === inv.id,
+      customer:
+        inv.customer_name ||
+        inv.customer_details?.name ||
+        inv.customer?.name ||
+        "",
+      // Paid and draft invoices go to pending; pending/overdue go to paid.
+      toPaid: st !== "paid" && st !== "draft",
+    };
+  };
+
+  // Row buttons. `phone` drops the open button (the whole card opens it) and
+  // puts Mark paid on the left with the icon buttons on the right.
+  const renderActions = (inv, r, phone = false) => {
+    if (r.confirming)
+      return (
+        <div className="flex flex-wrap items-center gap-2 py-1">
+          <span className="text-sm font-semibold text-[#A4201A]">
+            Delete {inv.number || "invoice"}?
+          </span>
+          <button
+            type="button"
+            className="btn btn-danger h-9 px-3 text-sm"
+            disabled={r.disabled}
+            onClick={() => remove(inv)}
+          >
+            {r.rowBusy ? "Deleting…" : "Delete"}
+          </button>
+          <button
+            type="button"
+            className="btn h-9 px-3 text-sm"
+            autoFocus
+            disabled={r.rowBusy}
+            onClick={() => setConfirmId(null)}
+          >
+            Cancel
+          </button>
+        </div>
+      );
+    const markBtn = (
+      <button
+        type="button"
+        className={`btn h-9 w-[116px] shrink-0 !px-2 text-[13px] ${phone ? "" : "mx-1"}`}
+        disabled={r.disabled}
+        onClick={() => setPaid(inv, r.toPaid)}
+      >
+        {r.toPaid && <IconCheck size={16} />}
+        {r.toPaid ? "Mark paid" : "Mark pending"}
+        <span className="sr-only"> {label(inv)}</span>
+      </button>
+    );
+    const icons = (
+      <>
+        <IconButton
+          label={`Duplicate ${label(inv)}`}
+          disabled={r.disabled}
+          onClick={() => duplicate(inv)}
+        >
+          <IconCopy size={18} />
+        </IconButton>
+        <IconButton
+          label={`Create receipt from ${label(inv)}`}
+          disabled={r.disabled}
+          onClick={() => toReceipt(inv)}
+        >
+          <IconReceipt size={18} />
+        </IconButton>
+        <IconButton
+          label={`Delete ${label(inv)}`}
+          danger
+          disabled={r.disabled}
+          onClick={() => {
+            setRowError(null);
+            setConfirmId(inv.id);
+          }}
+        >
+          <IconTrash size={18} />
+        </IconButton>
+        {r.rowBusy && (
+          <span className="sr-only" role="status">
+            Working…
+          </span>
+        )}
+      </>
+    );
+    const downloadBtn = (
+      <IconButton
+        label={`Download PDF of ${label(inv)}`}
+        disabled={r.disabled}
+        onClick={() => download(inv)}
+      >
+        <IconDownload size={18} />
+      </IconButton>
+    );
+    if (phone)
+      return (
+        <div className="flex items-center justify-between gap-2">
+          {markBtn}
+          <div className="flex items-center">
+            {downloadBtn}
+            {icons}
+          </div>
+        </div>
+      );
+    return (
+      <div className="flex items-center">
+        <Link
+          to={`/app/invoices/${inv.id}`}
+          aria-label={`Open ${label(inv)}`}
+          title="Open"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-ink-muted hover:bg-[#F0F9FF] hover:text-sky-deep"
+        >
+          <IconEdit size={18} />
+        </Link>
+        {downloadBtn}
+        {markBtn}
+        {icons}
+      </div>
+    );
+  };
+
   const filterName = FILTERS.find(([k]) => k === status)?.[1] || "All";
   const subtitle = data
     ? `${count} ${count === 1 ? "invoice" : "invoices"}${
@@ -331,9 +460,9 @@ export default function Invoices() {
 
       <Notice>{notice}</Notice>
 
-      <section className="panel flex flex-col gap-4 !px-4 !py-5 sm:!px-6">
+      <section className="panel flex flex-col gap-4 max-md:!border-0 max-md:!bg-transparent max-md:!p-0 max-md:!shadow-none md:!px-6 md:!py-5">
         <div className="flex flex-wrap items-end justify-between gap-3.5">
-          <label className="lbl min-w-0 max-w-[380px] flex-[1_1_280px]">
+          <label className="lbl min-w-0 flex-[1_1_280px] md:max-w-[380px]">
             Search invoices
             <span className="relative block">
               <IconSearch
@@ -350,7 +479,7 @@ export default function Invoices() {
             </span>
           </label>
           <div
-            className="flex flex-wrap gap-2"
+            className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 max-md:w-[calc(100%+2rem)] md:mx-0 md:flex-wrap md:px-0 md:pb-0"
             role="group"
             aria-label="Filter by status"
           >
@@ -380,7 +509,55 @@ export default function Invoices() {
           empty
         ) : rows.length > 0 ? (
           <>
-            <div className="overflow-x-auto" aria-busy={loading}>
+            {/* Phones: one card per invoice, as in the mobile design. */}
+            <ul
+              className={`flex flex-col gap-3 md:hidden ${loading ? "opacity-60" : ""}`}
+              aria-busy={loading}
+            >
+              {rows.map((inv) => {
+                const r = rowInfo(inv);
+                return (
+                  <li
+                    key={inv.id}
+                    className={`flex flex-col gap-2.5 rounded-2xl border border-line bg-white px-4 pb-1.5 pt-3.5 ${
+                      r.rowBusy ? "opacity-60" : ""
+                    }`}
+                    aria-busy={r.rowBusy}
+                  >
+                    <Link
+                      to={`/app/invoices/${inv.id}`}
+                      className="flex items-start justify-between gap-2.5"
+                    >
+                      <span className="flex min-w-0 flex-col gap-0.5">
+                        <span className="truncate text-base font-semibold">
+                          {r.customer || "No customer"}
+                        </span>
+                        <span className="text-[13px] text-ink-muted">
+                          {inv.number || "Draft"}
+                          {inv.due_date ? `, due ${fmtDate(inv.due_date)}` : ""}
+                        </span>
+                      </span>
+                      <span className="flex shrink-0 flex-col items-end gap-1">
+                        <span className="text-base font-bold tabular-nums">
+                          {fmtMoney(inv.total, inv.currency)}
+                        </span>
+                        <StatusChip status={r.st} />
+                      </span>
+                    </Link>
+                    <div className="border-t border-[#EEF0F4] pt-1">
+                      {renderActions(inv, r, true)}
+                    </div>
+                    {r.err && (
+                      <div className="pb-2">
+                        <RowError error={r.err} />
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="hidden overflow-x-auto md:block" aria-busy={loading}>
               <table className="w-full min-w-[1120px] table-fixed border-collapse text-left text-sm">
                 <colgroup>
                   <col className="w-[110px]" />
@@ -421,143 +598,49 @@ export default function Invoices() {
                 </thead>
                 <tbody className={loading ? "opacity-60" : undefined}>
                   {rows.map((inv) => {
-                    const st = String(inv.status || "").toLowerCase();
-                    const rowBusy = busy?.id === inv.id;
-                    const disabled = Boolean(busy) || loading;
-                    const err = rowError?.id === inv.id ? rowError.error : null;
-                    const confirming = confirmId === inv.id;
-                    const customer =
-                      inv.customer_name ||
-                      inv.customer_details?.name ||
-                      inv.customer?.name ||
-                      "";
-                    // Paid and draft invoices go to pending; pending/overdue go to paid.
-                    const toPaid = st !== "paid" && st !== "draft";
+                    const r = rowInfo(inv);
                     return (
                       <Fragment key={inv.id}>
-                      <tr
-                        className={`border-b border-[#EEF0F4] align-middle ${
-                          rowBusy ? "opacity-60" : ""
-                        }`}
-                        aria-busy={rowBusy}
-                      >
-                        <td className="truncate py-2.5 pr-3 font-semibold">
-                          <Link
-                            to={`/app/invoices/${inv.id}`}
-                            className="hover:text-sky-deep hover:underline"
-                          >
-                            {inv.number || "Draft"}
-                          </Link>
-                        </td>
-                        <td className="truncate py-2.5 pr-3">
-                          {customer || (
-                            <span className="text-ink-muted">No customer</span>
-                          )}
-                        </td>
-                        <td className="py-2.5 pr-3 text-ink-muted">
-                          {fmtDate(inv.issue_date)}
-                        </td>
-                        <td className="py-2.5 pr-3 text-ink-muted">
-                          {fmtDate(inv.due_date)}
-                        </td>
-                        <td className="py-2.5 pr-3 text-right font-semibold tabular-nums">
-                          {fmtMoney(inv.total, inv.currency)}
-                        </td>
-                        <td className="py-2.5 pl-3">
-                          <StatusChip status={st} />
-                        </td>
-                        <td className="py-1">
-                          {confirming ? (
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-semibold text-[#A4201A]">
-                                Delete {inv.number || "invoice"}?
-                              </span>
-                              <button
-                                type="button"
-                                className="btn btn-danger h-9 px-3 text-sm"
-                                disabled={disabled}
-                                onClick={() => remove(inv)}
-                              >
-                                {rowBusy ? "Deleting…" : "Delete"}
-                              </button>
-                              <button
-                                type="button"
-                                className="btn h-9 px-3 text-sm"
-                                autoFocus
-                                disabled={rowBusy}
-                                onClick={() => setConfirmId(null)}
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                          ) : (
-                            <div className="flex items-center">
-                              <Link
-                                to={`/app/invoices/${inv.id}`}
-                                aria-label={`Open ${label(inv)}`}
-                                title="Open"
-                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-ink-muted hover:bg-[#F0F9FF] hover:text-sky-deep"
-                              >
-                                <IconEdit size={18} />
-                              </Link>
-                              <IconButton
-                                label={`Download PDF of ${label(inv)}`}
-                                disabled={disabled}
-                                onClick={() => download(inv)}
-                              >
-                                <IconDownload size={18} />
-                              </IconButton>
-                              <button
-                                type="button"
-                                className="btn mx-1 h-9 w-[116px] shrink-0 !px-2 text-[13px]"
-                                disabled={disabled}
-                                onClick={() => setPaid(inv, toPaid)}
-                              >
-                                {toPaid && <IconCheck size={16} />}
-                                {toPaid ? "Mark paid" : "Mark pending"}
-                                <span className="sr-only"> {label(inv)}</span>
-                              </button>
-                              <IconButton
-                                label={`Duplicate ${label(inv)}`}
-                                disabled={disabled}
-                                onClick={() => duplicate(inv)}
-                              >
-                                <IconCopy size={18} />
-                              </IconButton>
-                              <IconButton
-                                label={`Create receipt from ${label(inv)}`}
-                                disabled={disabled}
-                                onClick={() => toReceipt(inv)}
-                              >
-                                <IconReceipt size={18} />
-                              </IconButton>
-                              <IconButton
-                                label={`Delete ${label(inv)}`}
-                                danger
-                                disabled={disabled}
-                                onClick={() => {
-                                  setRowError(null);
-                                  setConfirmId(inv.id);
-                                }}
-                              >
-                                <IconTrash size={18} />
-                              </IconButton>
-                              {rowBusy && (
-                                <span className="sr-only" role="status">
-                                  Working…
-                                </span>
-                              )}
-                            </div>
-                          )}
-                        </td>
-                      </tr>
-                      {err && (
-                        <tr>
-                          <td colSpan={7} className="py-2">
-                            <RowError error={err} />
+                        <tr
+                          className={`border-b border-[#EEF0F4] align-middle ${
+                            r.rowBusy ? "opacity-60" : ""
+                          }`}
+                          aria-busy={r.rowBusy}
+                        >
+                          <td className="truncate py-2.5 pr-3 font-semibold">
+                            <Link
+                              to={`/app/invoices/${inv.id}`}
+                              className="hover:text-sky-deep hover:underline"
+                            >
+                              {inv.number || "Draft"}
+                            </Link>
                           </td>
+                          <td className="truncate py-2.5 pr-3">
+                            {r.customer || (
+                              <span className="text-ink-muted">No customer</span>
+                            )}
+                          </td>
+                          <td className="py-2.5 pr-3 text-ink-muted">
+                            {fmtDate(inv.issue_date)}
+                          </td>
+                          <td className="py-2.5 pr-3 text-ink-muted">
+                            {fmtDate(inv.due_date)}
+                          </td>
+                          <td className="py-2.5 pr-3 text-right font-semibold tabular-nums">
+                            {fmtMoney(inv.total, inv.currency)}
+                          </td>
+                          <td className="py-2.5 pl-3">
+                            <StatusChip status={r.st} />
+                          </td>
+                          <td className="py-1">{renderActions(inv, r)}</td>
                         </tr>
-                      )}
+                        {r.err && (
+                          <tr>
+                            <td colSpan={7} className="py-2">
+                              <RowError error={r.err} />
+                            </td>
+                          </tr>
+                        )}
                       </Fragment>
                     );
                   })}

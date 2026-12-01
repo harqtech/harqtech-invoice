@@ -1,7 +1,14 @@
-import { useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
 import {
+  IconClose,
   IconCustomers,
   IconDashboard,
   IconInvoice,
@@ -24,15 +31,50 @@ const LINKS = [
   ["/app/settings", "Settings", IconSettings, false],
 ];
 
+// Phone tab bar from the mobile design. Everything else lives in the menu.
+const TABS = [
+  ["/app", "Home", IconDashboard, true],
+  ["/app/invoices", "Invoices", IconList, false],
+  ["/app/customers", "Customers", IconCustomers, false],
+  ["/app/settings", "Settings", IconSettings, false],
+];
+
 const planName = (p) =>
   p ? `${String(p)[0].toUpperCase()}${String(p).slice(1)} plan` : "Free plan";
 
-/** Signed-in shell from the design: white sidebar on the left, page on the right. */
+/**
+ * Signed-in shell.
+ * Desktop (lg+): white sidebar on the left, page on the right.
+ * Phone/tablet: navy top bar with a menu sheet, and a tab bar at the bottom.
+ */
 export default function AppLayout() {
   const { user, business, logout } = useAuth();
   const nav = useNavigate();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const plan = String(user?.plan || "free").toLowerCase();
+  // Editors have their own action bar at the bottom on phones, so no tab bar there.
+  const inEditor = /^\/app\/(invoices|receipts)\/[^/]+\/?$/.test(pathname);
+
+  // Close the phone menu whenever the page changes.
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (pathname !== seenPath) {
+    setSeenPath(pathname);
+    setOpen(false);
+  }
+
+  // While the phone menu is open: Escape closes it and the page behind stays put.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   const signOut = async () => {
     await logout();
@@ -42,26 +84,39 @@ export default function AppLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-app lg:flex-row">
       {/* Phone / tablet top bar */}
-      <div className="flex items-center justify-between border-b border-line bg-white px-4 py-3 lg:hidden">
-        <Link to="/app">
-          <img src="/logo.png" alt="Harqtech Invoice" className="h-10 w-auto" />
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between bg-navy px-4 text-white lg:hidden">
+        <Link
+          to="/app"
+          className="inline-flex rounded-[10px] bg-white px-3 py-1.5"
+        >
+          <img
+            src="/logo.png"
+            alt="Harqtech Invoice"
+            className="h-[30px] w-auto"
+          />
         </Link>
         <button
           type="button"
-          className="btn h-11 w-11 !px-0"
+          className="grid h-11 w-11 place-items-center rounded-[10px] text-white hover:bg-white/10"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          aria-controls="app-menu"
           onClick={() => setOpen((o) => !o)}
         >
-          <IconMenu />
+          {open ? <IconClose size={24} /> : <IconMenu size={24} />}
         </button>
-      </div>
+      </header>
 
       <aside
-        className={`${open ? "flex" : "hidden"} w-full shrink-0 flex-col gap-6 border-b border-line bg-white px-4 py-5 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:border-b-0 lg:border-r`}
+        id="app-menu"
+        className={`${open ? "flex" : "hidden"} fixed inset-x-0 bottom-0 top-16 z-30 flex-col gap-6 overflow-y-auto bg-white px-4 py-5 lg:sticky lg:inset-auto lg:top-0 lg:z-auto lg:flex lg:h-screen lg:w-[248px] lg:shrink-0 lg:border-r lg:border-line`}
       >
         <Link to="/app" className="hidden px-1 lg:block">
-          <img src="/logo.png" alt="Harqtech Invoice" className="h-[52px] w-auto" />
+          <img
+            src="/logo.png"
+            alt="Harqtech Invoice"
+            className="h-[52px] w-auto"
+          />
         </Link>
 
         <nav className="flex flex-col gap-1" aria-label="Main">
@@ -71,7 +126,9 @@ export default function AppLayout() {
               to={to}
               end={end}
               onClick={() => setOpen(false)}
-              className={({ isActive }) => `nav-link${isActive ? " on" : ""}`}
+              className={({ isActive }) =>
+                `nav-link max-lg:py-3 max-lg:text-base${isActive ? " on" : ""}`
+              }
             >
               <Icon />
               {label}
@@ -90,7 +147,10 @@ export default function AppLayout() {
                   ? "Unlock premium templates and remove the Harqtech footer."
                   : "Upgrade to Pro for unlimited documents and more business profiles."}
               </span>
-              <Link to="/pricing" className="btn btn-p h-10 text-sm">
+              <Link
+                to="/pricing"
+                className="btn btn-p h-10 text-sm max-lg:h-12"
+              >
                 Upgrade
               </Link>
             </div>
@@ -117,7 +177,7 @@ export default function AppLayout() {
         </div>
       </aside>
 
-      <main className="flex min-w-0 flex-1 flex-col gap-6 px-4 pb-10 pt-6 sm:px-8 sm:pt-7">
+      <main className="flex min-w-0 flex-1 flex-col gap-6 px-4 pb-28 pt-6 sm:px-8 sm:pt-7 lg:pb-10">
         {business?.is_read_only && String(business.is_read_only) !== "false" && (
           <p className="rounded-xl bg-[#FFF1CC] px-4 py-2.5 text-sm text-[#7A4B00]">
             This business is read-only on your current plan.{" "}
@@ -128,6 +188,28 @@ export default function AppLayout() {
         )}
         <Outlet />
       </main>
+
+      {/* Phone / tablet tab bar */}
+      <nav
+        aria-label="Shortcuts"
+        className={`${inEditor ? "hidden" : "flex"} fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[max(6px,env(safe-area-inset-bottom))] lg:hidden`}
+      >
+        {TABS.map(([to, label, Icon, end]) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+              `flex h-[60px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold no-underline ${
+                isActive ? "text-sky-deep" : "text-ink-muted"
+              }`
+            }
+          >
+            <Icon size={22} />
+            {label}
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }
