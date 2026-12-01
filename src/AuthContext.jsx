@@ -52,14 +52,16 @@ export function AuthProvider({ children }) {
     );
     await load();
   };
+  /**
+   * Creates the account only. People then sign in themselves on the Sign in
+   * page to confirm the details they used, so any tokens returned are ignored.
+   */
   const register = async (data) => {
-    const res = await request("/auth/register/", {
+    await request("/auth/register/", {
       method: "POST",
       body: data,
       auth: false,
     });
-    session.set({ access: res.access, refresh: res.refresh });
-    await load();
   };
   const logout = async () => {
     try {

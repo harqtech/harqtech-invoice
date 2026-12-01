@@ -362,9 +362,9 @@ export default function Invoices() {
     );
     if (phone)
       return (
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           {markBtn}
-          <div className="flex items-center">
+          <div className="ml-auto flex items-center">
             {downloadBtn}
             {icons}
           </div>

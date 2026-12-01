@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
 import AuthShell from "../components/AuthShell.jsx";
 import FieldError from "../components/FieldError.jsx";
-import { ErrorNote } from "../components/ui.jsx";
+import { ErrorNote, Notice } from "../components/ui.jsx";
 
 function errorText(err) {
   if (!err) return null;
@@ -19,7 +19,12 @@ export default function SignIn() {
   const { login } = useAuth();
   const nav = useNavigate();
   const location = useLocation();
-  const [f, setF] = useState({ email: "", password: "" });
+  // Coming straight from sign-up: show a note and fill in the email they used.
+  const justRegistered = Boolean(location.state?.registered);
+  const [f, setF] = useState({
+    email: location.state?.email || "",
+    password: "",
+  });
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -54,6 +59,12 @@ export default function SignIn() {
       title="Sign in"
       subtitle="Enter your details to open your account."
     >
+      {justRegistered && !err && (
+        <Notice>
+          Your account is ready. Sign in with the email and password you just
+          used to confirm them.
+        </Notice>
+      )}
       <form onSubmit={submit} className="flex flex-col gap-[18px]">
         <label className="lbl">
           Email
@@ -92,6 +103,7 @@ export default function SignIn() {
             autoComplete="current-password"
             placeholder="Enter your password"
             required
+            autoFocus={justRegistered}
             value={f.password}
             onChange={set("password")}
           />

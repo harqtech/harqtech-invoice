@@ -20,7 +20,9 @@ const read = (k) => {
 const write = (k, v) => {
   try {
     v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
-  } catch {}
+  } catch {
+    // Storage can be blocked (private mode); the app still works for this visit.
+  }
 };
 
 export const session = {
@@ -90,7 +92,17 @@ export async function request(
       headers["Content-Type"] = "application/json";
       payload = JSON.stringify(body);
     }
-    return fetch(`${BASE}${path}${qs}`, { method, headers, body: payload });
+    return fetch(`${BASE}${path}${qs}`, { method, headers, body: payload }).catch(
+      () => {
+        // fetch only rejects when no response arrives: offline, server down,
+        // or the browser blocked it (CORS). Show a readable message, not "Failed to fetch".
+        throw new ApiError(0, {
+          code: "network_error",
+          message:
+            "Could not reach the Harqtech server. Check your connection and try again in a minute.",
+        });
+      },
+    );
   };
 
   let res = await go();
@@ -111,7 +123,9 @@ export async function request(
     let err = null;
     try {
       err = (await res.json()).error;
-    } catch {}
+    } catch {
+      // No JSON error body; fall back to the status code alone.
+    }
     throw new ApiError(res.status, err);
   }
   if (res.status === 204) return null;

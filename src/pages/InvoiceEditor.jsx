@@ -13,7 +13,9 @@ import FieldError from "../components/FieldError.jsx";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
 import {
   IconCheck,
+  IconClose,
   IconDownload,
+  IconMore,
   IconPlus,
   IconPrint,
   IconSend,
@@ -298,6 +300,8 @@ function Editor({ id }) {
     boot.inv && boot.form ? JSON.stringify(boot.form) : null,
   );
   const [loadErr, setLoadErr] = useState(null);
+  // Phones: secondary actions fold behind a More button in the bottom bar.
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const [templates, setTemplates] = useState(null);
   const [customers, setCustomers] = useState(null);
@@ -733,11 +737,11 @@ function Editor({ id }) {
             <span className="text-[13px] text-ink-muted">Unsaved changes</span>
           )}
         </div>
-        <div className="flex flex-wrap gap-2.5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:border-t max-lg:border-line max-lg:bg-white max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(12px,env(safe-area-inset-bottom))] max-lg:[&>*]:h-12 max-lg:[&>*]:shrink-0">
+        <div className="flex flex-wrap gap-2.5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:gap-2 max-lg:border-t max-lg:border-line max-lg:bg-white max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(12px,env(safe-area-inset-bottom))] max-lg:[&>*]:h-12 max-lg:[&>*]:shrink-0 max-lg:[&>*]:px-3">
           {saved && (
             <button
               type="button"
-              className="btn"
+              className={`btn ${moreOpen ? "max-lg:order-last max-lg:w-full" : "max-lg:hidden"}`}
               onClick={openSend}
               disabled={working || readOnly}
             >
@@ -748,7 +752,7 @@ function Editor({ id }) {
           {saved && status !== "paid" && status !== "draft" && (
             <button
               type="button"
-              className="btn"
+              className={`btn ${moreOpen ? "max-lg:order-last max-lg:w-full" : "max-lg:hidden"}`}
               onClick={markPaid}
               disabled={working || readOnly}
             >
@@ -760,7 +764,7 @@ function Editor({ id }) {
             <>
               <button
                 type="button"
-                className="btn"
+                className="btn max-lg:flex-1"
                 onClick={() => save("draft", "draft")}
                 disabled={working || readOnly}
               >
@@ -768,7 +772,7 @@ function Editor({ id }) {
               </button>
               <button
                 type="button"
-                className="btn btn-p max-lg:order-first"
+                className="btn btn-p max-lg:order-first max-lg:flex-1"
                 onClick={() => save("pending", "final")}
                 disabled={working || readOnly}
               >
@@ -778,7 +782,7 @@ function Editor({ id }) {
           ) : (
             <button
               type="button"
-              className="btn btn-p max-lg:order-first"
+              className="btn btn-p max-lg:order-first max-lg:flex-1"
               onClick={() => save(undefined, "final")}
               disabled={working || readOnly || !dirty}
             >
@@ -787,7 +791,7 @@ function Editor({ id }) {
           )}
           <button
             type="button"
-            className="btn"
+            className={`btn ${moreOpen ? "max-lg:order-last max-lg:w-full" : "max-lg:hidden"}`}
             onClick={print}
             disabled={!(hasItems && html)}
           >
@@ -796,12 +800,21 @@ function Editor({ id }) {
           </button>
           <button
             type="button"
-            className="btn"
+            className={`btn ${moreOpen ? "max-lg:order-last max-lg:w-full" : "max-lg:hidden"}`}
             onClick={downloadPdf}
             disabled={working || (readOnly && !saved) || (!saved && !hasItems)}
           >
             <IconDownload />
             {busy === "pdf" ? "Preparing…" : "Download PDF"}
+          </button>
+          <button
+            type="button"
+            className="btn w-12 !px-0 lg:hidden"
+            aria-label={moreOpen ? "Hide more actions" : "More actions"}
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((o) => !o)}
+          >
+            {moreOpen ? <IconClose /> : <IconMore />}
           </button>
         </div>
       </div>
@@ -1015,7 +1028,7 @@ function Editor({ id }) {
             title="Customer"
             aside={
               <div
-                className="flex rounded-full border border-line bg-white p-1"
+                className="flex rounded-full border border-line bg-white p-1 max-sm:w-full"
                 role="group"
                 aria-label="Customer source"
               >
@@ -1027,7 +1040,7 @@ function Editor({ id }) {
                     key={v}
                     type="button"
                     aria-pressed={f.custMode === v}
-                    className={`seg h-9 px-4 ${f.custMode === v ? "on" : ""}`}
+                    className={`seg h-9 whitespace-nowrap px-4 max-sm:flex-1 max-sm:px-2 max-sm:text-[13px] ${f.custMode === v ? "on" : ""}`}
                     onClick={() => setF((p) => ({ ...p, custMode: v }))}
                   >
                     {l}

@@ -79,26 +79,33 @@ export default function Guest() {
   return (
     <div className="min-h-screen">
       <header className="bg-navy">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
-          <span className="rounded-[10px] bg-white px-3 py-2 font-display text-lg font-extrabold text-navy">
-            Harqtech Invoice
-          </span>
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-5">
+          <Link
+            to="/"
+            className="inline-flex shrink-0 rounded-[10px] bg-white px-2.5 py-1.5"
+          >
+            <img
+              src="/logo.png"
+              alt="Harqtech Invoice"
+              className="h-7 w-auto sm:h-8"
+            />
+          </Link>
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
               to="/login"
-              className="text-sm font-semibold text-white underline"
+              className="whitespace-nowrap px-1 py-2 text-sm font-semibold text-white underline"
             >
               Sign in
             </Link>
             <Link
               to="/register"
-              className="btn-outline !border-white/40 !text-white"
+              className="btn-outline whitespace-nowrap !border-white/40 !text-white max-sm:px-3 max-sm:py-2 max-sm:text-sm"
             >
               Sign up
             </Link>
             <button
               disabled={busy}
-              className="btn-primary"
+              className="btn-primary whitespace-nowrap max-sm:hidden"
               onClick={downloadPdf}
             >
               {busy ? "Preparing…" : "Download PDF"}
@@ -112,7 +119,7 @@ export default function Guest() {
         </p>
       )}
 
-      <div className="mx-auto flex max-w-7xl gap-2 px-5 pt-4 lg:hidden">
+      <div className="mx-auto flex max-w-7xl gap-2 px-4 pt-4 sm:px-5 lg:hidden">
         {["form", "preview"].map((t) => (
           <button
             key={t}
@@ -124,7 +131,7 @@ export default function Guest() {
         ))}
       </div>
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-5 py-6 lg:grid-cols-2">
+      <main className="mx-auto grid max-w-7xl gap-6 px-4 pb-28 pt-6 sm:px-5 sm:pb-6 lg:grid-cols-2">
         <div className={`${tab === "form" ? "" : "hidden"} lg:block`}>
           <InvoiceForm inv={inv} setInv={setInv} />
         </div>
@@ -134,6 +141,17 @@ export default function Guest() {
           </div>
         </div>
       </main>
+
+      {/* Phones: Download PDF sits in a bar at the bottom, as in the mobile design. */}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 sm:hidden">
+        <button
+          disabled={busy}
+          className="btn-primary h-12 w-full"
+          onClick={downloadPdf}
+        >
+          {busy ? "Preparing…" : "Download PDF"}
+        </button>
+      </div>
     </div>
   );
 }

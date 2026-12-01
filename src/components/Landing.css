@@ -382,3 +382,9 @@ body,
   font-weight: 500;
   color: #667085;
 }
+
+@media (max-width: 380px) {
+  .lp h1 {
+    font-size: 36px;
+  }
+}

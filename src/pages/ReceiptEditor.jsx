@@ -6,7 +6,9 @@ import { CURRENCIES, money, today } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
 import {
+  IconClose,
   IconDownload,
+  IconMore,
   IconPlus,
   IconPrint,
   IconSend,
@@ -201,6 +203,8 @@ async function loadAllCustomers() {
 }
 
 function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
+  // Phones: secondary actions fold behind a More button in the bottom bar.
+  const [moreOpen, setMoreOpen] = useState(false);
   const nav = useNavigate();
   const { business, user } = useAuth();
   const editing = Boolean(id);
@@ -602,10 +606,10 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-2.5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:border-t max-lg:border-line max-lg:bg-white max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(12px,env(safe-area-inset-bottom))] max-lg:[&>*]:h-12 max-lg:[&>*]:shrink-0">
+        <div className="flex flex-wrap gap-2.5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:gap-2 max-lg:border-t max-lg:border-line max-lg:bg-white max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(12px,env(safe-area-inset-bottom))] max-lg:[&>*]:h-12 max-lg:[&>*]:shrink-0 max-lg:[&>*]:px-3">
           <button
             type="button"
-            className="btn"
+            className={`btn ${moreOpen ? "max-lg:order-last max-lg:w-full" : "max-lg:hidden"}`}
             onClick={print}
             disabled={!hasItems || !preview.html}
           >
@@ -614,7 +618,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
           </button>
           <button
             type="button"
-            className="btn"
+            className={`btn ${moreOpen ? "max-lg:order-last max-lg:w-full" : "max-lg:hidden"}`}
             onClick={pdf}
             disabled={disabled || (!rec && readOnly)}
           >
@@ -624,7 +628,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
           {editing && (
             <button
               type="button"
-              className="btn"
+              className={`btn ${moreOpen ? "max-lg:order-last max-lg:w-full" : "max-lg:hidden"}`}
               onClick={openSend}
               disabled={disabled || readOnly}
               aria-expanded={sendOpen}
@@ -635,7 +639,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
           )}
           <button
             type="button"
-            className="btn btn-p max-lg:order-first"
+            className="btn btn-p max-lg:order-first max-lg:flex-1"
             onClick={() => save()}
             disabled={disabled || readOnly || (editing && !dirty)}
           >
@@ -644,6 +648,15 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
               : editing && !dirty
                 ? "Saved"
                 : "Save receipt"}
+          </button>
+          <button
+            type="button"
+            className="btn w-12 !px-0 lg:hidden"
+            aria-label={moreOpen ? "Hide more actions" : "More actions"}
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((o) => !o)}
+          >
+            {moreOpen ? <IconClose /> : <IconMore />}
           </button>
         </div>
       </div>
@@ -839,7 +852,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
 
             <div className="panel flex flex-col gap-3.5">
               <h2 className="text-[17px] font-bold">Items</h2>
-              <div className="cap grid grid-cols-[minmax(0,1fr)_56px_88px_44px] gap-2 sm:grid-cols-[minmax(0,1fr)_72px_112px_44px]">
+              <div className="cap hidden grid-cols-[minmax(0,1fr)_72px_112px_44px] gap-2 sm:grid">
                 <span>Description</span>
                 <span>Qty</span>
                 <span>Price</span>
@@ -849,9 +862,9 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
                 const rowErr = itemError(err, sentIdx.indexOf(i));
                 return (
                   <div key={i} className="flex flex-col gap-1">
-                    <div className="grid grid-cols-[minmax(0,1fr)_56px_88px_44px] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_72px_112px_44px]">
+                    <div className="grid grid-cols-[72px_minmax(0,1fr)_44px] items-center gap-2 rounded-xl border border-line p-3 sm:grid-cols-[minmax(0,1fr)_72px_112px_44px] sm:rounded-none sm:border-0 sm:p-0">
                       <input
-                        className="in"
+                        className="in col-span-3 sm:col-span-1"
                         type="text"
                         maxLength={500}
                         aria-label={`Item ${i + 1} description`}
@@ -868,6 +881,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
                         step="any"
                         inputMode="decimal"
                         aria-label={`Item ${i + 1} quantity`}
+                        placeholder="Qty"
                         value={it.quantity}
                         onChange={(e) => setItem(i, "quantity", e.target.value)}
                       />

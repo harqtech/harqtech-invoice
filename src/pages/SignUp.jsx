@@ -82,7 +82,11 @@ export default function SignUp() {
       };
       if (f.business_name.trim()) body.business_name = f.business_name.trim();
       await register(body);
-      nav("/app", { replace: true });
+      // Send them to Sign in to confirm the details they just used.
+      nav("/login", {
+        replace: true,
+        state: { registered: true, email: body.email },
+      });
     } catch (e) {
       setErr(e);
       setBusy(false);

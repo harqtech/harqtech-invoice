@@ -125,6 +125,13 @@ export const IconMenu = (p) => (
     <path d="M4 6h16M4 12h16M4 18h16" />
   </Svg>
 );
+export const IconMore = (p) => (
+  <Svg {...p}>
+    <circle cx="5" cy="12" r="1.5" fill="currentColor" />
+    <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+    <circle cx="19" cy="12" r="1.5" fill="currentColor" />
+  </Svg>
+);
 export const IconUpload = (p) => (
   <Svg {...p}>
     <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
