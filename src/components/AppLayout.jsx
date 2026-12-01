@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   Link,
   NavLink,
+  Navigate,
   Outlet,
   useLocation,
   useNavigate,
@@ -198,7 +199,14 @@ export default function AppLayout() {
             </Link>
           </p>
         )}
-        {business ? <Outlet /> : <BusinessSetup />}
+        {business ? (
+          <Outlet />
+        ) : isAdminUser(user) ? (
+          // Admin accounts often have no business; send them to the admin area.
+          <Navigate to="/admin" replace />
+        ) : (
+          <BusinessSetup />
+        )}
       </main>
 
       {/* Phone / tablet tab bar */}

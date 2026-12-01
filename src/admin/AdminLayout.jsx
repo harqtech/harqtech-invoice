@@ -32,7 +32,7 @@ const LINKS = [
 
 /** Admin shell from the design: white sidebar with an Admin chip, page on the right. Desktop layout. */
 export default function AdminLayout() {
-  const { user, logout } = useAuth();
+  const { user, business, logout } = useAuth();
   const email = String(user?.email || "").toLowerCase();
   const staffFlag = user?.is_staff ?? user?.is_superuser;
 
@@ -72,9 +72,11 @@ export default function AdminLayout() {
           >
             Open Django admin ↗
           </a>
-          <Link to="/app" className="btn w-full">
-            Back to the app
-          </Link>
+          {business && (
+            <Link to="/app" className="btn w-full">
+              Back to the app
+            </Link>
+          )}
           <div className="flex items-center justify-between gap-2 border-t border-line px-1 pt-4">
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-semibold">

@@ -1,3 +1,5 @@
+import { session } from "./api.js";
+
 export const CURRENCIES = [
   { code: "USD", symbol: "$", name: "US dollar" },
   { code: "EUR", symbol: "€", name: "Euro" },
@@ -47,11 +49,15 @@ export const ADMIN_EMAILS = String(import.meta.env.VITE_ADMIN_EMAILS || "")
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
 
-/** True for staff/superusers (when the API says so) or listed admin emails. */
+/**
+ * True for staff/superusers (when the API says so), listed admin emails, or
+ * whoever signed in on the admin sign-in page (/admin/login) in this browser.
+ */
 export const isAdminUser = (user) =>
   Boolean(
     user &&
       (user.is_staff === true ||
         user.is_superuser === true ||
+        session.admin ||
         ADMIN_EMAILS.includes(String(user.email || "").toLowerCase())),
   );

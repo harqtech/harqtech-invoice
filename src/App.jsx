@@ -26,6 +26,7 @@ import ReceiptEditor from "./pages/ReceiptEditor.jsx";
 import Customers from "./pages/Customers.jsx";
 import Settings from "./pages/Settings.jsx";
 import AdminLayout from "./admin/AdminLayout.jsx";
+import AdminSignIn from "./admin/AdminSignIn.jsx";
 import AdminOverview from "./admin/pages/Overview.jsx";
 import AdminUsers from "./admin/pages/Users.jsx";
 import AdminSubscriptions from "./admin/pages/Subscriptions.jsx";
@@ -44,6 +45,18 @@ function Protected() {
     <Outlet />
   ) : (
     <Navigate to="/login" replace state={{ from: location }} />
+  );
+}
+
+/** Admin pages: signed-out visitors go to the admin sign in. */
+function AdminProtected() {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+  if (loading) return <p className="p-10 text-center">Loading…</p>;
+  return user ? (
+    <Outlet />
+  ) : (
+    <Navigate to="/admin/login" replace state={{ from: location }} />
   );
 }
 
@@ -90,6 +103,10 @@ export default function App() {
               <Route path="templates" element={<Templates inApp />} />
               <Route path="settings" element={<Settings />} />
             </Route>
+          </Route>
+
+          <Route path="/admin/login" element={<AdminSignIn />} />
+          <Route element={<AdminProtected />}>
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminOverview />} />
               <Route path="users" element={<AdminUsers />} />

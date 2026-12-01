@@ -38,6 +38,13 @@ export const session = {
   get businessId() {
     return read("hq_business");
   },
+  /** True after signing in on the admin sign-in page. */
+  get admin() {
+    return read("hq_admin") === "1";
+  },
+  setAdmin(on) {
+    write("hq_admin", on ? "1" : null);
+  },
   set(tokens) {
     write("hq_access", tokens?.access ?? null);
     write("hq_refresh", tokens?.refresh ?? null);
@@ -49,6 +56,7 @@ export const session = {
     write("hq_access", null);
     write("hq_refresh", null);
     write("hq_business", null);
+    write("hq_admin", null);
   },
 };
 
