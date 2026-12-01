@@ -1,0 +1,127 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  @apply bg-page text-ink font-sans;
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-[10px] border border-[#7A8599] bg-white px-3 py-3 text-[15px] outline-none focus:border-sky-brand focus:ring-2 focus:ring-sky-brand/30;
+  }
+  .label {
+    @apply mb-1 block text-[13px] font-semibold text-ink-mid;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-white p-5 shadow-sm;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-xl bg-sky-brand px-5 py-3 font-semibold text-navy hover:brightness-95;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center rounded-xl border border-navy px-5 py-3 font-semibold text-navy hover:bg-navy/5;
+  }
+
+  /* ---- Design system from the Harqtech canvas (app + auth + pricing) ---- */
+  /* Buttons: 44px tall, 10px radius. .btn = white outline, .btn-p = sky, .btn-navy = navy */
+  .btn {
+    @apply inline-flex h-11 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-[#7A8599] bg-white px-[18px] text-[15px] font-semibold text-ink no-underline transition hover:bg-app disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-p {
+    @apply border-sky-brand bg-sky-brand text-navy hover:bg-sky-brand hover:brightness-95;
+  }
+  .btn-navy {
+    @apply border-navy bg-navy text-white hover:bg-navy hover:brightness-110;
+  }
+  .btn-danger {
+    @apply border-[#A4201A] text-[#A4201A] hover:bg-[#FDE6E6];
+  }
+  .btn-lg {
+    @apply h-[52px] rounded-xl px-7 text-base;
+  }
+
+  /* Form inputs: 48px tall. Use .in on <input>/<select>/<textarea>, .lbl on the <label> */
+  .in {
+    @apply h-12 w-full rounded-[10px] border border-[#7A8599] bg-white px-3.5 text-base text-ink outline-none placeholder:text-[#667085] focus:border-sky-deep focus:ring-2 focus:ring-sky-deep/25 disabled:bg-app;
+  }
+  textarea.in {
+    @apply h-auto py-3;
+  }
+  .lbl {
+    @apply flex flex-col gap-1.5 text-sm font-semibold text-ink-mid;
+  }
+
+  /* White card with soft border, 16px radius */
+  .panel {
+    @apply rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.05)];
+  }
+  /* Small uppercase caption, used for stat labels and table headers */
+  .cap {
+    @apply text-xs font-semibold uppercase tracking-[0.06em] text-ink-muted;
+  }
+
+  /* Status pills */
+  .chip {
+    @apply inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+  .chip-paid {
+    @apply bg-[#E3F5EA] text-[#0B6B33];
+  }
+  .chip-pend {
+    @apply bg-[#FFF1CC] text-[#7A4B00];
+  }
+  .chip-over {
+    @apply bg-[#FDE6E6] text-[#A4201A];
+  }
+  .chip-draft {
+    @apply bg-[#EEF0F4] text-ink-mid;
+  }
+
+  /* Sidebar links */
+  .nav-link {
+    @apply flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[15px] font-medium text-ink-muted no-underline hover:bg-app;
+  }
+  .nav-link.on {
+    @apply bg-sky-tint font-semibold text-sky-deep hover:bg-sky-tint;
+  }
+
+  /* Segmented filter tabs (All / Paid / Pending …) */
+  .seg {
+    @apply h-10 cursor-pointer rounded-full border-0 bg-transparent px-[18px] text-sm font-semibold text-ink-mid;
+  }
+  .seg.on {
+    @apply bg-navy text-white;
+  }
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #0369a1;
+  outline-offset: 2px;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #invoice-preview,
+  #invoice-preview * {
+    visibility: visible;
+  }
+  #invoice-preview {
+    position: absolute;
+    inset: 0;
+    box-shadow: none;
+    border: 0;
+  }
+}

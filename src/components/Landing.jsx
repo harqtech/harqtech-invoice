@@ -1,0 +1,493 @@
+import { Link } from "react-router-dom";
+import "./Landing.css";
+
+// Monthly prices in US dollars.
+const PRICES = {
+  Free: 0,
+  Business: 8,
+  Pro: 4,
+};
+
+const Price = ({ amount }) => (
+  <span className="h price">
+    {`$${amount}`}
+    <span className="per">/month</span>
+  </span>
+);
+
+const Ico = ({ children }) => (
+  <svg
+    width="32"
+    height="32"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#0369A1"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    {children}
+  </svg>
+);
+const Logo = ({ h }) => (
+  <span className="pill">
+    <img src="/logo.png" alt="Harqtech Invoice" style={{ height: h }} />
+  </span>
+);
+
+export default function Landing() {
+  return (
+    <div className="lp">
+      <section className="hero">
+        <header className="wrap top">
+          <Link to="/">
+            <Logo h={44} />
+          </Link>
+          <nav aria-label="Main">
+            <a href="#how">How it works</a>
+            <a href="#templates">Templates</a>
+            <a href="#features">Features</a>
+            <Link to="/pricing">Pricing</Link>
+            <Link to="/login">Sign in</Link>
+          </nav>
+          <Link
+            to="/create"
+            className="btn btn-p"
+            style={{ height: 44, padding: "0 20px", fontSize: 15 }}
+          >
+            Create invoice
+          </Link>
+        </header>
+
+        <div className="wrap heroBody">
+          <div className="heroL">
+            <span className="tag">Invoices and receipts, free to start</span>
+            <h1 className="h">Create Professional Invoices in Seconds</h1>
+            <p className="lead">
+              Fill in your details, watch the invoice take shape, and download a
+              clean PDF. No sign-up needed to get started.
+            </p>
+            <div className="row">
+              <Link to="/create" className="btn btn-p">
+                Create Invoice
+              </Link>
+              <a href="#how" className="btn btn-o">
+                See how it works
+              </a>
+            </div>
+            <span className="note">
+              Any currency. Works on phone and desktop.
+            </span>
+          </div>
+          <div className="heroR">
+            <div className="inv">
+              <div className="between" style={{ alignItems: "center" }}>
+                <div
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 9,
+                    background: "#0369A1",
+                  }}
+                />
+                <span
+                  className="h"
+                  style={{ fontWeight: 800, fontSize: 22, color: "#0369A1" }}
+                >
+                  INVOICE
+                </span>
+              </div>
+              <div
+                className="between"
+                style={{ fontSize: 12, color: "#475467" }}
+              >
+                <div className="col" style={{ gap: 3 }}>
+                  <span
+                    style={{ fontWeight: 600, color: "#101828", fontSize: 14 }}
+                  >
+                    Customer Name
+                  </span>
+                  <span>customer@email.com</span>
+                </div>
+                <div className="col" style={{ gap: 3, textAlign: "right" }}>
+                  <span>INV-0001</span>
+                  <span>Due Dec 3, 2026</span>
+                </div>
+              </div>
+              <div className="col" style={{ fontSize: 13 }}>
+                <div
+                  className="between"
+                  style={{
+                    padding: "10px 0",
+                    borderBottom: "1px solid #E4E7EC",
+                  }}
+                >
+                  <span>Website design</span>
+                  <b style={{ fontWeight: 600 }}>$1,200.00</b>
+                </div>
+                <div
+                  className="between"
+                  style={{
+                    padding: "10px 0",
+                    borderBottom: "1px solid #E4E7EC",
+                  }}
+                >
+                  <span>Hosting, 12 months</span>
+                  <b style={{ fontWeight: 600 }}>$240.00</b>
+                </div>
+              </div>
+              <div className="between" style={{ alignItems: "baseline" }}>
+                <b>Total due</b>
+                <span
+                  className="h"
+                  style={{ fontSize: 26, fontWeight: 800, color: "#0369A1" }}
+                >
+                  $1,548.00
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="how" className="s">
+        <div className="wrap stack">
+          <div className="head">
+            <h2 className="h">How it works</h2>
+            <p className="sub">Three steps from blank page to paid.</p>
+          </div>
+          <div className="g3">
+            {[
+              [
+                "1",
+                "Add your details",
+                "Enter your business, your customer and the items you are billing for.",
+              ],
+              [
+                "2",
+                "Preview as you type",
+                "The invoice updates live on the right, with totals, tax and discounts worked out for you.",
+              ],
+              [
+                "3",
+                "Download or print",
+                "Get a clean PDF, print it, or save it as a draft to finish later.",
+              ],
+            ].map(([n, t, d]) => (
+              <div className="card" key={n}>
+                <div className="step">{n}</div>
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="templates"
+        className="s"
+        style={{ background: "#F0F9FF", padding: "80px 0" }}
+      >
+        <div className="wrap stack">
+          <div
+            className="between"
+            style={{ flexWrap: "wrap", alignItems: "flex-end", gap: 16 }}
+          >
+            <div className="col" style={{ gap: 10 }}>
+              <h2 className="h">Templates for every business</h2>
+              <p className="sub">
+                Start free, unlock premium designs when you grow.
+              </p>
+            </div>
+            <Link
+              to="/templates"
+              className="btn"
+              style={{ height: 48, borderColor: "#1F1A6B", color: "#1F1A6B" }}
+            >
+              Browse all templates
+            </Link>
+          </div>
+          <div className="g4">
+            <div>
+              <div className="tpl">
+                <div className="between">
+                  <div
+                    style={{
+                      width: 24,
+                      height: 24,
+                      borderRadius: 7,
+                      background: "#0369A1",
+                    }}
+                  />
+                  <div
+                    style={{
+                      width: 60,
+                      height: 12,
+                      borderRadius: 4,
+                      background: "#0369A1",
+                    }}
+                  />
+                </div>
+                <div style={{ height: 2, background: "#0369A1" }} />
+                <div className="bar" />
+                <div className="bar" />
+                <div className="bar" style={{ width: "80%" }} />
+              </div>
+              <div className="tname">
+                <b>Modern</b>
+                <span className="badge free">Free</span>
+              </div>
+            </div>
+            <div>
+              <div className="tpl">
+                <div
+                  style={{
+                    width: 80,
+                    height: 10,
+                    borderRadius: 4,
+                    background: "#101828",
+                  }}
+                />
+                <div style={{ height: 1, background: "#101828" }} />
+                <div className="bar" />
+                <div className="bar" style={{ width: "70%" }} />
+                <div className="bar" style={{ width: "85%" }} />
+              </div>
+              <div className="tname">
+                <b>Minimal</b>
+                <span className="badge free">Free</span>
+              </div>
+            </div>
+            <div>
+              <div
+                className="tpl"
+                style={{ padding: 0, overflow: "hidden", gap: 0 }}
+              >
+                <div style={{ height: 48, background: "#1F1A6B" }} />
+                <div className="col" style={{ padding: 16, gap: 10 }}>
+                  <div className="bar" />
+                  <div className="bar" />
+                  <div className="bar" style={{ width: "80%" }} />
+                </div>
+              </div>
+              <div className="tname">
+                <b>Professional</b>
+                <span className="badge free">Free</span>
+              </div>
+            </div>
+            <div>
+              <div className="tpl" style={{ borderLeft: "10px solid #2EAADC" }}>
+                <div
+                  style={{
+                    width: 30,
+                    height: 30,
+                    borderRadius: 999,
+                    background: "#2EAADC",
+                  }}
+                />
+                <div style={{ display: "flex", gap: 8 }}>
+                  <div
+                    style={{
+                      flex: 1,
+                      height: 40,
+                      borderRadius: 10,
+                      background: "#E0F2FE",
+                    }}
+                  />
+                  <div
+                    style={{
+                      flex: 1,
+                      height: 40,
+                      borderRadius: 10,
+                      background: "#BAE6FD",
+                    }}
+                  />
+                </div>
+                <div className="bar" />
+                <div className="bar" style={{ width: "80%" }} />
+              </div>
+              <div className="tname">
+                <b>Creative</b>
+                <span className="badge pro">Pro</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" className="s" style={{ padding: "88px 0" }}>
+        <div className="wrap stack">
+          <div className="head">
+            <h2 className="h">Everything you need to get paid</h2>
+          </div>
+          <div className="g3">
+            <div className="card feat" style={{ gap: 12 }}>
+              <Ico>
+                <path d="M6 3h9l4 4v14H6z" />
+                <path d="M9 12h7M9 16h5" />
+              </Ico>
+              <h3>Invoices and receipts</h3>
+              <p>
+                Switch between a full invoice and a quick receipt in one click.
+              </p>
+            </div>
+            <div className="card feat" style={{ gap: 12 }}>
+              <Ico>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+              </Ico>
+              <h3>Any currency</h3>
+              <p>
+                Bill customers anywhere in dollars, euros, naira, rand and more.
+              </p>
+            </div>
+            <div className="card feat" style={{ gap: 12 }}>
+              <Ico>
+                <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
+              </Ico>
+              <h3>Your logo and brand</h3>
+              <p>
+                Upload your logo and pick a template that matches your business.
+              </p>
+            </div>
+            <div className="card feat" style={{ gap: 12 }}>
+              <Ico>
+                <path d="M5 12l5 5 9-10" />
+              </Ico>
+              <h3>Track payment status</h3>
+              <p>
+                See what is paid, pending or overdue at a glance on your
+                dashboard.
+              </p>
+            </div>
+            <div className="card feat" style={{ gap: 12 }}>
+              <Ico>
+                <circle cx="9" cy="8" r="3.5" />
+                <path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" />
+              </Ico>
+              <h3>Saved customers</h3>
+              <p>
+                Reuse customer details and see everything you have billed them.
+              </p>
+            </div>
+            <div className="card feat" style={{ gap: 12 }}>
+              <Ico>
+                <rect x="7" y="2" width="10" height="20" rx="2" />
+                <path d="M11 18h2" />
+              </Ico>
+              <h3>Works on your phone</h3>
+              <p>Create and send an invoice right after the job is done.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="pricing"
+        className="s"
+        style={{ background: "#F7F9FC", padding: "80px 0" }}
+      >
+        <div className="wrap stack">
+          <div className="head">
+            <h2 className="h">Simple pricing</h2>
+            <p className="sub">Start free and upgrade when you are ready.</p>
+          </div>
+          <div className="g3">
+            <div className="card" style={{ gap: 16 }}>
+              <h3>Free</h3>
+              <Price amount={PRICES.Free} />
+              <div className="chk">3 free templates</div>
+              <div className="chk">PDF download and print</div>
+              <div className="chk">Harqtech footer included</div>
+              <Link
+                to="/create"
+                className="btn"
+                style={{ height: 48, marginTop: 8 }}
+              >
+                Start free
+              </Link>
+            </div>
+            <div
+              className="card"
+              style={{ gap: 16, border: "2px solid #2EAADC" }}
+            >
+              <h3>Business</h3>
+              <Price amount={PRICES.Business} />
+              <div className="chk">All premium templates</div>
+              <div className="chk">No footer, your logo</div>
+              <div className="chk">Saved customers and history</div>
+              <Link
+                to="/pricing"
+                className="btn btn-p"
+                style={{ height: 48, marginTop: 8 }}
+              >
+                Get Business
+              </Link>
+            </div>
+            <div className="card" style={{ gap: 16 }}>
+              <h3>Pro</h3>
+              <Price amount={PRICES.Pro} />
+              <div className="chk">Unlimited documents</div>
+              <div className="chk">Several business profiles</div>
+              <div className="chk">Recurring invoices, priority support</div>
+              <Link
+                to="/pricing"
+                className="btn"
+                style={{
+                  height: 48,
+                  marginTop: 8,
+                  background: "#1F1A6B",
+                  borderColor: "#1F1A6B",
+                  color: "#fff",
+                }}
+              >
+                Get Pro
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        style={{ background: "#1F1A6B", color: "#fff", padding: "72px 0" }}
+      >
+        <div
+          className="wrap col"
+          style={{ alignItems: "center", gap: 20, textAlign: "center" }}
+        >
+          <h2 className="h">Ready to send your first invoice?</h2>
+          <Link to="/create" className="btn btn-p">
+            Create Invoice
+          </Link>
+        </div>
+      </section>
+
+      <footer>
+        <div className="wrap between" style={{ flexWrap: "wrap", gap: 32 }}>
+          <div className="col" style={{ gap: 10, maxWidth: 320 }}>
+            <Logo h={36} />
+            <span style={{ fontSize: 14, lineHeight: 1.5 }}>
+              Invoices and receipts for businesses everywhere.
+            </span>
+          </div>
+          <div className="cols">
+            <div>
+              <span>Product</span>
+              <Link to="/templates">Templates</Link>
+              <Link to="/pricing">Pricing</Link>
+              <Link to="/create">Create invoice</Link>
+            </div>
+            <div>
+              <span>Company</span>
+              <a href="#">Contact</a>
+              <a href="#">Privacy</a>
+              <a href="#">Terms</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

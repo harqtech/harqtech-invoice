@@ -1,0 +1,31 @@
+export const CURRENCIES = [
+  { code: "USD", symbol: "$", name: "US dollar" },
+  { code: "EUR", symbol: "€", name: "Euro" },
+  { code: "GBP", symbol: "£", name: "British pound" },
+  { code: "NGN", symbol: "₦", name: "Nigerian naira" },
+  { code: "GHS", symbol: "GH₵", name: "Ghanaian cedi" },
+  { code: "KES", symbol: "KSh", name: "Kenyan shilling" },
+  { code: "ZAR", symbol: "R", name: "South African rand" },
+  { code: "INR", symbol: "₹", name: "Indian rupee" },
+];
+
+export const money = (n, code) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: code }).format(
+    Number.isFinite(n) ? n : 0,
+  );
+
+export function totals(items, discountPct, taxPct) {
+  const subtotal = items.reduce(
+    (s, i) => s + (Number(i.qty) || 0) * (Number(i.price) || 0),
+    0,
+  );
+  const discount = subtotal * ((Number(discountPct) || 0) / 100);
+  const taxable = subtotal - discount;
+  const tax = taxable * ((Number(taxPct) || 0) / 100);
+  return { subtotal, discount, tax, total: taxable + tax };
+}
+
+export const uid = () => Math.random().toString(36).slice(2, 9);
+const iso = (d) => d.toISOString().slice(0, 10);
+export const today = () => iso(new Date());
+export const inDays = (n) => iso(new Date(Date.now() + n * 864e5));
