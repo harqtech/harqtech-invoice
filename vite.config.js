@@ -2,28 +2,42 @@ import react from '@vitejs/plugin-react'
 import process from 'node:process'
 import { defineConfig, loadEnv } from 'vite'
 
-// Google AdSense needs /ads.txt on the site. When VITE_ADSENSE_CLIENT
-// (ca-pub-...) is set, the build writes it automatically.
-function adsTxt(client) {
+// Google AdSense site verification. When VITE_ADSENSE_CLIENT (ca-pub-...) is
+// set, the build:
+//   * writes /ads.txt, and
+//   * adds <meta name="google-adsense-account"> to every page.
+// Either lets AdSense verify the site. Neither shows ads by itself: ads only
+// load in the ad spaces (AdSlot), for visitors and Free-plan users.
+function adsense(client) {
+  const id = (client || '').trim()
   return {
-    name: 'ads-txt',
+    name: 'adsense-verification',
+    transformIndexHtml(html) {
+      if (!id) return html
+      return html.replace(
+        '</head>',
+        `    <meta name="google-adsense-account" content="${id}" />\n  </head>`,
+      )
+    },
     generateBundle() {
-      if (!client) return
-      const pub = client.trim().replace(/^ca-/, '')
+      if (!id) return
       this.emitFile({
         type: 'asset',
         fileName: 'ads.txt',
-        source: `google.com, ${pub}, DIRECT, f08c47fec0942fa0
-`,
+        source: `google.com, ${id.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`,
       })
     },
   }
 }
 
+// Harqtech's AdSense publisher ID (public: Google shows it in every page's code).
+// VITE_ADSENSE_CLIENT on Vercel replaces it without a code change.
+const ADSENSE_CLIENT = 'ca-pub-4297631537540138'
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    plugins: [react(), adsTxt(env.VITE_ADSENSE_CLIENT)],
+    plugins: [react(), adsense(env.VITE_ADSENSE_CLIENT || ADSENSE_CLIENT)],
   }
 })

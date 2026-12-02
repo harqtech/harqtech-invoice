@@ -3,11 +3,11 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
 import { adsEnabledFor } from "../lib.js";
 
-// Google AdSense. Set both on Vercel (Settings -> Environment Variables) to show
-// real ads; until then each slot shows a Harqtech upgrade promotion instead.
-//   VITE_ADSENSE_CLIENT = ca-pub-XXXXXXXXXXXXXXXX
-//   VITE_ADSENSE_SLOT   = 1234567890   (a display ad unit from AdSense)
-const CLIENT = import.meta.env.VITE_ADSENSE_CLIENT;
+// Google AdSense. The publisher ID is Harqtech's (VITE_ADSENSE_CLIENT replaces
+// it). Real ads start once an ad unit is set: VITE_ADSENSE_SLOT = 1234567890
+// (Ads -> By ad unit -> Display ads in AdSense). Until then each slot shows a
+// Harqtech upgrade promotion instead.
+const CLIENT = import.meta.env.VITE_ADSENSE_CLIENT || "ca-pub-4297631537540138";
 const SLOT = import.meta.env.VITE_ADSENSE_SLOT;
 const NETWORK = Boolean(CLIENT && SLOT);
 
