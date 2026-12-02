@@ -15,6 +15,8 @@ let scriptAdded = false;
 function loadAdSense() {
   if (scriptAdded || !CLIENT) return;
   scriptAdded = true;
+  // index.html already carries the AdSense snippet (see vite.config.js).
+  if (document.querySelector('script[src*="adsbygoogle.js"]')) return;
   const s = document.createElement("script");
   s.async = true;
   s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT}`;

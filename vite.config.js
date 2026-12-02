@@ -2,12 +2,13 @@ import react from '@vitejs/plugin-react'
 import process from 'node:process'
 import { defineConfig, loadEnv } from 'vite'
 
-// Google AdSense site verification. When VITE_ADSENSE_CLIENT (ca-pub-...) is
-// set, the build:
-//   * writes /ads.txt, and
-//   * adds <meta name="google-adsense-account"> to every page.
-// Either lets AdSense verify the site. Neither shows ads by itself: ads only
-// load in the ad spaces (AdSlot), for visitors and Free-plan users.
+// Google AdSense site verification. With a publisher ID (ca-pub-...) the build:
+//   * writes /ads.txt,
+//   * adds <meta name="google-adsense-account"> to every page, and
+//   * adds the AdSense code snippet (adsbygoogle.js) to every page's <head>.
+// Any one of them lets AdSense verify the site. None shows ads by itself while
+// Auto ads stay off in AdSense: ads only appear in the ad spaces (AdSlot), for
+// visitors and Free-plan users.
 function adsense(client) {
   const id = (client || '').trim()
   return {
@@ -16,7 +17,9 @@ function adsense(client) {
       if (!id) return html
       return html.replace(
         '</head>',
-        `    <meta name="google-adsense-account" content="${id}" />\n  </head>`,
+        `    <meta name="google-adsense-account" content="${id}" />\n` +
+          `    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${id}"\n` +
+          `     crossorigin="anonymous"></script>\n  </head>`,
       )
     },
     generateBundle() {
