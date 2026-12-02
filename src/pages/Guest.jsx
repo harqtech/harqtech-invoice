@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import InvoiceForm from "../components/InvoiceForm.jsx";
 import InvoicePreview from "../components/InvoicePreview.jsx";
 import { downloadBlob, request } from "../api.js";
+import { invoicePdfInBrowser } from "../browserPdf.js";
 import { inDays, today, uid } from "../lib.js";
 
 const KEY = "harqtech-invoice-draft";
@@ -40,14 +41,19 @@ export default function Guest() {
     }
   }, [inv]);
 
+  // The server makes the PDF. When it can't (down, asleep or offline), the
+  // browser makes it from the preview instead, so the download always works.
+  // Only the free limit ("throttled") stops it.
   const downloadPdf = async () => {
     setPdfErr("");
     setBusy(true);
+    const file = `${inv.number || "invoice"}.pdf`;
     try {
       const blob = await request("/public/pdf/", {
         method: "POST",
         auth: false,
         as: "blob",
+        timeout: 15000,
         body: {
           business_details: { name: inv.from.name, email: inv.from.email },
           customer_details: { name: inv.to.name, email: inv.to.email },
@@ -67,13 +73,17 @@ export default function Guest() {
           })),
         },
       });
-      downloadBlob(blob, `${inv.number}.pdf`);
+      downloadBlob(blob, file);
     } catch (e) {
-      setPdfErr(
-        e.code === "throttled"
-          ? "Free limit reached. Sign up to continue."
-          : e.message,
-      );
+      if (e.code === "throttled") {
+        setPdfErr("Free limit reached. Sign up to continue.");
+      } else {
+        try {
+          downloadBlob(await invoicePdfInBrowser(inv), file);
+        } catch {
+          setPdfErr("The PDF could not be made. Please try again.");
+        }
+      }
     } finally {
       setBusy(false);
     }

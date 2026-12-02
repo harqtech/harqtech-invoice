@@ -75,7 +75,7 @@ async function refreshTokens() {
  */
 export async function request(
   path,
-  { method = "GET", body, as = "json", auth = true, query, form } = {},
+  { method = "GET", body, as = "json", auth = true, query, form, timeout } = {},
 ) {
   const qs = query
     ? "?" +
@@ -95,8 +95,22 @@ export async function request(
       headers["Content-Type"] = "application/json";
       payload = JSON.stringify(body);
     }
-    return fetch(`${BASE}${path}${qs}`, { method, headers, body: payload }).catch(
-      () => {
+    // `timeout` (ms): give up when no answer arrives in time, e.g. while the
+    // server is waking up.
+    const ctrl = timeout ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeout) : null;
+    return fetch(`${BASE}${path}${qs}`, {
+      method,
+      headers,
+      body: payload,
+      signal: ctrl?.signal,
+    })
+      .catch(() => {
+        if (ctrl?.signal.aborted)
+          throw new ApiError(0, {
+            code: "timeout",
+            message: "The Harqtech server took too long to answer. Please try again.",
+          });
         // fetch only rejects when no response arrives: offline, server down,
         // or the browser blocked it (CORS). Show a readable message, not "Failed to fetch".
         throw new ApiError(0, {
@@ -104,8 +118,8 @@ export async function request(
           message:
             "Could not reach the Harqtech server. Check your connection and try again in a minute.",
         });
-      },
-    );
+      })
+      .finally(() => clearTimeout(timer));
   };
 
   let res = await go();

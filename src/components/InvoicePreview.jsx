@@ -15,14 +15,19 @@ const fmt = (d) =>
       })
     : "";
 
-export default function InvoicePreview({ inv }) {
+/** `bare`: no card border or shadow, for the PDF made in the browser. */
+export default function InvoicePreview({ inv, bare = false }) {
   const t = totals(inv.items, inv.discount, inv.tax);
   const m = (n) => money(n, inv.currency);
 
   return (
     <div
-      id="invoice-preview"
-      className="rounded-xl border border-line bg-white p-8 shadow-lg"
+      id={bare ? undefined : "invoice-preview"}
+      className={
+        bare
+          ? "bg-white p-8"
+          : "rounded-xl border border-line bg-white p-8 shadow-lg"
+      }
     >
       <div className="flex items-start justify-between">
         <div>
