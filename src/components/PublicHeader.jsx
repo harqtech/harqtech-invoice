@@ -26,11 +26,17 @@ export default function PublicHeader() {
         aria-controls="public-menu"
         onClick={() => setOpen((o) => !o)}
       >
-        {open ? <IconClose size={24} /> : <IconMenu size={24} />}
+        <span
+          className={`grid place-items-center transition-transform duration-300 ease-out motion-reduce:transition-none ${
+            open ? "rotate-90" : "rotate-0"
+          }`}
+        >
+          {open ? <IconClose size={24} /> : <IconMenu size={24} />}
+        </span>
       </button>
       <div
         id="public-menu"
-        className={`${open ? "flex" : "hidden"} w-full flex-col gap-3 pb-2 md:flex md:w-auto md:flex-1 md:flex-row md:items-center md:justify-end md:pb-0 md:pl-6`}
+        className={`${open ? "flex max-md:animate-menu-in motion-reduce:animate-none" : "hidden"} w-full flex-col gap-3 pb-2 md:flex md:w-auto md:flex-1 md:flex-row md:items-center md:justify-end md:pb-0 md:pl-6`}
       >
         <nav
           className="flex flex-col gap-1.5 text-[15px] font-medium text-ink-muted md:mx-auto md:flex-row md:flex-wrap"

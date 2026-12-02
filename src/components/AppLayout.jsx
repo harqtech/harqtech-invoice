@@ -105,13 +105,31 @@ export default function AppLayout() {
           aria-controls="app-menu"
           onClick={() => setOpen((o) => !o)}
         >
-          {open ? <IconClose size={24} /> : <IconMenu size={24} />}
+          <span
+            className={`grid place-items-center transition-transform duration-300 ease-out motion-reduce:transition-none ${
+              open ? "rotate-90" : "rotate-0"
+            }`}
+          >
+            {open ? <IconClose size={24} /> : <IconMenu size={24} />}
+          </span>
         </button>
       </header>
 
+      {/* Phone / tablet: dimmed backdrop behind the menu; tap it to close. */}
+      <div
+        aria-hidden="true"
+        onClick={() => setOpen(false)}
+        className={`fixed inset-x-0 bottom-0 top-16 z-[25] bg-navy/40 transition-opacity duration-300 ease-out motion-reduce:transition-none lg:hidden ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      />
+
       <aside
         id="app-menu"
-        className={`${open ? "flex" : "hidden"} fixed inset-x-0 bottom-0 top-16 z-30 flex-col gap-6 overflow-y-auto bg-white px-4 py-5 lg:sticky lg:inset-auto lg:top-0 lg:z-auto lg:flex lg:h-screen lg:w-[248px] lg:shrink-0 lg:border-r lg:border-line`}
+        // Phone / tablet: slides in from the right in 300ms. Desktop: fixed sidebar.
+        className={`fixed bottom-0 right-0 top-16 z-30 flex w-[min(86vw,340px)] flex-col gap-6 overflow-y-auto bg-white px-4 py-5 shadow-2xl transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          open ? "visible translate-x-0" : "invisible translate-x-full"
+        } lg:visible lg:sticky lg:inset-auto lg:top-0 lg:z-auto lg:h-screen lg:w-[248px] lg:shrink-0 lg:translate-x-0 lg:border-r lg:border-line lg:shadow-none lg:transition-none`}
       >
         <Link to="/app" className="hidden px-1 lg:block">
           <img
@@ -122,14 +140,18 @@ export default function AppLayout() {
         </Link>
 
         <nav className="flex flex-col gap-1" aria-label="Main">
-          {LINKS.map(([to, label, Icon, end]) => (
+          {LINKS.map(([to, label, Icon, end], i) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               onClick={() => setOpen(false)}
+              // Phones: links follow the panel in a short cascade.
+              style={{ transitionDelay: open ? `${80 + i * 30}ms` : "0ms" }}
               className={({ isActive }) =>
-                `nav-link max-lg:py-3 max-lg:text-base${isActive ? " on" : ""}`
+                `nav-link max-lg:py-3 max-lg:text-base max-lg:transition-[opacity,transform,background-color] max-lg:duration-300 max-lg:ease-out motion-reduce:transition-none ${
+                  open ? "" : "max-lg:translate-x-4 max-lg:opacity-0"
+                }${isActive ? " on" : ""}`
               }
             >
               <Icon />

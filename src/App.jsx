@@ -7,6 +7,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import { AuthProvider, useAuth } from "./AuthContext.jsx";
+import { isAdminUser } from "./lib.js";
 import AppLayout from "./components/AppLayout.jsx";
 import Landing from "./components/Landing.jsx";
 import Guest from "./pages/Guest.jsx";
@@ -26,7 +27,6 @@ import ReceiptEditor from "./pages/ReceiptEditor.jsx";
 import Customers from "./pages/Customers.jsx";
 import Settings from "./pages/Settings.jsx";
 import AdminLayout from "./admin/AdminLayout.jsx";
-import AdminSignIn from "./admin/AdminSignIn.jsx";
 import AdminOverview from "./admin/pages/Overview.jsx";
 import AdminUsers from "./admin/pages/Users.jsx";
 import AdminSubscriptions from "./admin/pages/Subscriptions.jsx";
@@ -48,18 +48,6 @@ function Protected() {
   );
 }
 
-/** Admin pages: signed-out visitors go to the admin sign in. */
-function AdminProtected() {
-  const { user, loading } = useAuth();
-  const location = useLocation();
-  if (loading) return <p className="p-10 text-center">Loading…</p>;
-  return user ? (
-    <Outlet />
-  ) : (
-    <Navigate to="/admin/login" replace state={{ from: location }} />
-  );
-}
-
 /** Signed-in people skip the sign-in screens and go back where they were headed. */
 function GuestOnly() {
   const { user, loading } = useAuth();
@@ -67,7 +55,9 @@ function GuestOnly() {
   if (loading) return <p className="p-10 text-center">Loading…</p>;
   const to = from?.pathname
     ? `${from.pathname}${from.search || ""}${from.hash || ""}`
-    : "/app";
+    : isAdminUser(user)
+      ? "/admin"
+      : "/app";
   return user ? <Navigate to={to} replace /> : <Outlet />;
 }
 
@@ -105,8 +95,9 @@ export default function App() {
             </Route>
           </Route>
 
-          <Route path="/admin/login" element={<AdminSignIn />} />
-          <Route element={<AdminProtected />}>
+          {/* Old admin sign-in link: everyone signs in on /login now. */}
+          <Route path="/admin/login" element={<Navigate to="/login" replace />} />
+          <Route element={<Protected />}>
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminOverview />} />
               <Route path="users" element={<AdminUsers />} />

@@ -12,7 +12,7 @@ import {
   IconTemplates,
 } from "../components/icons.jsx";
 import { DJANGO_ADMIN_URL } from "./data.js";
-import { ADMIN_EMAILS as ALLOWED } from "../lib.js";
+import { isAdminUser } from "../lib.js";
 
 const LINKS = [
   ["/admin", "Overview", IconDashboard, true],
@@ -25,19 +25,11 @@ const LINKS = [
   ["/admin/settings", "Site settings", IconSettings],
 ];
 
-// Optional allow-list: VITE_ADMIN_EMAILS="you@example.com,helper@example.com".
-// The API does not say which accounts are staff, so without it any signed-in
-// account can open these pages. They show sample data and real public data only;
-// real changes still need a Django admin login.
-
 /** Admin shell from the design: white sidebar with an Admin chip, page on the right. Desktop layout. */
 export default function AdminLayout() {
   const { user, business, logout } = useAuth();
-  const email = String(user?.email || "").toLowerCase();
-  const staffFlag = user?.is_staff ?? user?.is_superuser;
-
-  if (staffFlag === false || (ALLOWED.length > 0 && !ALLOWED.includes(email)))
-    return <Navigate to="/app" replace />;
+  // Only admin emails (see ADMIN_EMAILS in lib.js) can open the admin area.
+  if (!isAdminUser(user)) return <Navigate to="/app" replace />;
 
   return (
     <div className="flex min-h-screen bg-app">
