@@ -1,21 +1,105 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { request } from "../api.js";
 import { IconClose, IconMenu } from "./icons.jsx";
 import "./Landing.css";
 
-// Monthly prices in US dollars.
-const PRICES = {
-  Free: 0,
-  Business: 8,
-  Pro: 4,
+// The plans as the backend (/plans/) has them. Shown until /plans/ answers, so
+// the page is right on first paint even while the server wakes up; the live
+// list then replaces them, so a plan changed in Django admin shows here too.
+const DEFAULT_PLANS = [
+  {
+    code: "free",
+    name: "Free",
+    rank: 0,
+    price_usd: "0.00",
+    duration_days: 30,
+    features: [
+      "5 invoices per month",
+      "3 free templates",
+      "Customer list",
+      "Payment tracking",
+    ],
+  },
+  {
+    code: "business",
+    name: "Business",
+    rank: 1,
+    price_usd: "9.00",
+    duration_days: 30,
+    features: [
+      "Unlimited invoices and receipts",
+      "No ads, no branding footer",
+      "Customer list",
+      "Payment tracking",
+      "Business templates",
+    ],
+  },
+  {
+    code: "pro",
+    name: "Pro",
+    rank: 2,
+    price_usd: "19.00",
+    duration_days: 30,
+    features: [
+      "Everything in Business",
+      "All premium templates",
+      "Multiple business profiles",
+    ],
+  },
+];
+
+const byRank = (a, b) => (Number(a.rank) || 0) - (Number(b.rank) || 0);
+
+/** "$9" for whole dollars, "$9.50" otherwise. */
+const usd = (value) => {
+  const n = Number(value) || 0;
+  return `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 };
 
-const Price = ({ amount }) => (
-  <span className="h price">
-    {`$${amount}`}
-    <span className="per">/month</span>
-  </span>
-);
+const Price = ({ plan }) => {
+  const days = Number(plan.duration_days) || 30;
+  return (
+    <span className="h price">
+      {usd(plan.price_usd)}
+      <span className="per">{days === 30 ? "/month" : `/${days} days`}</span>
+    </span>
+  );
+};
+
+// Card looks from the design: Business has the sky border, Pro the navy button.
+const CARD_STYLE = {
+  business: { gap: 16, border: "2px solid #2EAADC" },
+};
+const BUTTON_STYLE = {
+  pro: { background: "#1F1A6B", borderColor: "#1F1A6B", color: "#fff" },
+};
+
+function PlanCard({ plan }) {
+  const free = !(Number(plan.price_usd) > 0);
+  const features = Array.isArray(plan.features) ? plan.features : [];
+  return (
+    <div className="card" style={CARD_STYLE[plan.code] || { gap: 16 }}>
+      <h3>{plan.name}</h3>
+      <Price plan={plan} />
+      {/* Bullets take the spare height so the buttons line up across cards. */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 16, flex: 1 }}>
+        {features.map((f) => (
+          <div key={f} className="chk">
+            {f}
+          </div>
+        ))}
+      </div>
+      <Link
+        to={free ? "/create" : "/pricing"}
+        className={`btn${plan.code === "business" ? " btn-p" : ""}`}
+        style={{ height: 48, marginTop: 8, ...BUTTON_STYLE[plan.code] }}
+      >
+        {free ? "Start free" : `Get ${plan.name}`}
+      </Link>
+    </div>
+  );
+}
 
 const Ico = ({ children }) => (
   <svg
@@ -40,6 +124,24 @@ const Logo = ({ h }) => (
 
 export default function Landing() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [plans, setPlans] = useState(DEFAULT_PLANS);
+
+  useEffect(() => {
+    let live = true;
+    request("/plans/", { auth: false })
+      .then((res) => {
+        const list = (Array.isArray(res) ? res : res?.results || []).filter(
+          (p) => p && p.code,
+        );
+        if (live && list.length) setPlans([...list].sort(byRank));
+      })
+      .catch(() => {
+        // Server asleep or offline: keep showing the built-in plans.
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
   return (
     <div className="lp">
       <section className="hero">
@@ -412,57 +514,9 @@ export default function Landing() {
             <p className="sub">Start free and upgrade when you are ready.</p>
           </div>
           <div className="g3">
-            <div className="card" style={{ gap: 16 }}>
-              <h3>Free</h3>
-              <Price amount={PRICES.Free} />
-              <div className="chk">3 free templates</div>
-              <div className="chk">PDF download and print</div>
-              <div className="chk">Harqtech footer included</div>
-              <Link
-                to="/create"
-                className="btn"
-                style={{ height: 48, marginTop: 8 }}
-              >
-                Start free
-              </Link>
-            </div>
-            <div
-              className="card"
-              style={{ gap: 16, border: "2px solid #2EAADC" }}
-            >
-              <h3>Business</h3>
-              <Price amount={PRICES.Business} />
-              <div className="chk">All premium templates</div>
-              <div className="chk">No footer, your logo</div>
-              <div className="chk">Saved customers and history</div>
-              <Link
-                to="/pricing"
-                className="btn btn-p"
-                style={{ height: 48, marginTop: 8 }}
-              >
-                Get Business
-              </Link>
-            </div>
-            <div className="card" style={{ gap: 16 }}>
-              <h3>Pro</h3>
-              <Price amount={PRICES.Pro} />
-              <div className="chk">Unlimited documents</div>
-              <div className="chk">Several business profiles</div>
-              <div className="chk">Recurring invoices, priority support</div>
-              <Link
-                to="/pricing"
-                className="btn"
-                style={{
-                  height: 48,
-                  marginTop: 8,
-                  background: "#1F1A6B",
-                  borderColor: "#1F1A6B",
-                  color: "#fff",
-                }}
-              >
-                Get Pro
-              </Link>
-            </div>
+            {plans.map((plan) => (
+              <PlanCard key={plan.code} plan={plan} />
+            ))}
           </div>
         </div>
       </section>
