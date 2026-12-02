@@ -1,20 +1,47 @@
 import { useState } from "react";
-import { usd } from "./data.js";
+import { fmtMoney } from "./data.js";
 
 // Two series, validated for colour-blind separation and 3:1 contrast on white
 // (lighter steps of the brand navy and sky; the pure brand pair fails the checks).
-const SERIES = [
-  { key: "subscriptions", label: "Subscriptions", color: "#4A44A8" },
-  { key: "other", label: "Paid downloads and ads", color: "#1E96C8" },
-];
+const COLORS = { subscriptions: "#4A44A8", other: "#1E96C8" };
 const HEIGHT = 240;
 
+/** Round the axis top up to 1, 2 or 5 x 10^n so ticks read cleanly. */
+const niceTop = (max) => {
+  if (max <= 0) return 1;
+  const p = 10 ** Math.floor(Math.log10(max));
+  const n = max / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+};
+
 /** Stacked monthly revenue bars with a hover/focus tooltip and a table view. */
-export default function RevenueChart({ data }) {
+export default function RevenueChart({
+  data,
+  currency = "USD",
+  otherLabel = "Paid downloads and ads",
+}) {
   const [active, setActive] = useState(null);
   const [table, setTable] = useState(false);
-  const max = Math.max(...data.map((d) => d.subscriptions + d.other), 1);
-  const top = Math.ceil(max / 5000) * 5000;
+  const SERIES = [
+    { key: "subscriptions", label: "Subscriptions", color: COLORS.subscriptions },
+    { key: "other", label: otherLabel, color: COLORS.other },
+  ];
+  const usd = (n) => fmtMoney(n, currency);
+  const compact = (n) => {
+    try {
+      return Number(n).toLocaleString("en-US", {
+        style: "currency",
+        currency,
+        notation: "compact",
+        maximumFractionDigits: 1,
+      });
+    } catch {
+      return String(n);
+    }
+  };
+  const totalAll = data.reduce((n, d) => n + d.subscriptions + d.other, 0);
+  const max = Math.max(...data.map((d) => d.subscriptions + d.other), 0);
+  const top = niceTop(max);
   const ticks = [0, top / 2, top];
 
   return (
@@ -78,7 +105,7 @@ export default function RevenueChart({ data }) {
                 className="absolute right-0 -translate-y-1/2 tabular-nums"
                 style={{ top: HEIGHT - (t / top) * HEIGHT }}
               >
-                {t ? `$${t / 1000}k` : "$0"}
+                {compact(t)}
               </span>
             ))}
           </div>
@@ -126,9 +153,12 @@ export default function RevenueChart({ data }) {
                       }}
                     />
                     <div
-                      className="mt-[2px]"
+                      className={`${d.other > 0 ? "mt-[2px]" : "rounded-t-[4px]"}`}
                       style={{
-                        height: (d.subscriptions / top) * HEIGHT - 2,
+                        height: Math.max(
+                          0,
+                          (d.subscriptions / top) * HEIGHT - (d.other > 0 ? 2 : 0),
+                        ),
                         background: SERIES[0].color,
                         opacity: active === null || on ? 1 : 0.55,
                       }}
@@ -160,6 +190,11 @@ export default function RevenueChart({ data }) {
                 );
               })}
             </div>
+            {totalAll === 0 && (
+              <p className="text-center text-sm text-ink-muted">
+                No payments in the last 12 months yet.
+              </p>
+            )}
             <div className="flex gap-3 text-xs text-ink-muted" aria-hidden="true">
               {data.map((d) => (
                 <span key={d.month} className="flex-1 text-center">

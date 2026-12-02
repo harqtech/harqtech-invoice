@@ -1,6 +1,6 @@
 import { ErrorNote, Loading } from "../../components/ui.jsx";
 import { AdminTitle, PlanChip } from "../ui.jsx";
-import { useApi } from "../hooks.jsx";
+import { useAdmin, useApi } from "../hooks.jsx";
 import { DJANGO } from "../data.js";
 
 const DOC_TYPE = {
@@ -43,6 +43,11 @@ export default function Templates() {
   // Real data: the signed-in account's template list.
   const { data, error, loading } = useApi("/templates/");
   const list = Array.isArray(data) ? data : data?.results || [];
+  // Real usage once the backend has the admin API.
+  const stats = useAdmin("/stats/", { range: "12m" });
+  const usage = Object.fromEntries(
+    (stats.data?.template_usage || []).map((u) => [u.name, u.pct]),
+  );
 
   return (
     <>
@@ -79,6 +84,10 @@ export default function Templates() {
                 </div>
                 <span className="text-[13px] text-ink-muted">
                   {DOC_TYPE[t.doc_type] || "Template"}
+                  {stats.live &&
+                    (usage[t.name] != null
+                      ? ` · used in ${usage[t.name]}% of documents`
+                      : " · not used yet")}
                 </span>
                 <div className="flex items-center justify-between text-sm">
                   <span>Status</span>

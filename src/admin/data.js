@@ -153,6 +153,52 @@ export function downloadCsv(filename, header, rows) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
+/** Money in any currency, e.g. fmtMoney(1548, "NGN") -> "NGN 1,548" / "₦1,548". */
+export const fmtMoney = (n, currency = "USD") => {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return "—";
+  try {
+    return v.toLocaleString("en-US", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: v % 1 ? 2 : 0,
+    });
+  } catch {
+    return `${currency} ${v.toLocaleString("en-US")}`;
+  }
+};
+
+/** Short month name from "2026-11" or a date string. */
+export const monthLabel = (s) => {
+  const m = /^(\d{4})-(\d{2})/.exec(String(s || ""));
+  return m
+    ? "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[Number(m[2]) - 1]
+    : String(s || "");
+};
+
+/** "Nov 19, 2026" from an ISO date / datetime. */
+export const fmtDay = (iso) => {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? String(iso)
+    : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+};
+
+/** "Today", "Yesterday" or "Nov 19" from an ISO date / datetime. */
+export const fmtAgo = (iso) => {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(new Date()) - day(d)) / 864e5);
+  if (diff <= 0) return "Today";
+  if (diff === 1) return "Yesterday";
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+};
+
+export const RANGE_LABEL = { "7d": "last 7 days", "30d": "last 30 days", "12m": "last 12 months" };
+
 export const usd = (n) =>
   Number.isFinite(Number(n))
     ? Number(n).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: Number(n) % 1 ? 2 : 0 })

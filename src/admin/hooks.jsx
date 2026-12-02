@@ -2,21 +2,40 @@ import { useCallback, useEffect, useState } from "react";
 import { request } from "../api.js";
 import { DJANGO_ADMIN_URL } from "./data.js";
 
-/** GET an API path once. Returns { data, error, loading }. */
+/** GET an API path. Re-fetches when path or opts change. Returns { data, error, loading }. */
 export function useApi(path, opts) {
-  const [state, setState] = useState({ path: null });
-  const key = JSON.stringify(opts || {});
+  const [state, setState] = useState({ key: null });
+  const key = JSON.stringify([path, opts || {}]);
   useEffect(() => {
     let live = true;
-    request(path, JSON.parse(key))
-      .then((data) => live && setState({ path, data, error: null }))
-      .catch((error) => live && setState({ path, data: null, error }));
+    const [p, o] = JSON.parse(key);
+    request(p, o)
+      .then((data) => live && setState({ key, data, error: null }))
+      .catch((error) => live && setState({ key, data: null, error }));
     return () => {
       live = false;
     };
-  }, [path, key]);
-  const loading = state.path !== path;
+  }, [key]);
+  const loading = state.key !== key;
   return { data: loading ? null : state.data, error: loading ? null : state.error, loading };
+}
+
+/**
+ * GET a backend admin endpoint (/api/v1/admin/...; see backend-addon/README.md).
+ * `live` is true once it answers. While the backend does not have these
+ * endpoints yet (404), `missing` is true and pages fall back to sample data.
+ * Pass a changing `tick` to load again after an action.
+ */
+export function useAdmin(path, query, tick = 0) {
+  const { data, error, loading } = useApi(`/admin${path}`, { query, tick });
+  const missing = Boolean(error && (error.status === 404 || error.status === 405));
+  return {
+    data,
+    loading,
+    missing,
+    live: Boolean(data) && !missing,
+    error: missing ? null : error,
+  };
 }
 
 /** Real plans from GET /plans/, keyed by code: { free, business, pro }. */

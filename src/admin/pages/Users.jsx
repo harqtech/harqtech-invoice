@@ -1,9 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { request } from "../../api.js";
 import { IconSearch } from "../../components/icons.jsx";
+import { ErrorNote, Loading, Notice } from "../../components/ui.jsx";
 import { AdminTitle, PlanChip, StateChip } from "../ui.jsx";
-import { useNotConnected } from "../hooks.jsx";
-import { USERS, USERS_TOTAL, djangoUserSearch, downloadCsv, initials } from "../data.js";
+import { useAdmin, useNotConnected } from "../hooks.jsx";
+import {
+  USERS,
+  USERS_TOTAL,
+  djangoUserSearch,
+  downloadCsv,
+  fmtAgo,
+  fmtDay,
+  initials,
+} from "../data.js";
 
 const FILTERS = [
   ["", "All"],
@@ -12,11 +22,6 @@ const FILTERS = [
   ["pro", "Pro"],
   ["suspended", "Suspended"],
 ];
-const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
-const fmtDate = (iso) => {
-  const [y, m, d] = iso.split("-").map(Number);
-  return `${MONTHS[m - 1]} ${d}, ${y}`;
-};
 
 const Avatar = ({ name, big }) => (
   <span
@@ -32,23 +37,83 @@ const Avatar = ({ name, big }) => (
 export default function Users() {
   const [params] = useSearchParams();
   const [q, setQ] = useState(params.get("q") || "");
-  const [filter, setFilter] = useState("");
-  const [selectedId, setSelectedId] = useState(USERS[0].id);
+  const [term, setTerm] = useState(q.trim());
+  const [filter, setFilter] = useState(params.get("plan") || "");
+  const [page, setPage] = useState(1);
+  const [tick, setTick] = useState(0);
+  const [selectedId, setSelectedId] = useState(null);
   const [planEdit, setPlanEdit] = useState({});
+  const [busy, setBusy] = useState("");
+  const [actionErr, setActionErr] = useState(null);
+  const [ok, setOk] = useState("");
   const [notice, notConnected] = useNotConnected();
 
-  const term = q.trim().toLowerCase();
-  const rows = USERS.filter(
+  // Search 300ms after typing stops.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setTerm(q.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [q]);
+
+  const { data, error, loading, live } = useAdmin(
+    "/users/",
+    { q: term, plan: filter, page: page > 1 ? page : undefined },
+    tick,
+  );
+
+  // Real users when the backend has the admin API, sample users otherwise.
+  const sampleRows = USERS.filter(
     (u) =>
-      (!term || u.name.toLowerCase().includes(term) || u.email.includes(term)) &&
+      (!term ||
+        u.name.toLowerCase().includes(term.toLowerCase()) ||
+        u.email.includes(term.toLowerCase())) &&
       (!filter || (filter === "suspended" ? u.status === "suspended" : u.plan === filter)),
   );
-  const sel = USERS.find((u) => u.id === selectedId) || rows[0];
+  const rows = live ? data.results || [] : sampleRows;
+  const total = live ? data.count : USERS_TOTAL;
+  const sel = rows.find((u) => String(u.id) === String(selectedId)) || rows[0];
   const plan = sel ? planEdit[sel.id] ?? sel.plan : "";
+
+  const act = async (label, fn) => {
+    setBusy(label);
+    setActionErr(null);
+    setOk("");
+    try {
+      await fn();
+    } catch (e) {
+      setActionErr(e);
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const toggleSuspend = () => {
+    const suspend = sel.status !== "suspended";
+    if (!live) return notConnected(suspend ? "Suspend account" : "Restore account", djangoUserSearch(sel.email));
+    return act("suspend", async () => {
+      await request(`/admin/users/${sel.id}/${suspend ? "suspend" : "restore"}/`, { method: "POST" });
+      setOk(`${sel.name} was ${suspend ? "suspended" : "restored"}.`);
+      setTick((t) => t + 1);
+    });
+  };
+
+  const sendReset = () =>
+    !live
+      ? notConnected("Send password reset", djangoUserSearch(sel.email)) // sample users are not real people
+      : act("reset", async () => {
+      await request("/auth/forgot-password/", {
+        method: "POST",
+        body: { email: sel.email },
+        auth: false,
+      });
+      setOk(`Password reset email sent to ${sel.email}.`);
+    });
 
   return (
     <>
-      <AdminTitle title="Users and plans" sample>
+      <AdminTitle title="Users and plans" sample={!live}>
         <button
           type="button"
           className="btn"
@@ -64,6 +129,8 @@ export default function Users() {
         </button>
       </AdminTitle>
       {notice}
+      <Notice>{ok}</Notice>
+      <ErrorNote error={error || actionErr} />
 
       <div className="flex flex-wrap items-start gap-5">
         <section className="panel flex min-w-0 flex-[2_1_640px] flex-col gap-3.5">
@@ -93,7 +160,10 @@ export default function Users() {
                       ? "seg on border border-navy !px-4"
                       : "seg border border-[#98A2B3] !bg-white !px-4"
                   }
-                  onClick={() => setFilter(k)}
+                  onClick={() => {
+                    setFilter(k);
+                    setPage(1);
+                  }}
                 >
                   {name}
                 </button>
@@ -101,10 +171,12 @@ export default function Users() {
             </div>
           </div>
 
-          {rows.length === 0 ? (
+          {loading && !data ? (
+            <Loading label="Loading users…" />
+          ) : rows.length === 0 ? (
             <p className="py-10 text-center text-sm text-ink-muted">No users match.</p>
           ) : (
-            <table className="w-full table-fixed border-collapse text-left text-sm">
+            <table className={`w-full table-fixed border-collapse text-left text-sm ${loading ? "opacity-60" : ""}`}>
               <colgroup>
                 <col className="w-[30%]" />
                 <col />
@@ -123,7 +195,7 @@ export default function Users() {
               </thead>
               <tbody>
                 {rows.map((u) => {
-                  const on = sel?.id === u.id;
+                  const on = sel && String(sel.id) === String(u.id);
                   return (
                     <tr
                       key={u.id}
@@ -154,9 +226,21 @@ export default function Users() {
               </tbody>
             </table>
           )}
-          <p className="text-sm text-ink-muted">
-            Showing {rows.length} of {USERS_TOTAL.toLocaleString("en-US")} users
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-ink-muted">
+            <span>
+              Showing {rows.length} of {Number(total || 0).toLocaleString("en-US")} users
+            </span>
+            {live && (data.next || data.previous) && (
+              <span className="flex gap-2">
+                <button type="button" className="btn h-10" disabled={!data.previous} onClick={() => setPage((p) => p - 1)}>
+                  Previous
+                </button>
+                <button type="button" className="btn h-10" disabled={!data.next} onClick={() => setPage((p) => p + 1)}>
+                  Next
+                </button>
+              </span>
+            )}
+          </div>
         </section>
 
         {sel && (
@@ -175,8 +259,13 @@ export default function Users() {
               {[
                 ["Plan", <PlanChip key="p" plan={sel.plan} />],
                 ["Documents", <span key="d" className="font-display text-[22px] font-extrabold">{sel.docs}</span>],
-                ["Joined", <span key="j" className="text-sm font-semibold">{fmtDate(sel.joined)}</span>],
-                ["Last active", <span key="l" className="text-sm font-semibold">{sel.lastActive}</span>],
+                ["Joined", <span key="j" className="text-sm font-semibold">{fmtDay(sel.joined)}</span>],
+                [
+                  "Last active",
+                  <span key="l" className="text-sm font-semibold">
+                    {live ? (sel.last_login ? fmtAgo(sel.last_login) : "Never") : sel.lastActive}
+                  </span>,
+                ],
               ].map(([k, v]) => (
                 <div key={k} className="flex flex-col gap-1 rounded-xl bg-app p-3.5">
                   <span className="cap !text-[11px]">{k}</span>
@@ -201,25 +290,32 @@ export default function Users() {
                 type="button"
                 className="btn btn-p w-full"
                 disabled={plan === sel.plan}
-                onClick={() => notConnected("Save plan change", djangoUserSearch(sel.email))}
+                onClick={() => notConnected("Changing a plan", djangoUserSearch(sel.email))}
               >
                 Save plan change
               </button>
-              <button type="button" className="btn w-full" onClick={() => notConnected("Send password reset", djangoUserSearch(sel.email))}>
-                Send password reset
-              </button>
               <button
                 type="button"
-                className="btn btn-danger w-full"
-                onClick={() =>
-                  notConnected(
-                    sel.status === "suspended" ? "Restore account" : "Suspend account",
-                    djangoUserSearch(sel.email),
-                  )
-                }
+                className="btn w-full"
+                disabled={busy === "reset"}
+                onClick={sendReset}
               >
-                {sel.status === "suspended" ? "Restore account" : "Suspend account"}
+                {busy === "reset" ? "Sending…" : "Send password reset"}
               </button>
+              {!sel.is_staff && (
+                <button
+                  type="button"
+                  className="btn btn-danger w-full"
+                  disabled={busy === "suspend"}
+                  onClick={toggleSuspend}
+                >
+                  {busy === "suspend"
+                    ? "Saving…"
+                    : sel.status === "suspended"
+                      ? "Restore account"
+                      : "Suspend account"}
+                </button>
+              )}
             </div>
           </aside>
         )}

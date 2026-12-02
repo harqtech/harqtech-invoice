@@ -70,6 +70,8 @@ const STATE_CHIP = {
   suspended: ["chip-over", "Suspended"],
   cancelled: ["chip-draft", "Cancelled"],
   refunded: ["chip-pend", "Refunded"],
+  success: ["chip-paid", "Paid"],
+  pending: ["chip-pend", "Pending"],
   new: ["chip-over", "New"],
   open: ["chip-pend", "Open"],
   waiting: ["chip-biz", "Waiting"],
