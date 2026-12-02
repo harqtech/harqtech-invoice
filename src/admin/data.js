@@ -153,7 +153,7 @@ export function downloadCsv(filename, header, rows) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-/** Money in any currency, e.g. fmtMoney(1548, "NGN") -> "NGN 1,548" / "₦1,548". */
+/** Money in any currency, e.g. fmtMoney(1548, "NGN") -> "₦1,548". */
 export const fmtMoney = (n, currency = "USD") => {
   const v = Number(n);
   if (!Number.isFinite(v)) return "—";
@@ -161,6 +161,7 @@ export const fmtMoney = (n, currency = "USD") => {
     return v.toLocaleString("en-US", {
       style: "currency",
       currency,
+      currencyDisplay: "narrowSymbol",
       maximumFractionDigits: v % 1 ? 2 : 0,
     });
   } catch {

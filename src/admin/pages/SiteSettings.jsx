@@ -27,12 +27,12 @@ function PlanFields({ plans }) {
         <input className="in !h-11" type="number" min="0" defaultValue={num(plans.free?.max_invoices_per_month)} />
       </label>
       <label className="lbl">
-        Business price per month (USD)
-        <input className="in !h-11" type="text" inputMode="decimal" defaultValue={num(plans.business?.price_usd)} />
+        Business price per month (NGN)
+        <input className="in !h-11" type="text" inputMode="decimal" defaultValue={num(plans.business?.price_ngn)} />
       </label>
       <label className="lbl">
-        Pro price per month (USD)
-        <input className="in !h-11" type="text" inputMode="decimal" defaultValue={num(plans.pro?.price_usd)} />
+        Pro price per month (NGN)
+        <input className="in !h-11" type="text" inputMode="decimal" defaultValue={num(plans.pro?.price_ngn)} />
       </label>
       <label className="lbl">
         Business, documents per month
@@ -49,8 +49,8 @@ function PlanFields({ plans }) {
         <input className="in !h-11" type="number" min="0" max="100" placeholder="e.g. 20" />
       </label>
       <label className="lbl">
-        Paid download price (USD)
-        <input className="in !h-11" type="text" inputMode="decimal" placeholder="e.g. 2.00" />
+        Paid download price (NGN)
+        <input className="in !h-11" type="text" inputMode="decimal" placeholder="e.g. 500" />
       </label>
     </div>
   );
@@ -88,11 +88,11 @@ export default function SiteSettings() {
           <div className="grid grid-cols-2 gap-3.5">
             <label className="lbl">
               Payment provider
-              <input className="in !h-11" type="text" placeholder="e.g. Paystack" />
+              <input className="in !h-11" type="text" defaultValue="Paystack" />
             </label>
             <label className="lbl">
               Default currency
-              <select className="in !h-11" defaultValue="USD">
+              <select className="in !h-11" defaultValue="NGN">
                 {CURRENCIES.map((c) => (
                   <option key={c.code} value={c.code}>
                     {c.code}, {c.name}

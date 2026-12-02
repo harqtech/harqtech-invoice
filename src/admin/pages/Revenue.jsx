@@ -25,7 +25,7 @@ export default function Revenue() {
   const tx = useAdmin("/transactions/", {});
   const live = stats.live;
   const rev = stats.data?.revenue;
-  const cur = rev?.currency || "USD";
+  const cur = rev?.currency || "NGN"; // plans are paid in naira (Paystack)
   const paid = stats.data?.plans?.paid_subscribers || 0;
 
   const cards = live

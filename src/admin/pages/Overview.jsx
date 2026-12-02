@@ -23,7 +23,7 @@ const n = (v) => (v == null ? "—" : Number(v).toLocaleString("en-US"));
 
 /** Turns GET /admin/stats/ into what this page draws. */
 function fromStats(s, range) {
-  const cur = s.revenue?.currency || "USD";
+  const cur = s.revenue?.currency || "NGN"; // plans are paid in naira (Paystack)
   const inRange = s.revenue?.in_range ?? 0;
   const prev = s.revenue?.previous_range ?? 0;
   const change = prev > 0 ? ((inRange - prev) / prev) * 100 : null;

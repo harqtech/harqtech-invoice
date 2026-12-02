@@ -8,7 +8,7 @@ import {
   SUBSCRIPTION_STATS,
   downloadCsv,
   fmtDay,
-  usd,
+  fmtMoney,
 } from "../data.js";
 
 const FILTERS = [
@@ -28,20 +28,21 @@ export default function Subscriptions() {
   const live = list.live;
 
   const price = (s) => {
-    const p = s.price_usd ?? plans[s.plan]?.price_usd;
-    return p != null ? `${usd(p)}/mo` : "—";
+    const p = s.price_ngn ?? plans[s.plan]?.price_ngn;
+    return p != null ? `${fmtMoney(p, "NGN")}/mo` : "—";
   };
 
-  // Monthly recurring = paid users per plan x that plan's monthly USD price.
+  // Monthly recurring = paid users per plan x that plan's monthly naira price
+  // (plans are paid in naira through Paystack).
   const byPlan = stats.data?.plans?.users_by_plan || {};
   const mrr = ["business", "pro"].reduce(
-    (sum, code) => sum + (byPlan[code] || 0) * Number(plans[code]?.price_usd || 0),
+    (sum, code) => sum + (byPlan[code] || 0) * Number(plans[code]?.price_ngn || 0),
     0,
   );
   const cards = stats.live
     ? [
         { label: "Active subscriptions", value: n(stats.data.plans?.paid_subscribers) },
-        { label: "Monthly recurring (USD)", value: usd(mrr) },
+        { label: "Monthly recurring (NGN)", value: fmtMoney(mrr, "NGN") },
         { label: "Cancelled this month", value: n(stats.data.plans?.cancelled_this_month) },
         {
           label: "Failed payments, 30 days",
@@ -64,8 +65,8 @@ export default function Subscriptions() {
           onClick={() =>
             downloadCsv(
               "harqtech-subscriptions.csv",
-              ["Customer", "Email", "Plan", "Price (USD/month)", "Renews", "Status"],
-              rows.map((s) => [s.name, s.email || "", s.plan, s.price_usd ?? plans[s.plan]?.price_usd ?? "", s.renews || "", s.status]),
+              ["Customer", "Email", "Plan", "Price (NGN/month)", "Renews", "Status"],
+              rows.map((s) => [s.name, s.email || "", s.plan, s.price_ngn ?? plans[s.plan]?.price_ngn ?? "", s.renews || "", s.status]),
             )
           }
         >

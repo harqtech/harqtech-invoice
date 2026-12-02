@@ -13,6 +13,7 @@ const DEFAULT_PLANS = [
     name: "Free",
     rank: 0,
     price_usd: "0.00",
+    price_ngn: "0.00",
     duration_days: 30,
     features: [
       "5 invoices per month",
@@ -26,6 +27,7 @@ const DEFAULT_PLANS = [
     name: "Business",
     rank: 1,
     price_usd: "9.00",
+    price_ngn: "9000.00",
     duration_days: 30,
     features: [
       "Unlimited invoices and receipts",
@@ -40,6 +42,7 @@ const DEFAULT_PLANS = [
     name: "Pro",
     rank: 2,
     price_usd: "19.00",
+    price_ngn: "19000.00",
     duration_days: 30,
     features: [
       "Everything in Business",
@@ -51,17 +54,20 @@ const DEFAULT_PLANS = [
 
 const byRank = (a, b) => (Number(a.rank) || 0) - (Number(b.rank) || 0);
 
-/** "$9" for whole dollars, "$9.50" otherwise. */
-const usd = (value) => {
+/** Plans are paid in naira through Paystack: "₦9,000", or "₦9,000.50". */
+const naira = (value) => {
   const n = Number(value) || 0;
-  return `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+  return `₦${n.toLocaleString("en-US", {
+    minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+    maximumFractionDigits: 2,
+  })}`;
 };
 
 const Price = ({ plan }) => {
   const days = Number(plan.duration_days) || 30;
   return (
     <span className="h price">
-      {usd(plan.price_usd)}
+      {naira(plan.price_ngn)}
       <span className="per">{days === 30 ? "/month" : `/${days} days`}</span>
     </span>
   );
@@ -76,7 +82,7 @@ const BUTTON_STYLE = {
 };
 
 function PlanCard({ plan }) {
-  const free = !(Number(plan.price_usd) > 0);
+  const free = !(Number(plan.price_ngn) > 0 || Number(plan.price_usd) > 0);
   const features = Array.isArray(plan.features) ? plan.features : [];
   return (
     <div className="card" style={CARD_STYLE[plan.code] || { gap: 16 }}>

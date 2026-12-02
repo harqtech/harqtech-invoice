@@ -24,10 +24,18 @@ const FAQ = [
     "Yes. You can upgrade at any time from this page. Your new plan starts as soon as the payment is confirmed.",
   ],
   [
-    "Which currencies are supported?",
+    "How do I pay?",
+    "Plans are paid in Nigerian naira through Paystack, by card, bank transfer or USSD. Cards from other countries work too: your bank converts the amount.",
+  ],
+  [
+    "Which currencies can my invoices use?",
     "Any major currency, including USD, EUR, GBP, NGN and ZAR.",
   ],
 ];
+
+// Plans are paid through Paystack in naira: a new Paystack account in Nigeria
+// only accepts NGN, so every price shown and every checkout uses it.
+const PAY_CURRENCY = "NGN";
 
 const periodLabel = (days) => {
   const d = Number(days);
@@ -224,7 +232,7 @@ function PlanCard({ plan, currency, isCurrent, action }) {
 }
 
 export default function Pricing() {
-  const { user, business } = useAuth();
+  const { user } = useAuth();
   const [plans, setPlans] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -249,7 +257,8 @@ export default function Pricing() {
     };
   }, [attempt]);
 
-  const currency = business?.default_currency === "NGN" ? "NGN" : "USD";
+  // Plans are paid through Paystack, which charges in naira.
+  const currency = PAY_CURRENCY;
   const currentCode = user ? planCodeOf(user) : "";
 
   // Billing-period toggle only when the API really offers more than one period.
@@ -438,7 +447,7 @@ export default function Pricing() {
 
         {plans && plans.length > 0 && (
           <p className="text-center text-sm text-ink-muted">
-            Prices in {currency === "NGN" ? "Nigerian naira" : "US dollars"}.
+            Prices in Nigerian naira. Payments are handled securely by Paystack.
           </p>
         )}
       </section>

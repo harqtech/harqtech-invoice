@@ -350,7 +350,7 @@ def stats(request):
                 others.append({"currency": r[cur], "amount": _num(r["s"])})
 
         return {
-            "currency": main or "USD",
+            "currency": main or "NGN",  # plans are paid in naira (Paystack)
             "in_range": in_range,
             "previous_range": prev,
             "this_month": this_month,
@@ -550,6 +550,7 @@ def subscriptions(request):
                 "email": getattr(u, "email", "") if u else "",
                 "plan": str(code).lower(),
                 "price_usd": _num(getattr(p, "price_usd", None)) if p else None,
+                "price_ngn": _num(getattr(p, "price_ngn", None)) if p else None,
                 "renews": end.isoformat() if end else None,
                 "status": st,
             }
