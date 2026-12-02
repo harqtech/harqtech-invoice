@@ -1,3 +1,4 @@
+import AdSlot from "../components/AdSlot.jsx";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import InvoiceForm from "../components/InvoiceForm.jsx";
@@ -34,7 +35,9 @@ export default function Guest() {
   useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify(inv));
-    } catch {}
+    } catch {
+      // Storage blocked (private mode): the draft just is not kept between visits.
+    }
   }, [inv]);
 
   const downloadPdf = async () => {
@@ -138,6 +141,7 @@ export default function Guest() {
         <div className={`${tab === "preview" ? "" : "hidden"} lg:block`}>
           <div className="lg:sticky lg:top-6">
             <InvoicePreview inv={inv} />
+            <AdSlot placement="generator-below-preview" className="mt-5" />
           </div>
         </div>
       </main>

@@ -54,3 +54,16 @@ export const ADMIN_EMAILS = String(
 /** True when the signed-in account's email is an admin email. */
 export const isAdminUser = (user) =>
   Boolean(user && ADMIN_EMAILS.includes(String(user.email || "").toLowerCase()));
+
+/**
+ * Should this person see ads? Visitors without an account (free tools) do.
+ * Signed-in accounts follow their plan's show_ads flag from /auth/me/
+ * (true on Free). Paid plans and admins never see ads.
+ */
+export const adsEnabledFor = (user) => {
+  if (!user) return true;
+  if (isAdminUser(user)) return false;
+  const p = user.plan;
+  if (p && typeof p === "object" && typeof p.show_ads === "boolean") return p.show_ads;
+  return planCodeOf(user) === "free";
+};

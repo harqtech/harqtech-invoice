@@ -4,6 +4,7 @@ import { useAuth } from "../AuthContext.jsx";
 import { downloadBlob, request } from "../api.js";
 import { CURRENCIES, money, today } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
+import AdSlot from "../components/AdSlot.jsx";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
 import {
   IconClose,
@@ -1222,6 +1223,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
               Downloading the PDF saves the receipt first.
             </p>
           )}
+          <AdSlot placement="receipt-editor-below-preview" className="mt-2" />
         </aside>
       </div>
     </>

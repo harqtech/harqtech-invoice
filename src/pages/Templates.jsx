@@ -1,3 +1,4 @@
+import AdSlot from "../components/AdSlot.jsx";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { request } from "../api.js";
@@ -423,6 +424,8 @@ function Gallery({ inApp }) {
           ))}
         </div>
       )}
+
+      <AdSlot placement="templates-gallery" />
 
       {!inApp && !error && list !== null && (
         <p className="text-sm text-ink-muted">

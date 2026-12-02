@@ -10,6 +10,7 @@ import { useAuth } from "../AuthContext.jsx";
 import { downloadBlob, request } from "../api.js";
 import { CURRENCIES, inDays, money, today, uid } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
+import AdSlot from "../components/AdSlot.jsx";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
 import {
   IconCheck,
@@ -1542,6 +1543,7 @@ function Editor({ id }) {
               Download PDF saves your changes first.
             </p>
           )}
+          <AdSlot placement="invoice-editor-below-preview" className="mt-2" />
         </aside>
       </div>
     </>

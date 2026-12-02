@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { request } from "../api.js";
 import { useAuth } from "../AuthContext.jsx";
 import { money, planCodeOf } from "../lib.js";
+import AdSlot from "../components/AdSlot.jsx";
 import { IconPlus } from "../components/icons.jsx";
 import {
   EmptyState,
@@ -463,6 +464,8 @@ export default function Dashboard() {
               </Link>
             </div>
           )}
+
+          <AdSlot placement="dashboard-sidebar" fallback={false} />
         </section>
       </div>
     </>
