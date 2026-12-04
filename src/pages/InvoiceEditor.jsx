@@ -11,6 +11,7 @@ import { downloadBlob, request } from "../api.js";
 import { CURRENCIES, inDays, money, today, uid } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
 import AdSlot from "../components/AdSlot.jsx";
+import FitFrame from "../components/FitFrame.jsx";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
 import {
   IconCheck,
@@ -1498,12 +1499,11 @@ function Editor({ id }) {
             ))}
 
           {hasItems && html ? (
-            <iframe
+            <FitFrame
               ref={frame}
               title="Invoice preview"
-              sandbox="allow-same-origin allow-modals"
-              srcDoc={html}
-              className="h-[75vh] min-h-[560px] w-full rounded-xl border border-line bg-white shadow-[0_12px_32px_rgba(16,24,40,0.10)]"
+              html={html}
+              fixedClassName="h-[75vh] min-h-[560px]"
             />
           ) : (
             <div className="grid min-h-[360px] place-items-center rounded-xl border border-dashed border-line bg-white px-6 text-center text-sm text-ink-muted">

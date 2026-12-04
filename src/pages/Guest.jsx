@@ -145,10 +145,10 @@ export default function Guest() {
       </div>
 
       <main className="mx-auto grid max-w-7xl gap-6 px-4 pb-28 pt-6 sm:px-5 sm:pb-6 lg:grid-cols-2">
-        <div className={`${tab === "form" ? "" : "hidden"} lg:block`}>
+        <div className={`${tab === "form" ? "" : "hidden"} min-w-0 lg:block`}>
           <InvoiceForm inv={inv} setInv={setInv} />
         </div>
-        <div className={`${tab === "preview" ? "" : "hidden"} lg:block`}>
+        <div className={`${tab === "preview" ? "" : "hidden"} min-w-0 lg:block`}>
           <div className="lg:sticky lg:top-6">
             <InvoicePreview inv={inv} />
             <AdSlot placement="generator-below-preview" className="mt-5" />

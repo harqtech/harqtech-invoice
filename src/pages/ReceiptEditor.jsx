@@ -5,6 +5,7 @@ import { downloadBlob, request } from "../api.js";
 import { CURRENCIES, money, today } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
 import AdSlot from "../components/AdSlot.jsx";
+import FitFrame from "../components/FitFrame.jsx";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
 import {
   IconClose,
@@ -1179,15 +1180,13 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
             <ApiNote error={preview.error} />
           )}
           {hasItems && preview.html ? (
-            <iframe
-              id="invoice-preview"
+            <FitFrame
               ref={frame}
+              id="invoice-preview"
               title="Receipt preview"
-              srcDoc={preview.html}
-              sandbox="allow-same-origin allow-modals"
-              className={`h-[760px] w-full rounded-xl border border-line bg-white shadow-[0_12px_32px_rgba(16,24,40,0.10)] transition-opacity ${
-                previewing ? "opacity-70" : ""
-              }`}
+              html={preview.html}
+              fixedClassName="h-[760px]"
+              className={`transition-opacity ${previewing ? "opacity-70" : ""}`}
             />
           ) : (
             <div className="grid h-[320px] place-items-center rounded-xl border border-dashed border-line bg-white px-6 text-center text-sm text-ink-muted">

@@ -129,5 +129,6 @@ button:focus-visible {
     inset: 0;
     box-shadow: none;
     border: 0;
+    transform: none !important; /* FitFrame scales it on phones */
   }
 }
