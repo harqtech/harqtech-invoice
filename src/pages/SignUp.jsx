@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
 import AuthShell from "../components/AuthShell.jsx";
 import FieldError from "../components/FieldError.jsx";
+import { IconMail } from "../components/icons.jsx";
+import PasswordInput from "../components/PasswordInput.jsx";
 import { ErrorNote } from "../components/ui.jsx";
-import { CURRENCIES } from "../lib.js";
+import { CURRENCIES, mailboxFor } from "../lib.js";
 import { usePageMeta } from "../usePageMeta.js";
 
 // ISO 3166-1 alpha-2 code, name, and the usual currency (only used to
@@ -44,7 +46,8 @@ function errorText(err) {
 export default function SignUp() {
   usePageMeta("Create a free account", "Create a free Harqtech Invoice account to save customers, keep your invoices and track payments.", "/register");
   const { register } = useAuth();
-  const nav = useNavigate();
+  // The address we just emailed a verification link to (shows "Check your email").
+  const [sent, setSent] = useState("");
   const [f, setF] = useState({
     full_name: "",
     business_name: "",
@@ -84,16 +87,17 @@ export default function SignUp() {
       };
       if (f.business_name.trim()) body.business_name = f.business_name.trim();
       await register(body);
-      // Send them to Sign in to confirm the details they just used.
-      nav("/login", {
-        replace: true,
-        state: { registered: true, email: body.email },
-      });
+      // The server emails a verification link; tell them where it went.
+      setSent(body.email);
+      setBusy(false);
+      window.scrollTo({ top: 0 });
     } catch (e) {
       setErr(e);
       setBusy(false);
     }
   };
+
+  if (sent) return <CheckEmail email={sent} />;
 
   return (
     <AuthShell
@@ -154,9 +158,8 @@ export default function SignUp() {
         </label>
         <label className="lbl">
           Password
-          <input
+          <PasswordInput
             className="in"
-            type="password"
             name="password"
             autoComplete="new-password"
             placeholder="At least 8 characters"
@@ -226,6 +229,49 @@ export default function SignUp() {
           Sign in
         </Link>
       </p>
+    </AuthShell>
+  );
+}
+
+/** After sign-up: the verification link is on its way to `email`. */
+function CheckEmail({ email }) {
+  const box = mailboxFor(email);
+  return (
+    <AuthShell
+      heading="One last step."
+      text="Verifying your email keeps your account safe and makes sure invoices and receipts reach you."
+      mobileText="We just need to check the email is yours."
+      title="Check your email"
+    >
+      <div className="flex flex-col items-center gap-5 text-center">
+        <span className="mail-pop grid h-[72px] w-[72px] place-items-center rounded-full bg-sky-tint text-sky-deep">
+          <IconMail size={32} />
+        </span>
+        <p className="text-[15px] leading-relaxed text-ink-muted" role="status">
+          We sent a verification link to{" "}
+          <b className="font-semibold text-ink [overflow-wrap:anywhere]">{email}</b>. Open the
+          email and tap the link to confirm it&apos;s you.
+        </p>
+        <div className="flex w-full flex-col gap-3">
+          {box && (
+            <a href={box.href} target="_blank" rel="noreferrer" className="btn btn-p btn-lg w-full">
+              Open {box.name}
+            </a>
+          )}
+          <Link
+            to="/login"
+            replace
+            state={{ registered: true, email }}
+            className={`btn btn-lg w-full${box ? "" : " btn-p"}`}
+          >
+            Continue to sign in
+          </Link>
+        </div>
+        <p className="text-sm leading-relaxed text-ink-muted">
+          No email after a few minutes? Check your spam or promotions folder.
+          You can send a new link after you sign in.
+        </p>
+      </div>
     </AuthShell>
   );
 }

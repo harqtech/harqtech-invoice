@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
-import { downloadBlob, request } from "../api.js";
+import { request } from "../api.js";
+import { downloadDoc } from "../docOut.js";
 import { money } from "../lib.js";
 import {
   EmptyState,
@@ -218,8 +219,8 @@ export default function Receipts() {
 
   const download = (rec) =>
     run(rec, "pdf", async () => {
-      const blob = await request(`/receipts/${rec.id}/pdf/`, { as: "blob" });
-      downloadBlob(blob, `${rec.number || "receipt"}.pdf`);
+      // The server's PDF, or the same design made in the browser if it cannot.
+      await downloadDoc("receipt", rec);
     });
 
   const remove = (rec) =>

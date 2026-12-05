@@ -4,8 +4,11 @@ import { useAuth } from "../AuthContext.jsx";
 import AuthShell from "../components/AuthShell.jsx";
 import FieldError from "../components/FieldError.jsx";
 import { ErrorNote, Notice } from "../components/ui.jsx";
-import { isAdminUser } from "../lib.js";
+import { request } from "../api.js";
+import { isAdminUser, mailboxFor } from "../lib.js";
+import { SITE } from "../site.js";
 import { usePageMeta } from "../usePageMeta.js";
+import PasswordInput from "../components/PasswordInput.jsx";
 
 function errorText(err) {
   if (!err) return null;
@@ -67,9 +70,11 @@ export default function SignIn() {
       {justRegistered && !err && (
         <Notice>
           Your account is ready. Sign in with the email and password you just
-          used to confirm them.
+          used. Don&apos;t forget to tap the verification link we emailed to{" "}
+          {location.state?.email || "you"}.
         </Notice>
       )}
+      {err?.code === "email_not_verified" && <ResendLink email={f.email.trim()} />}
       <form onSubmit={submit} className="flex flex-col gap-[18px]">
         <label className="lbl">
           Email
@@ -100,10 +105,9 @@ export default function SignIn() {
               Forgot password?
             </Link>
           </div>
-          <input
+          <PasswordInput
             id="signin-password"
             className="in"
-            type="password"
             name="password"
             autoComplete="current-password"
             placeholder="Enter your password"
@@ -132,5 +136,69 @@ export default function SignIn() {
         </Link>
       </p>
     </AuthShell>
+  );
+}
+
+/**
+ * Signing in was refused because the email is not verified yet: send a new
+ * link to that address (the server answers the same whether or not the
+ * address has an account).
+ */
+function ResendLink({ email }) {
+  const [st, setSt] = useState("idle"); // idle | busy | sent | failed
+  const box = mailboxFor(email);
+  const resend = async () => {
+    setSt("busy");
+    try {
+      await request("/auth/resend-verification/", {
+        method: "POST",
+        body: { email },
+        auth: false,
+        as: "text",
+      });
+      setSt("sent");
+    } catch {
+      setSt("failed");
+    }
+  };
+  if (st === "sent")
+    return (
+      <Notice>
+        If {email} has an account, a new verification link is on its way. Check
+        your inbox and spam folder
+        {box && (
+          <>
+            {" "}
+            (
+            <a href={box.href} target="_blank" rel="noreferrer" className="font-semibold underline">
+              open {box.name}
+            </a>
+            )
+          </>
+        )}
+        , tap the link, then sign in.
+      </Notice>
+    );
+  return (
+    <div className="flex flex-col gap-2 rounded-xl bg-sky-tint px-4 py-3 text-sm text-sky-deep">
+      <span>Didn&apos;t get the email, or the link expired?</span>
+      <button
+        type="button"
+        className="btn h-10 self-start bg-white text-sm"
+        onClick={resend}
+        disabled={st === "busy" || !email}
+      >
+        {st === "busy" ? "Sending…" : "Send a new verification link"}
+      </button>
+      {st === "failed" && (
+        <span className="text-[#A4201A]">
+          We could not send a new link from here. Write to{" "}
+          <a href={`mailto:${SITE.email}`} className="font-semibold underline">
+            {SITE.email}
+          </a>{" "}
+          and we will verify you.
+        </span>
+      )}
+    </div>
   );
 }

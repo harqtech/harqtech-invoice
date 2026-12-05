@@ -21,7 +21,7 @@ import { isAdminUser, isSuperuser } from "../lib.js";
 import { usePageFade } from "../motion.js";
 
 const LINKS = [
-  ["/admin", "Overview", IconDashboard, true],
+  ["/admin", "Analytics", IconDashboard, true],
   ["/admin/users", "Users", IconCustomers],
   ["/admin/subscriptions", "Subscriptions", IconCard],
   ["/admin/payments", "Payments", IconChart],

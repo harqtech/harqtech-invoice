@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
-import { downloadBlob, request } from "../api.js";
+import { request } from "../api.js";
+import { docPdf, downloadDoc, emailSubject, emailText, pdfName, serverCouldNotSend } from "../docOut.js";
 import { CURRENCIES, money, today } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
 import AdSlot from "../components/AdSlot.jsx";
 import FitFrame from "../components/FitFrame.jsx";
+import SendYourself from "../components/SendYourself.jsx";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
 import {
   IconClose,
@@ -243,6 +245,8 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
   const [sendOpen, setSendOpen] = useState(false);
   const [send, setSend] = useState({ to: "", message: "", copy: false });
   const [sendErr, setSendErr] = useState(null);
+  // "Send it yourself" panel: null, or { reason } (why our server could not send).
+  const [diy, setDiy] = useState(null);
 
   // Load the receipt (edit mode), customers, templates and the next number.
   useEffect(() => {
@@ -438,8 +442,8 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
     setBusy("pdf");
     setErr(null);
     try {
-      const blob = await request(`/receipts/${r.id}/pdf/`, { as: "blob" });
-      downloadBlob(blob, `${r.number || "receipt"}.pdf`);
+      // The server's PDF, or the same design made in the browser if it cannot.
+      await downloadDoc("receipt", r, preview.html);
       return null;
     } catch (e) {
       setErr(e);
@@ -486,6 +490,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
   const openSend = () => {
     setSend((s) => ({ ...s, to: s.to || customerEmail || "" }));
     setSendErr(null);
+    setDiy(null);
     setSendOpen(true);
   };
 
@@ -503,6 +508,15 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
       setNotice(msg);
       return { notice: msg };
     } catch (e2) {
+      if (serverCouldNotSend(e2) && !(e2.details && (e2.details.to || e2.details.message))) {
+        // Our email service is down: offer their own email app or WhatsApp.
+        setDiy({
+          reason: `Our email service could not send this right now${
+            e2.message ? ` (${e2.message.replace(/\.$/, "")})` : ""
+          }. You can still send it yourself:`,
+        });
+        return {};
+      }
       setSendErr(e2);
       return { error: e2 };
     } finally {
@@ -585,6 +599,21 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
 
   const disabled = Boolean(busy);
   const title = editing ? `Receipt ${rec?.number || ""}`.trim() : "New receipt";
+  // The email for "send it yourself" (their own email app or WhatsApp).
+  const mailSubject = emailSubject("receipt", rec?.number, business?.name);
+  const mailText = emailText({
+    kind: "receipt",
+    number: rec?.number,
+    customer: customer?.name || snapshot?.name,
+    amount: fmtMoney(total, f.currency),
+    message: send.message.trim(),
+    business: business?.name,
+  });
+  const diyPdf = async () => {
+    const r = await ensureSaved();
+    if (!r?.id) throw new Error("Save the receipt first.");
+    return docPdf("receipt", r, preview.html);
+  };
 
   return (
     <>
@@ -740,6 +769,24 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
               Cancel
             </button>
           </div>
+          {diy ? (
+            <SendYourself
+              reason={diy.reason}
+              getPdf={diyPdf}
+              fileName={pdfName("receipt", rec)}
+              to={send.to.trim()}
+              subject={mailSubject}
+              text={mailText}
+            />
+          ) : (
+            <button
+              type="button"
+              className="self-start text-sm font-semibold text-sky-deep hover:underline"
+              onClick={() => setDiy({ reason: "" })}
+            >
+              Or send it from your own email or WhatsApp
+            </button>
+          )}
         </form>
       )}
 

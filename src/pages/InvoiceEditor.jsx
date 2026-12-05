@@ -7,11 +7,13 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
-import { downloadBlob, request } from "../api.js";
+import { request } from "../api.js";
+import { docPdf, downloadDoc, emailSubject, emailText, pdfName, serverCouldNotSend } from "../docOut.js";
 import { CURRENCIES, inDays, money, today, uid } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
 import AdSlot from "../components/AdSlot.jsx";
 import FitFrame from "../components/FitFrame.jsx";
+import SendYourself from "../components/SendYourself.jsx";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
 import {
   IconCheck,
@@ -326,6 +328,8 @@ function Editor({ id }) {
 
   const [sendForm, setSendForm] = useState(null);
   const [sendErr, setSendErr] = useState(null);
+  // "Send it yourself" panel: null, or { reason } (why our server could not send).
+  const [diy, setDiy] = useState(null);
 
   const readOnly = yes(business?.is_read_only);
   const status = saved?.status || "draft";
@@ -610,8 +614,8 @@ function Editor({ id }) {
       let inv = saved;
       if (!readOnly && (!inv || dirty))
         inv = await persist(inv ? undefined : "draft");
-      const blob = await request(`/invoices/${inv.id}/pdf/`, { as: "blob" });
-      downloadBlob(blob, `${inv.number || "invoice"}.pdf`);
+      // The server's PDF, or the same design made in the browser if it cannot.
+      await downloadDoc("invoice", inv, html);
       if (wasNew) return goToSaved(inv, "Saved as a draft and downloaded.");
     } catch (e) {
       setErr(e);
@@ -657,6 +661,7 @@ function Editor({ id }) {
 
   const openSend = () => {
     setSendErr(null);
+    setDiy(null);
     setSendForm({ to: customerEmail, message: "", send_copy_to_me: false });
   };
 
@@ -679,6 +684,13 @@ function Editor({ id }) {
       setSendForm(null);
     } catch (e2) {
       if (e2.details && (e2.details.to || e2.details.message)) setSendErr(e2);
+      else if (serverCouldNotSend(e2))
+        // Our email service is down: offer their own email app or WhatsApp.
+        setDiy({
+          reason: `Our email service could not send this right now${
+            e2.message ? ` (${e2.message.replace(/\.$/, "")})` : ""
+          }. You can still send it yourself:`,
+        });
       else setErr(e2);
     } finally {
       setBusy("");
@@ -725,6 +737,22 @@ function Editor({ id }) {
   const bizAddress = addressLines(business);
   const working = !!busy;
   const unverified = user && user.is_email_verified === false;
+  // The email for "send it yourself" (their own email app or WhatsApp).
+  const mailSubject = emailSubject("invoice", saved?.number, business?.name);
+  const mailText = emailText({
+    kind: "invoice",
+    number: saved?.number,
+    customer: (f.custMode === "new" ? f.cust.name : selectedCustomer?.name) || saved?.customer_snapshot?.name,
+    amount: sums ? fmt(sums.total, cur) : "",
+    due: f.due_date,
+    message: sendForm?.message?.trim(),
+    business: business?.name,
+  });
+  const diyPdf = async () => {
+    let inv = saved;
+    if (dirty && !readOnly) inv = await persist(undefined);
+    return docPdf("invoice", inv, html);
+  };
 
   return (
     <>
@@ -904,6 +932,24 @@ function Editor({ id }) {
               {busy === "send" ? "Sending…" : "Send invoice"}
             </button>
           </div>
+          {diy ? (
+            <SendYourself
+              reason={diy.reason}
+              getPdf={diyPdf}
+              fileName={pdfName("invoice", saved)}
+              to={sendForm.to.trim()}
+              subject={mailSubject}
+              text={mailText}
+            />
+          ) : (
+            <button
+              type="button"
+              className="self-start text-sm font-semibold text-sky-deep hover:underline"
+              onClick={() => setDiy({ reason: "" })}
+            >
+              Or send it from your own email or WhatsApp
+            </button>
+          )}
         </form>
       )}
 

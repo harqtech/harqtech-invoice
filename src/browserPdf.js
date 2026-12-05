@@ -14,12 +14,13 @@ const PX_PER_MM = PAGE_W_PX / A4_W_MM;
 /**
  * Splits the drawn invoice into A4 pages, as [start, end] in CSS pixels from
  * its top. Pages end below a table row or a block, never through one, and a
- * page with nothing on it is never added.
+ * page with nothing on it is never added. `blocks`: the elements a page may
+ * end below (default: the sheet's blocks and every table row).
  */
-function pageRanges(host) {
+function pageRanges(host, blocks) {
   const top = host.getBoundingClientRect().top;
   const sheet = host.firstElementChild;
-  const breaks = [...(sheet ? sheet.children : []), ...host.querySelectorAll("tr")]
+  const breaks = (blocks || [...(sheet ? sheet.children : []), ...host.querySelectorAll("tr")])
     .map((el) => el.getBoundingClientRect().bottom - top)
     .sort((a, b) => a - b);
   const total = host.offsetHeight;
@@ -50,6 +51,30 @@ function pageRanges(host) {
  * The PDF libraries load only when this runs, so they add nothing to the
  * first page load.
  */
+/** Cuts the drawing into A4 pages (ranges in CSS px) and returns the PDF Blob. */
+function canvasToPdf(jsPDF, canvas, widthPx, pages, title) {
+  const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
+  const scale = canvas.width / widthPx;
+  pages.forEach(([start, end], i) => {
+    const sy = Math.round(start * scale);
+    const sh = Math.min(Math.round((end - start) * scale), canvas.height - sy);
+    if (sh <= 0) return;
+    const slice = document.createElement("canvas");
+    slice.width = canvas.width;
+    slice.height = sh;
+    const ctx = slice.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, slice.width, sh);
+    ctx.drawImage(canvas, 0, sy, canvas.width, sh, 0, 0, canvas.width, sh);
+    if (i > 0) pdf.addPage();
+    // The first page has the document's own top padding; later pages get a margin.
+    const top = i === 0 ? 0 : EDGE_MM;
+    pdf.addImage(slice, "PNG", 0, top, A4_W_MM, (sh * A4_W_MM) / canvas.width, undefined, "FAST");
+  });
+  pdf.setProperties({ title, creator: "Harqtech Invoice" });
+  return pdf.output("blob");
+}
+
 export async function invoicePdfInBrowser(inv) {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
     import("html2canvas-pro"),
@@ -82,30 +107,87 @@ export async function invoicePdfInBrowser(inv) {
       logging: false,
     });
 
-    const pdf = new jsPDF({ unit: "mm", format: "a4", compress: true });
-    const scale = canvas.width / host.offsetWidth;
-    pages.forEach(([start, end], i) => {
-      const sy = Math.round(start * scale);
-      const sh = Math.min(Math.round((end - start) * scale), canvas.height - sy);
-      const slice = document.createElement("canvas");
-      slice.width = canvas.width;
-      slice.height = sh;
-      const ctx = slice.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, slice.width, sh);
-      ctx.drawImage(canvas, 0, sy, canvas.width, sh, 0, 0, canvas.width, sh);
-      if (i > 0) pdf.addPage();
-      // The first page has the preview's own top padding; later pages get a margin.
-      const top = i === 0 ? 0 : EDGE_MM;
-      pdf.addImage(slice, "PNG", 0, top, A4_W_MM, (sh * A4_W_MM) / canvas.width, undefined, "FAST");
-    });
-    pdf.setProperties({
-      title: inv.number || "Invoice",
-      creator: "Harqtech Invoice",
-    });
-    return pdf.output("blob");
+    return canvasToPdf(jsPDF, canvas, host.offsetWidth, pages, inv.number || "Invoice");
   } finally {
     root.unmount();
     host.remove();
+  }
+}
+
+/** Resolves once every picture in `doc` has loaded or failed (at most 5s each). */
+const imagesReady = (doc) =>
+  Promise.all(
+    [...doc.images].map((img) =>
+      img.complete
+        ? null
+        : new Promise((done) => {
+            img.addEventListener("load", done, { once: true });
+            img.addEventListener("error", done, { once: true });
+            setTimeout(done, 5000);
+          }),
+    ),
+  );
+
+/**
+ * Makes a PDF in the browser from the server-made HTML of an invoice or
+ * receipt: the same HTML the server's own PDF uses, as shown in the editor.
+ * Used when the server cannot make the PDF. Resolves to a PDF Blob.
+ *
+ * The HTML is drawn in a hidden frame with scripts turned off.
+ */
+export async function htmlPdfInBrowser(html, title = "Document") {
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+    import("html2canvas-pro"),
+    import("jspdf"),
+  ]);
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.tabIndex = -1;
+  // Same origin so it can be drawn; no allow-scripts, so nothing in it runs.
+  frame.setAttribute("sandbox", "allow-same-origin");
+  Object.assign(frame.style, {
+    position: "fixed",
+    left: "-10000px",
+    top: "0",
+    width: `${PAGE_W_PX}px`,
+    height: "1123px",
+    border: "0",
+    background: "#ffffff",
+  });
+  const loaded = new Promise((done) => {
+    frame.addEventListener("load", done, { once: true });
+    setTimeout(done, 10000);
+  });
+  frame.srcdoc = html;
+  document.body.appendChild(frame);
+  try {
+    await loaded;
+    const doc = frame.contentDocument;
+    if (!doc?.body) throw new Error("The document could not be drawn.");
+    if (doc.fonts?.ready) await doc.fonts.ready;
+    await imagesReady(doc);
+    // Let the frame grow to the whole document so nothing is cut off.
+    const page = doc.documentElement;
+    frame.style.height = `${page.scrollHeight}px`;
+    await new Promise((done) => requestAnimationFrame(() => done()));
+
+    const body = doc.body;
+    const blocks = [
+      ...body.children,
+      ...(body.firstElementChild ? body.firstElementChild.children : []),
+      ...body.querySelectorAll("tr"),
+    ];
+    const pages = pageRanges(page, blocks);
+    const canvas = await html2canvas(page, {
+      scale: 2,
+      backgroundColor: "#ffffff",
+      logging: false,
+      useCORS: true,
+      windowWidth: PAGE_W_PX,
+      windowHeight: page.scrollHeight,
+    });
+    return canvasToPdf(jsPDF, canvas, page.offsetWidth || PAGE_W_PX, pages, title);
+  } finally {
+    frame.remove();
   }
 }

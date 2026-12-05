@@ -4,6 +4,7 @@ import { request } from "../api.js";
 import AuthShell from "../components/AuthShell.jsx";
 import FieldError from "../components/FieldError.jsx";
 import { ErrorNote, Notice } from "../components/ui.jsx";
+import PasswordInput from "../components/PasswordInput.jsx";
 
 export default function ResetPassword() {
   const [params] = useSearchParams();
@@ -77,9 +78,8 @@ export default function ResetPassword() {
       <form onSubmit={submit} className="flex flex-col gap-[18px]">
         <label className="lbl">
           New password
-          <input
+          <PasswordInput
             className="in"
-            type="password"
             name="password"
             autoComplete="new-password"
             placeholder="At least 8 characters"
@@ -99,9 +99,8 @@ export default function ResetPassword() {
         </label>
         <label className="lbl">
           Confirm new password
-          <input
+          <PasswordInput
             className="in"
-            type="password"
             name="confirm"
             autoComplete="new-password"
             placeholder="Type it again"

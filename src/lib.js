@@ -75,3 +75,16 @@ export const adsEnabledFor = (user) => {
   if (p && typeof p === "object" && typeof p.show_ads === "boolean") return p.show_ads;
   return planCodeOf(user) === "free";
 };
+
+/**
+ * The web mailbox for an address, for an "Open Gmail" style button after we
+ * email someone. null when we cannot tell (company domains and the like).
+ */
+export function mailboxFor(email) {
+  const d = String(email || "").split("@")[1]?.toLowerCase() || "";
+  if (/^(gmail|googlemail)\.com$/.test(d)) return { name: "Gmail", href: "https://mail.google.com/mail/u/0/#inbox" };
+  if (/^(yahoo|ymail|rocketmail)\./.test(d)) return { name: "Yahoo Mail", href: "https://mail.yahoo.com/" };
+  if (/^(outlook|hotmail|live|msn)\./.test(d)) return { name: "Outlook", href: "https://outlook.live.com/mail/" };
+  if (/^(icloud|me|mac)\.com$/.test(d)) return { name: "iCloud Mail", href: "https://www.icloud.com/mail" };
+  return null;
+}

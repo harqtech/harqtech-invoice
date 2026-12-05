@@ -5,6 +5,7 @@ import { useAuth } from "../AuthContext.jsx";
 import { CURRENCIES, planCodeOf } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
 import { IconUpload } from "../components/icons.jsx";
+import PasswordInput from "../components/PasswordInput.jsx";
 import {
   EmptyState,
   ErrorNote,
@@ -878,9 +879,8 @@ function AccountSection({ user }) {
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <label className="lbl">
             Current password
-            <input
+            <PasswordInput
               className="in"
-              type="password"
               autoComplete="current-password"
               value={pw.old_password}
               onChange={pwField("old_password")}
@@ -890,9 +890,8 @@ function AccountSection({ user }) {
           </label>
           <label className="lbl">
             New password
-            <input
+            <PasswordInput
               className="in"
-              type="password"
               autoComplete="new-password"
               value={pw.new_password}
               onChange={pwField("new_password")}

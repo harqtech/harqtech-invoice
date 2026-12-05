@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
-import { downloadBlob, request } from "../api.js";
+import { request } from "../api.js";
+import { downloadDoc } from "../docOut.js";
 import { money } from "../lib.js";
 import {
   EmptyState,
@@ -204,8 +205,8 @@ export default function Invoices() {
 
   const download = (inv) =>
     run(inv, "pdf", async () => {
-      const blob = await request(`/invoices/${inv.id}/pdf/`, { as: "blob" });
-      downloadBlob(blob, `${inv.number || "invoice"}.pdf`);
+      // The server's PDF, or the same design made in the browser if it cannot.
+      await downloadDoc("invoice", inv);
     });
 
   const setPaid = (inv, paid) =>
