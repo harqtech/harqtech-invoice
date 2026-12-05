@@ -6,6 +6,7 @@ import InvoicePreview from "../components/InvoicePreview.jsx";
 import { downloadBlob, request } from "../api.js";
 import { invoicePdfInBrowser } from "../browserPdf.js";
 import { inDays, today, uid } from "../lib.js";
+import { usePageMeta } from "../usePageMeta.js";
 
 const KEY = "harqtech-invoice-draft";
 const blank = () => ({
@@ -23,6 +24,11 @@ const blank = () => ({
 });
 
 export default function Guest() {
+  usePageMeta(
+    "Free invoice generator",
+    "Create a professional invoice online for free. Fill in the form, watch the preview update and download a PDF. No sign-up needed.",
+    "/create",
+  );
   const [inv, setInv] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(KEY)) || blank();

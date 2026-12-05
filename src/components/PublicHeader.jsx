@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
+import { FOOTER_LINKS, SITE } from "../site.js";
 import { IconClose, IconMenu } from "./icons.jsx";
 
 /**
@@ -51,6 +52,9 @@ export default function PublicHeader() {
           <NavLink to="/pricing" className={cls} onClick={close}>
             Pricing
           </NavLink>
+          <NavLink to="/guides" className={cls} onClick={close}>
+            Guides
+          </NavLink>
           {user ? (
             <NavLink to="/app" className={cls} onClick={close}>
               Dashboard
@@ -73,12 +77,35 @@ export default function PublicHeader() {
   );
 }
 
-/** Navy footer strip used under public pages. */
+/** Navy footer used under public pages: product, company and legal links. */
 export function PublicFooter() {
   return (
-    <footer className="mt-auto flex flex-wrap justify-between gap-3 bg-navy px-4 py-7 text-sm text-slate-300 sm:px-8 lg:px-16">
-      <span className="font-semibold text-white">Harqtech Invoice</span>
-      <span>Invoices and receipts for businesses everywhere</span>
+    <footer className="mt-auto bg-navy-dark px-4 py-10 text-sm text-slate-300 sm:px-8 lg:px-16">
+      <div className="mx-auto flex max-w-[1180px] flex-wrap justify-between gap-10">
+        <div className="flex max-w-[300px] flex-col gap-2">
+          <span className="font-display text-base font-extrabold text-white">
+            {SITE.name}
+          </span>
+          <span className="leading-relaxed">
+            Invoices and receipts for businesses everywhere. Based in {SITE.country}.
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-x-14 gap-y-8">
+          {FOOTER_LINKS.map(([title, links]) => (
+            <nav key={title} aria-label={title} className="flex flex-col gap-2.5">
+              <span className="font-semibold text-white">{title}</span>
+              {links.map(([to, label]) => (
+                <Link key={to} to={to} className="hover:text-white hover:underline">
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          ))}
+        </div>
+      </div>
+      <p className="mx-auto mt-8 max-w-[1180px] border-t border-white/10 pt-5 text-xs text-slate-400">
+        © {new Date().getFullYear()} {SITE.company}. All rights reserved.
+      </p>
     </footer>
   );
 }

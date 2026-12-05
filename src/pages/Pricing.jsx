@@ -5,6 +5,7 @@ import { useAuth } from "../AuthContext.jsx";
 import { money, planCodeOf } from "../lib.js";
 import PublicHeader, { PublicFooter } from "../components/PublicHeader.jsx";
 import { ErrorNote, Loading } from "../components/ui.jsx";
+import { usePageMeta } from "../usePageMeta.js";
 
 // Short product copy under each plan name, keyed by the plan code enum
 // (free / business / pro). A plan with an unknown code simply shows none.
@@ -232,6 +233,11 @@ function PlanCard({ plan, currency, isCurrent, action }) {
 }
 
 export default function Pricing() {
+  usePageMeta(
+    "Pricing",
+    "Start free, then upgrade to Business or Pro for premium templates, no ads and no branding footer. Prices in Nigerian naira, paid securely through Paystack.",
+    "/pricing",
+  );
   const { user } = useAuth();
   const [plans, setPlans] = useState(null);
   const [loadError, setLoadError] = useState(null);

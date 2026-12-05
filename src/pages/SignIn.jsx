@@ -5,6 +5,7 @@ import AuthShell from "../components/AuthShell.jsx";
 import FieldError from "../components/FieldError.jsx";
 import { ErrorNote, Notice } from "../components/ui.jsx";
 import { isAdminUser } from "../lib.js";
+import { usePageMeta } from "../usePageMeta.js";
 
 function errorText(err) {
   if (!err) return null;
@@ -17,6 +18,7 @@ function errorText(err) {
 }
 
 export default function SignIn() {
+  usePageMeta("Sign in", "Sign in to Harqtech Invoice to manage your invoices, receipts and customers.", "/login");
   const { login } = useAuth();
   const nav = useNavigate();
   const location = useLocation();

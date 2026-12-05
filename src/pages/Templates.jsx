@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { request } from "../api.js";
 import PublicHeader, { PublicFooter } from "../components/PublicHeader.jsx";
 import { EmptyState, ErrorNote, Loading, PageHeader } from "../components/ui.jsx";
+import { usePageMeta } from "../usePageMeta.js";
 
 const FILTERS = [
   ["all", "All"],
@@ -445,6 +446,11 @@ function Gallery({ inApp }) {
 }
 
 export default function Templates({ inApp = false }) {
+  usePageMeta(
+    "Invoice templates",
+    "Free and premium invoice and receipt templates. Pick a design, set your colours and logo, and download a PDF.",
+    "/templates",
+  );
   if (inApp) return <Gallery inApp />;
   return (
     <div className="flex min-h-screen flex-col bg-app">

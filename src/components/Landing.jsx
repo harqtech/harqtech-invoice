@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { request } from "../api.js";
+import { ARTICLES } from "../guides/articles.js";
+import { FOOTER_LINKS, SITE } from "../site.js";
+import { usePageMeta } from "../usePageMeta.js";
 import { IconClose, IconMenu } from "./icons.jsx";
 import "./Landing.css";
 
@@ -129,6 +132,7 @@ const Logo = ({ h }) => (
 );
 
 export default function Landing() {
+  usePageMeta(null, SITE.description, "/");
   const [menuOpen, setMenuOpen] = useState(false);
   const [plans, setPlans] = useState(DEFAULT_PLANS);
 
@@ -174,6 +178,7 @@ export default function Landing() {
             <a href="#templates">Templates</a>
             <a href="#features">Features</a>
             <Link to="/pricing">Pricing</Link>
+            <Link to="/guides">Guides</Link>
             <Link to="/login">Sign in</Link>
           </nav>
           <Link
@@ -527,6 +532,38 @@ export default function Landing() {
         </div>
       </section>
 
+      <section id="guides" className="s" style={{ padding: "80px 0" }}>
+        <div className="wrap stack">
+          <div className="head">
+            <h2 className="h">Guides for small businesses</h2>
+            <p className="sub">
+              Plain-language help with invoices, payment terms and tax.
+            </p>
+          </div>
+          <div className="g3">
+            {ARTICLES.slice(0, 3).map((a) => (
+              <Link
+                key={a.slug}
+                to={`/guides/${a.slug}`}
+                className="card"
+                style={{ gap: 10, color: "inherit", textDecoration: "none" }}
+              >
+                <h3>{a.title}</h3>
+                <p>{a.description}</p>
+                <span style={{ marginTop: "auto", fontWeight: 600, color: "#0369A1" }}>
+                  Read the guide →
+                </span>
+              </Link>
+            ))}
+          </div>
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <Link to="/guides" className="btn" style={{ height: 48 }}>
+              See all guides
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <section
         style={{ background: "#1F1A6B", color: "#fff", padding: "72px 0" }}
       >
@@ -546,22 +583,24 @@ export default function Landing() {
           <div className="col" style={{ gap: 10, maxWidth: 320 }}>
             <Logo h={36} />
             <span style={{ fontSize: 14, lineHeight: 1.5 }}>
-              Invoices and receipts for businesses everywhere.
+              Invoices and receipts for businesses everywhere. Based in{" "}
+              {SITE.country}.
+            </span>
+            <span style={{ fontSize: 13, color: "#94a3b8" }}>
+              © {new Date().getFullYear()} {SITE.company}. All rights reserved.
             </span>
           </div>
           <div className="cols">
-            <div>
-              <span>Product</span>
-              <Link to="/templates">Templates</Link>
-              <Link to="/pricing">Pricing</Link>
-              <Link to="/create">Create invoice</Link>
-            </div>
-            <div>
-              <span>Company</span>
-              <a href="#">Contact</a>
-              <a href="#">Privacy</a>
-              <a href="#">Terms</a>
-            </div>
+            {FOOTER_LINKS.map(([title, links]) => (
+              <div key={title}>
+                <span>{title}</span>
+                {links.map(([to, label]) => (
+                  <Link key={to} to={to}>
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       </footer>

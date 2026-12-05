@@ -1,6 +1,8 @@
 import react from '@vitejs/plugin-react'
 import process from 'node:process'
 import { defineConfig, loadEnv } from 'vite'
+import { ARTICLES } from './src/guides/articles.js'
+import { SITE } from './src/site.js'
 
 // Google AdSense site verification. With a publisher ID (ca-pub-...) the build:
 //   * writes /ads.txt,
@@ -33,6 +35,46 @@ function adsense(client) {
   }
 }
 
+// Search engines: /sitemap.xml lists the public pages and every guide, and
+// /robots.txt points to it and keeps crawlers out of the signed-in app.
+function seoFiles() {
+  const PAGES = ['/', '/create', '/templates', '/pricing', '/guides', '/about', '/contact', '/privacy', '/terms', '/refunds']
+  return {
+    name: 'seo-files',
+    generateBundle() {
+      const urls = [
+        ...PAGES.map((p) => ({ loc: p, lastmod: null })),
+        ...ARTICLES.map((a) => ({ loc: `/guides/${a.slug}`, lastmod: a.published })),
+      ]
+      const xml =
+        '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        urls
+          .map(
+            (u) =>
+              `  <url><loc>${SITE.url}${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`,
+          )
+          .join('\n') +
+        '\n</urlset>\n'
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: xml })
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: [
+          'User-agent: *',
+          'Allow: /',
+          'Disallow: /app',
+          'Disallow: /admin',
+          'Disallow: /billing',
+          '',
+          `Sitemap: ${SITE.url}/sitemap.xml`,
+          '',
+        ].join('\n'),
+      })
+    },
+  }
+}
+
 // Harqtech's AdSense publisher ID (public: Google shows it in every page's code).
 // VITE_ADSENSE_CLIENT on Vercel replaces it without a code change.
 const ADSENSE_CLIENT = 'ca-pub-4297631537540138'
@@ -41,6 +83,6 @@ const ADSENSE_CLIENT = 'ca-pub-4297631537540138'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    plugins: [react(), adsense(env.VITE_ADSENSE_CLIENT || ADSENSE_CLIENT)],
+    plugins: [react(), adsense(env.VITE_ADSENSE_CLIENT || ADSENSE_CLIENT), seoFiles()],
   }
 })

@@ -5,6 +5,7 @@ import AuthShell from "../components/AuthShell.jsx";
 import FieldError from "../components/FieldError.jsx";
 import { ErrorNote } from "../components/ui.jsx";
 import { CURRENCIES } from "../lib.js";
+import { usePageMeta } from "../usePageMeta.js";
 
 // ISO 3166-1 alpha-2 code, name, and the usual currency (only used to
 // pre-select the currency when it is one we support).
@@ -41,6 +42,7 @@ function errorText(err) {
 }
 
 export default function SignUp() {
+  usePageMeta("Create a free account", "Create a free Harqtech Invoice account to save customers, keep your invoices and track payments.", "/register");
   const { register } = useAuth();
   const nav = useNavigate();
   const [f, setF] = useState({
