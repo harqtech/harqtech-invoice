@@ -1,54 +1,63 @@
 import { Link, NavLink, Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
 import {
+  IconBolt,
   IconCard,
   IconChart,
   IconChat,
   IconCustomers,
   IconDashboard,
+  IconHistory,
+  IconInvoice,
+  IconLayers,
   IconLogout,
   IconMegaphone,
   IconSettings,
   IconTemplates,
 } from "../components/icons.jsx";
 import { DJANGO_ADMIN_URL } from "./data.js";
-import { isAdminUser } from "../lib.js";
+import { isAdminUser, isSuperuser } from "../lib.js";
 
 const LINKS = [
   ["/admin", "Overview", IconDashboard, true],
-  ["/admin/users", "Users and plans", IconCustomers],
+  ["/admin/users", "Users", IconCustomers],
   ["/admin/subscriptions", "Subscriptions", IconCard],
+  ["/admin/payments", "Payments", IconChart],
+  ["/admin/plans", "Plans", IconLayers],
   ["/admin/templates", "Templates", IconTemplates],
-  ["/admin/revenue", "Revenue", IconChart],
+  ["/admin/documents", "Invoices and receipts", IconInvoice],
+  ["/admin/webhooks", "Webhook events", IconBolt],
+  ["/admin/audit-log", "Audit log", IconHistory],
   ["/admin/ads", "Ads", IconMegaphone],
   ["/admin/support", "Support", IconChat],
   ["/admin/settings", "Site settings", IconSettings],
 ];
 
-/** Admin shell from the design: white sidebar with an Admin chip, page on the right. Desktop layout. */
+/** Admin shell: white sidebar with the role, page on the right. Desktop layout. */
 export default function AdminLayout() {
   const { user, business, logout } = useAuth();
-  // Only admin emails (see ADMIN_EMAILS in lib.js) can open the admin area.
+  // Staff only (is_staff from /auth/me/). The API checks every request too.
   if (!isAdminUser(user)) return <Navigate to="/app" replace />;
+  const su = isSuperuser(user);
 
   return (
     <div className="flex min-h-screen bg-app">
-      <aside className="sticky top-0 flex h-screen w-[248px] shrink-0 flex-col gap-6 overflow-y-auto border-r border-line bg-white px-4 py-5">
+      <aside className="sticky top-0 flex h-screen w-[248px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-line bg-white px-4 py-5">
         <div className="flex flex-col items-start gap-2 px-1">
           <Link to="/admin">
             <img src="/logo.png" alt="Harqtech Invoice" className="h-[52px] w-auto" />
           </Link>
-          <span className="chip chip-pro">Admin</span>
+          <span
+            className={`chip ${su ? "chip-pro" : "chip-biz"}`}
+            title={su ? "You can view and change everything." : "You can view everything. Only superusers can change things."}
+          >
+            {su ? "Admin · superuser" : "Admin · staff (view only)"}
+          </span>
         </div>
 
-        <nav className="flex flex-col gap-1" aria-label="Admin">
+        <nav className="flex flex-col gap-0.5" aria-label="Admin">
           {LINKS.map(([to, label, Icon, end]) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) => `nav-link${isActive ? " on" : ""}`}
-            >
+            <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-link${isActive ? " on" : ""}`}>
               <Icon />
               {label}
             </NavLink>
@@ -71,9 +80,7 @@ export default function AdminLayout() {
           )}
           <div className="flex items-center justify-between gap-2 border-t border-line px-1 pt-4">
             <div className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-semibold">
-                {user?.full_name || "Admin"}
-              </span>
+              <span className="truncate text-sm font-semibold">{user?.full_name || "Admin"}</span>
               <span className="truncate text-xs text-ink-muted">{user?.email}</span>
             </div>
             <button
@@ -91,8 +98,7 @@ export default function AdminLayout() {
 
       <main className="flex min-w-[760px] flex-1 flex-col gap-6 px-8 pb-10 pt-7">
         <p className="rounded-xl bg-[#FFF1CC] px-4 py-2.5 text-sm text-[#7A4B00] lg:hidden">
-          The admin area is laid out for desktop screens. Widen the window for
-          the best view.
+          The admin area is laid out for desktop screens. Widen the window for the best view.
         </p>
         <Outlet />
       </main>

@@ -40,10 +40,12 @@ export const planCodeOf = (user) => {
   return String((p && typeof p === "object" ? p.code : p) || "free").toLowerCase();
 };
 
-// Admin accounts. Signing in on the normal Sign in page with one of these
-// emails opens the admin area; nobody else can open it. The API does not say
-// which accounts are staff, so the list lives here. VITE_ADMIN_EMAILS
-// (comma separated, set on Vercel) replaces it without a code change.
+// Admin access comes from GET /auth/me/: staff accounts (is_staff) open the
+// admin area, and superusers (is_superuser) can also change things there. The
+// API checks this on every admin request too (403 permission_denied).
+//
+// Fallback while the API does not send is_staff yet: these emails count as
+// staff. VITE_ADMIN_EMAILS (comma separated, set on Vercel) replaces the list.
 export const ADMIN_EMAILS = String(
   import.meta.env.VITE_ADMIN_EMAILS || "bidmus30@gmail.com",
 )
@@ -51,9 +53,15 @@ export const ADMIN_EMAILS = String(
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
 
-/** True when the signed-in account's email is an admin email. */
-export const isAdminUser = (user) =>
-  Boolean(user && ADMIN_EMAILS.includes(String(user.email || "").toLowerCase()));
+/** True for staff accounts, who can open the admin area. */
+export const isAdminUser = (user) => {
+  if (!user) return false;
+  if (typeof user.is_staff === "boolean") return user.is_staff;
+  return ADMIN_EMAILS.includes(String(user.email || "").toLowerCase());
+};
+
+/** True for superusers, who can also change plans, templates and users' plans. */
+export const isSuperuser = (user) => user?.is_superuser === true;
 
 /**
  * Should this person see ads? Visitors without an account (free tools) do.

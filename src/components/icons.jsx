@@ -158,3 +158,19 @@ export const IconChat = (p) => (
     <path d="M4 5h16v11H9l-5 4V5z" />
   </Svg>
 );
+export const IconLayers = (p) => (
+  <Svg {...p}>
+    <path d="M12 3 3 8l9 5 9-5-9-5zM3 13l9 5 9-5M3 17.5 12 22l9-4.5" />
+  </Svg>
+);
+export const IconBolt = (p) => (
+  <Svg {...p}>
+    <path d="M13 3 5 14h6l-1 7 8-11h-6l1-7z" />
+  </Svg>
+);
+export const IconHistory = (p) => (
+  <Svg {...p}>
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+    <path d="M3 3v5h5M12 7v5l3 2" />
+  </Svg>
+);

@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { useAuth } from "../../AuthContext.jsx";
-import { CURRENCIES } from "../../lib.js";
-import { AdminTitle, Toggle } from "../ui.jsx";
-import { useNotConnected, usePlans } from "../hooks.jsx";
-import { DJANGO } from "../data.js";
+import { Link } from "react-router-dom";
+import { Loading } from "../../components/ui.jsx";
+import { SITE } from "../../site.js";
+import { AdminProblem, AdminTitle, Avatar } from "../ui.jsx";
+import { useAdminList, useRole } from "../hooks.jsx";
+import { DJANGO_USERS, personEmail, personName } from "../data.js";
 
 function Section({ title, aside, children }) {
   return (
@@ -17,111 +17,79 @@ function Section({ title, aside, children }) {
   );
 }
 
-/** Plan limits and prices, filled from the live plans once they load. */
-function PlanFields({ plans }) {
-  const num = (v) => (v == null ? "" : String(Number(v)));
-  return (
-    <div className="grid grid-cols-3 gap-3.5">
-      <label className="lbl">
-        Free, documents per month
-        <input className="in !h-11" type="number" min="0" defaultValue={num(plans.free?.max_invoices_per_month)} />
-      </label>
-      <label className="lbl">
-        Business price per month (NGN)
-        <input className="in !h-11" type="text" inputMode="decimal" defaultValue={num(plans.business?.price_ngn)} />
-      </label>
-      <label className="lbl">
-        Pro price per month (NGN)
-        <input className="in !h-11" type="text" inputMode="decimal" defaultValue={num(plans.pro?.price_ngn)} />
-      </label>
-      <label className="lbl">
-        Business, documents per month
-        <input
-          className="in !h-11"
-          type="number"
-          min="0"
-          placeholder="Unlimited"
-          defaultValue={num(plans.business?.max_invoices_per_month)}
-        />
-      </label>
-      <label className="lbl">
-        Yearly discount (%)
-        <input className="in !h-11" type="number" min="0" max="100" placeholder="e.g. 20" />
-      </label>
-      <label className="lbl">
-        Paid download price (NGN)
-        <input className="in !h-11" type="text" inputMode="decimal" placeholder="e.g. 500" />
-      </label>
-    </div>
-  );
-}
-
 export default function SiteSettings() {
-  const { user } = useAuth();
-  const plans = usePlans(); // real values from GET /plans/
-  const loaded = Object.keys(plans).length > 0;
-  const [toggles, setToggles] = useState({ receipts: true, retry: true });
-  const [notice, notConnected] = useNotConnected();
+  const { me, superuser } = useRole();
+  const staff = useAdminList("/users/", { is_staff: "true", ordering: "date_joined" });
 
   return (
     <>
-      <AdminTitle title="Site settings">
-        <button type="button" className="btn btn-p" onClick={() => notConnected("Save changes", DJANGO.plans)}>
-          Save changes
-        </button>
-      </AdminTitle>
-      {notice}
+      <AdminTitle title="Site settings" />
 
       <div className="flex max-w-[860px] flex-col gap-5">
-        <Section title="Plans and prices">
-          <PlanFields key={loaded ? "live" : "empty"} plans={plans} />
-          <p className="text-xs text-ink-muted">
-            Filled in from your live plans. Change them in{" "}
-            <a href={DJANGO.plans} target="_blank" rel="noreferrer" className="font-semibold text-sky-deep underline">
-              Django admin, Plans
-            </a>{" "}
-            until saving here is connected.
+        <Section
+          title="Plans and prices"
+          aside={
+            <Link to="/admin/plans" className="btn h-10 text-sm">
+              Open Plans
+            </Link>
+          }
+        >
+          <p className="text-sm text-ink-muted">
+            Prices, limits, features and which plans are live are set on the Plans page
+            {superuser ? "" : " (a superuser can change them)"}. The Pricing page reads them from the server.
           </p>
         </Section>
 
         <Section title="Payments">
-          <div className="grid grid-cols-2 gap-3.5">
-            <label className="lbl">
-              Payment provider
-              <input className="in !h-11" type="text" defaultValue="Paystack" />
-            </label>
-            <label className="lbl">
-              Default currency
-              <select className="in !h-11" defaultValue="NGN">
-                {CURRENCIES.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.code}, {c.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className="flex flex-col">
-            {[
-              ["receipts", "Send a receipt email after every payment"],
-              ["retry", "Retry failed payments automatically"],
-            ].map(([k, label], i) => (
-              <div
-                key={k}
-                className={`flex items-center justify-between gap-4 py-3.5 text-[15px] ${
-                  i === 0 ? "border-b border-[#EEF0F4]" : ""
-                }`}
-              >
-                <span>{label}</span>
-                <Toggle
-                  label={label}
-                  hideLabel
-                  checked={toggles[k]}
-                  onChange={(v) => setToggles((t) => ({ ...t, [k]: v }))}
-                />
+          <dl className="grid grid-cols-2 gap-4 text-sm">
+            <div className="flex flex-col gap-1">
+              <dt className="cap !text-[11px]">Provider</dt>
+              <dd className="font-semibold">Paystack</dd>
+            </div>
+            <div className="flex flex-col gap-1">
+              <dt className="cap !text-[11px]">Plans are charged in</dt>
+              <dd className="font-semibold">Nigerian naira (NGN)</dd>
+            </div>
+          </dl>
+          <p className="text-xs text-ink-muted">
+            The Paystack keys live only on the server (Render environment variables), never on this website.
+            See <Link to="/admin/payments" className="font-semibold text-sky-deep underline">Payments</Link> and{" "}
+            <Link to="/admin/webhooks" className="font-semibold text-sky-deep underline">Webhook events</Link> to check that payments arrive.
+          </p>
+        </Section>
+
+        <Section
+          title="Admin team"
+          aside={
+            <a href={DJANGO_USERS} target="_blank" rel="noreferrer" className="btn h-10 text-sm">
+              Make someone staff ↗
+            </a>
+          }
+        >
+          <AdminProblem missing={staff.missing} error={staff.error} />
+          {staff.loading && !staff.data ? (
+            <Loading label="Loading staff…" />
+          ) : (
+            staff.rows.map((u) => (
+              <div key={u.id} className="flex items-center justify-between gap-4 text-[15px]">
+                <span className="flex min-w-0 items-center gap-3">
+                  <Avatar name={personName(u)} />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate font-semibold">{personName(u)}</span>
+                    <span className="truncate text-[13px] text-ink-muted">{personEmail(u)}</span>
+                  </span>
+                </span>
+                <span className="flex shrink-0 gap-1.5">
+                  {personEmail(u) === me?.email && <span className="chip chip-draft">You</span>}
+                  <span className={`chip ${u.is_superuser ? "chip-pro" : "chip-biz"}`}>{u.is_superuser ? "Superuser" : "Staff"}</span>
+                </span>
               </div>
-            ))}
-          </div>
+            ))
+          )}
+          <p className="text-xs text-ink-muted">
+            Staff can see everything here. Superusers can also change plans, templates and people&apos;s plans.
+            Staff and superuser status is set in Django admin.
+          </p>
         </Section>
 
         <Section title="Brand">
@@ -129,38 +97,16 @@ export default function SiteSettings() {
             <div className="rounded-xl border border-line bg-white px-4 py-2.5">
               <img src="/logo.png" alt="Harqtech Invoice logo" className="h-12 w-auto" />
             </div>
-            <button type="button" className="btn" onClick={() => notConnected("Replace logo")}>
-              Replace logo
-            </button>
+            <dl className="flex flex-col gap-1 text-sm">
+              <dt className="cap !text-[11px]">Site name</dt>
+              <dd className="font-semibold">{SITE.name}</dd>
+              <dt className="cap mt-2 !text-[11px]">Contact</dt>
+              <dd>
+                {SITE.email} · {SITE.phone}
+              </dd>
+            </dl>
           </div>
-          <label className="lbl">
-            Site name
-            <input className="in !h-11" type="text" defaultValue="Harqtech Invoice" />
-          </label>
-        </Section>
-
-        <Section
-          title="Admin team"
-          aside={
-            <button type="button" className="btn h-10 text-sm" onClick={() => notConnected("Invite admin", DJANGO.users)}>
-              Invite admin
-            </button>
-          }
-        >
-          <div className="flex items-center justify-between gap-4 text-[15px]">
-            <span className="flex flex-col gap-0.5">
-              <span className="font-semibold">{user?.full_name || "You"}</span>
-              <span className="text-[13px] text-ink-muted">{user?.email}</span>
-            </span>
-            <span className="chip chip-pro">You</span>
-          </div>
-          <p className="text-xs text-ink-muted">
-            Staff accounts are managed in{" "}
-            <a href={DJANGO.users} target="_blank" rel="noreferrer" className="font-semibold text-sky-deep underline">
-              Django admin, Users
-            </a>
-            .
-          </p>
+          <p className="text-xs text-ink-muted">The logo, name and contact details are part of the website code (src/site.js).</p>
         </Section>
       </div>
     </>

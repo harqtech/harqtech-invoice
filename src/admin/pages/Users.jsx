@@ -1,322 +1,400 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { request } from "../../api.js";
-import { IconSearch } from "../../components/icons.jsx";
-import { ErrorNote, Loading, Notice } from "../../components/ui.jsx";
-import { AdminTitle, PlanChip, StateChip } from "../ui.jsx";
-import { useAdmin, useNotConnected } from "../hooks.jsx";
+import { Loading, Notice } from "../../components/ui.jsx";
 import {
-  USERS,
-  USERS_TOTAL,
-  djangoUserSearch,
+  AdminProblem,
+  AdminTitle,
+  Avatar,
+  CountTiles,
+  DataTable,
+  FilterSelect,
+  ListFooter,
+  PlanChip,
+  SearchBox,
+  Seg,
+  StateChip,
+} from "../ui.jsx";
+import { adminCall, useAction, useAdmin, useAdminList, useDebounced, useRole } from "../hooks.jsx";
+import {
+  DJANGO_USERS,
   downloadCsv,
   fmtAgo,
   fmtDay,
-  initials,
+  fmtMoney,
+  human,
+  listOf,
+  personEmail,
+  personName,
+  pick,
+  userPlan,
 } from "../data.js";
 
-const FILTERS = [
-  ["", "All"],
-  ["free", "Free"],
-  ["business", "Business"],
-  ["pro", "Pro"],
-  ["suspended", "Suspended"],
-];
+const ANY = [["", "Any"]];
+const YES_NO = (yes, no) => [...ANY, ["true", yes], ["false", no]];
 
-const Avatar = ({ name, big }) => (
-  <span
-    aria-hidden="true"
-    className={`inline-flex shrink-0 items-center justify-center rounded-full bg-sky-tint font-bold text-sky-deep ${
-      big ? "h-14 w-14 text-lg" : "h-10 w-10 text-sm"
-    }`}
-  >
-    {initials(name)}
-  </span>
-);
+const joined = (u) => pick(u, "date_joined", "created_at", "joined");
+
+/** Account and plan details for one user, from GET /admin/users/{id}/. */
+function UserDetail({ id, tick, onChanged }) {
+  const { me, superuser } = useRole();
+  const { data: d, error, loading, missing } = useAdmin(`/users/${id}/`, undefined, tick);
+  const act = useAction();
+  const [grant, setGrant] = useState({ plan: "business", days: "30" });
+
+  if (loading && !d) return <Loading label="Loading user…" />;
+  if (!d)
+    return missing ? <p className="py-6 text-center text-sm text-ink-muted">This user could not be found.</p> : <AdminProblem error={error} />;
+
+  const u = d.profile && typeof d.profile === "object" ? { ...d, ...d.profile } : d;
+  const name = personName(u);
+  const email = personEmail(u);
+  const isSelf = String(u.id) === String(me?.id) || (email && email === me?.email);
+  // Only superusers can change a staff account; nobody can deactivate themselves.
+  const canEdit = !u.is_staff || superuser;
+  const planInfo = pick(d, "plan_summary", "plan", "current_plan");
+  const planObj = planInfo && typeof planInfo === "object" ? planInfo : {};
+  const code = userPlan(d);
+  const ends = pick(planObj, "expires_at", "ends_at", "end_date", "current_period_end", "valid_until");
+  const usage = pick(planObj, "usage") || pick(d, "usage", "plan_usage");
+  const businesses = listOf(pick(d, "businesses"));
+  const subs = listOf(pick(d, "subscriptions", "subscription_history"));
+  const txs = listOf(pick(d, "recent_transactions", "transactions"));
+
+  const patch = (body, msg) =>
+    act.run("patch", async () => {
+      await adminCall(`/users/${u.id}/`, { method: "PATCH", body });
+      onChanged();
+      return msg;
+    });
+
+  return (
+    <div className="flex flex-col gap-[18px]">
+      <div className="flex items-center gap-3.5">
+        <Avatar name={name} big />
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 className="truncate text-xl font-bold">{name}</h2>
+          <span className="truncate text-[13px] text-ink-muted">{email}</span>
+          <span className="flex flex-wrap gap-1.5">
+            {u.is_superuser ? (
+              <span className="chip chip-pro !text-[11px]">Superuser</span>
+            ) : u.is_staff ? (
+              <span className="chip chip-biz !text-[11px]">Staff</span>
+            ) : null}
+            {u.is_active === false && <span className="chip chip-over !text-[11px]">Deactivated</span>}
+            {u.is_email_verified === false && <span className="chip chip-pend !text-[11px]">Email not verified</span>}
+          </span>
+        </div>
+      </div>
+
+      <Notice>{act.ok}</Notice>
+      <AdminProblem error={act.error} />
+
+      <div className="grid grid-cols-2 gap-3">
+        {[
+          ["Plan", <PlanChip key="p" plan={code} />],
+          ["Plan ends", <span key="e" className="text-sm font-semibold">{ends ? fmtDay(ends) : code === "free" ? "Never (Free)" : "—"}</span>],
+          ["Joined", <span key="j" className="text-sm font-semibold">{fmtDay(joined(u))}</span>],
+          ["Last sign in", <span key="l" className="text-sm font-semibold">{u.last_login ? fmtAgo(u.last_login) : "Never"}</span>],
+        ].map(([k, v]) => (
+          <div key={k} className="flex flex-col gap-1 rounded-xl bg-app p-3.5">
+            <span className="cap !text-[11px]">{k}</span>
+            <span>{v}</span>
+          </div>
+        ))}
+      </div>
+
+      {usage && typeof usage === "object" && (
+        <div className="flex flex-col gap-2">
+          <h3 className="cap">Usage</h3>
+          <CountTiles obj={usage} />
+        </div>
+      )}
+
+      {/* Staff actions */}
+      <div className="flex flex-col gap-2.5">
+        {canEdit && !isSelf && (
+          <button
+            type="button"
+            className={`btn w-full ${u.is_active === false ? "btn-p" : "btn-danger"}`}
+            disabled={Boolean(act.busy)}
+            onClick={() => {
+              const off = u.is_active !== false;
+              if (off && !window.confirm(`Deactivate ${email}? They will not be able to sign in.`)) return;
+              patch({ is_active: !off }, off ? `${email} was deactivated.` : `${email} can sign in again.`);
+            }}
+          >
+            {u.is_active === false ? "Reactivate account" : "Deactivate account"}
+          </button>
+        )}
+        {canEdit && (
+          <button
+            type="button"
+            className="btn w-full"
+            disabled={Boolean(act.busy)}
+            onClick={() =>
+              patch(
+                { is_email_verified: !u.is_email_verified },
+                u.is_email_verified ? "Email marked as not verified." : "Email marked as verified.",
+              )
+            }
+          >
+            {u.is_email_verified ? "Mark email as not verified" : "Mark email as verified"}
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn w-full"
+          disabled={Boolean(act.busy) || !email}
+          onClick={() =>
+            act.run("reset", async () => {
+              await request("/auth/forgot-password/", { method: "POST", body: { email }, auth: false });
+              return `Password reset email sent to ${email}.`;
+            })
+          }
+        >
+          {act.busy === "reset" ? "Sending…" : "Send password reset email"}
+        </button>
+        {!canEdit && (
+          <p className="text-xs text-ink-muted">This is a staff account: only a superuser can change it.</p>
+        )}
+      </div>
+
+      {/* Superuser: plans */}
+      {superuser && (
+        <div className="flex flex-col gap-3 rounded-xl border border-line p-4">
+          <h3 className="font-semibold">Give a plan</h3>
+          <p className="text-xs text-ink-muted">
+            The same plan adds days to it; a different plan replaces it.
+          </p>
+          <div className="flex gap-2.5">
+            <label className="lbl flex-1">
+              Plan
+              <select className="in !h-11" value={grant.plan} onChange={(e) => setGrant((g) => ({ ...g, plan: e.target.value }))}>
+                <option value="business">Business</option>
+                <option value="pro">Pro</option>
+              </select>
+            </label>
+            <label className="lbl w-24">
+              Days
+              <input
+                className="in !h-11"
+                type="number"
+                min="1"
+                max="3650"
+                value={grant.days}
+                onChange={(e) => setGrant((g) => ({ ...g, days: e.target.value }))}
+              />
+            </label>
+          </div>
+          <button
+            type="button"
+            className="btn btn-p w-full"
+            disabled={Boolean(act.busy) || !(Number(grant.days) >= 1)}
+            onClick={() =>
+              act.run("grant", async () => {
+                await adminCall(`/users/${u.id}/grant-plan/`, {
+                  method: "POST",
+                  body: { plan: grant.plan, days: Number(grant.days) },
+                });
+                onChanged();
+                return `${human(grant.plan)} plan given to ${email} for ${grant.days} days.`;
+              })
+            }
+          >
+            {act.busy === "grant" ? "Saving…" : `Give ${human(grant.plan)} for ${grant.days || "?"} days`}
+          </button>
+          {code !== "free" && (
+            <button
+              type="button"
+              className="btn btn-danger w-full"
+              disabled={Boolean(act.busy)}
+              onClick={() => {
+                if (!window.confirm(`End all active plans for ${email}? They drop to Free now.`)) return;
+                act.run("revoke", async () => {
+                  await adminCall(`/users/${u.id}/revoke-plan/`, { method: "POST" });
+                  onChanged();
+                  return `${email} is now on the Free plan.`;
+                });
+              }}
+            >
+              {act.busy === "revoke" ? "Saving…" : "End plan (back to Free)"}
+            </button>
+          )}
+        </div>
+      )}
+
+      {businesses.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h3 className="cap">Businesses</h3>
+          {businesses.map((b, i) => (
+            <div key={b.id ?? i} className="flex flex-col gap-1 rounded-xl bg-app px-3.5 py-3 text-sm">
+              <span className="font-semibold">{pick(b, "name", "business_name") || "Business"}</span>
+              <span className="flex flex-wrap gap-x-3 text-xs text-ink-muted">
+                {Object.entries(b)
+                  .filter(([k, v]) => typeof v === "number" && k !== "id")
+                  .map(([k, v]) => (
+                    <span key={k}>
+                      {human(k.replace(/_count$/, ""))}: <b className="text-ink">{v}</b>
+                    </span>
+                  ))}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {subs.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h3 className="cap">Plan history</h3>
+          {subs.map((s, i) => (
+            <div key={s.id ?? i} className="flex items-center justify-between gap-2 border-b border-[#EEF0F4] pb-2 text-sm last:border-0">
+              <span className="flex items-center gap-2">
+                <PlanChip plan={userPlan(s)} small />
+                <span className="text-xs text-ink-muted">
+                  {fmtDay(pick(s, "started_at", "start_date", "created_at"))} to{" "}
+                  {fmtDay(pick(s, "expires_at", "ends_at", "end_date", "current_period_end"))}
+                </span>
+              </span>
+              {s.status && <StateChip state={s.status} />}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {txs.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <h3 className="cap">Recent payments</h3>
+          {txs.map((t, i) => (
+            <div key={t.id ?? i} className="flex items-center justify-between gap-2 border-b border-[#EEF0F4] pb-2 text-sm last:border-0">
+              <span className="flex flex-col">
+                <b className="font-semibold tabular-nums">{fmtMoney(pick(t, "amount", "total"), t.currency)}</b>
+                <span className="text-xs text-ink-muted">
+                  {fmtDay(pick(t, "created_at", "paid_at", "date"))} · {human(pick(t, "purpose") || "payment")}
+                </span>
+              </span>
+              {t.status && <StateChip state={t.status} />}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Users() {
   const [params] = useSearchParams();
   const [q, setQ] = useState(params.get("q") || "");
-  const [term, setTerm] = useState(q.trim());
-  const [filter, setFilter] = useState(params.get("plan") || "");
-  const [page, setPage] = useState(1);
+  const [f, setF] = useState({
+    plan: params.get("plan") || "",
+    is_active: params.get("is_active") || "",
+    is_email_verified: params.get("is_email_verified") || "",
+    is_staff: params.get("is_staff") || "",
+    ordering: "-date_joined",
+  });
+  const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
+  const term = useDebounced(q.trim());
   const [tick, setTick] = useState(0);
   const [selectedId, setSelectedId] = useState(null);
-  const [planEdit, setPlanEdit] = useState({});
-  const [busy, setBusy] = useState("");
-  const [actionErr, setActionErr] = useState(null);
-  const [ok, setOk] = useState("");
-  const [notice, notConnected] = useNotConnected();
 
-  // Search 300ms after typing stops.
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setTerm(q.trim());
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(t);
-  }, [q]);
-
-  const { data, error, loading, live } = useAdmin(
-    "/users/",
-    { q: term, plan: filter, page: page > 1 ? page : undefined },
-    tick,
-  );
-
-  // Real users when the backend has the admin API, sample users otherwise.
-  const sampleRows = USERS.filter(
-    (u) =>
-      (!term ||
-        u.name.toLowerCase().includes(term.toLowerCase()) ||
-        u.email.includes(term.toLowerCase())) &&
-      (!filter || (filter === "suspended" ? u.status === "suspended" : u.plan === filter)),
-  );
-  const rows = live ? data.results || [] : sampleRows;
-  const total = live ? data.count : USERS_TOTAL;
-  const sel = rows.find((u) => String(u.id) === String(selectedId)) || rows[0];
-  const plan = sel ? planEdit[sel.id] ?? sel.plan : "";
-
-  const act = async (label, fn) => {
-    setBusy(label);
-    setActionErr(null);
-    setOk("");
-    try {
-      await fn();
-    } catch (e) {
-      setActionErr(e);
-    } finally {
-      setBusy("");
-    }
-  };
-
-  const toggleSuspend = () => {
-    const suspend = sel.status !== "suspended";
-    if (!live) return notConnected(suspend ? "Suspend account" : "Restore account", djangoUserSearch(sel.email));
-    return act("suspend", async () => {
-      await request(`/admin/users/${sel.id}/${suspend ? "suspend" : "restore"}/`, { method: "POST" });
-      setOk(`${sel.name} was ${suspend ? "suspended" : "restored"}.`);
-      setTick((t) => t + 1);
-    });
-  };
-
-  const sendReset = () =>
-    !live
-      ? notConnected("Send password reset", djangoUserSearch(sel.email)) // sample users are not real people
-      : act("reset", async () => {
-      await request("/auth/forgot-password/", {
-        method: "POST",
-        body: { email: sel.email },
-        auth: false,
-      });
-      setOk(`Password reset email sent to ${sel.email}.`);
-    });
+  const list = useAdminList("/users/", { q: term, ...f }, tick);
+  const rows = list.rows;
+  const sel = selectedId ?? rows[0]?.id ?? null;
 
   return (
     <>
-      <AdminTitle title="Users and plans" sample={!live}>
+      <AdminTitle title="Users">
+        <a href={DJANGO_USERS} target="_blank" rel="noreferrer" className="btn" title="Staff accounts are made in Django admin">
+          Make someone staff ↗
+        </a>
         <button
           type="button"
           className="btn"
+          disabled={!rows.length}
           onClick={() =>
             downloadCsv(
               "harqtech-users.csv",
-              ["Name", "Email", "Plan", "Documents", "Status", "Joined"],
-              rows.map((u) => [u.name, u.email, u.plan, u.docs, u.status, u.joined]),
+              ["Name", "Email", "Plan", "Email verified", "Active", "Staff", "Joined"],
+              rows.map((u) => [personName(u), personEmail(u), userPlan(u), u.is_email_verified, u.is_active, u.is_staff, joined(u)]),
             )
           }
         >
           Export CSV
         </button>
       </AdminTitle>
-      {notice}
-      <Notice>{ok}</Notice>
-      <ErrorNote error={error || actionErr} />
+      <AdminProblem missing={list.missing} error={list.error} />
 
       <div className="flex flex-wrap items-start gap-5">
-        <section className="panel flex min-w-0 flex-[2_1_640px] flex-col gap-3.5">
+        <section className="panel flex min-w-0 flex-[2_1_600px] flex-col gap-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="relative max-w-[340px] flex-[1_1_260px]">
-              <IconSearch
-                size={18}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
-              />
-              <input
-                className="in !h-11 !pl-[38px] text-[15px]"
-                type="search"
-                aria-label="Search users"
-                placeholder="Search by name or email"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-              />
-            </div>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by plan">
-              {FILTERS.map(([k, name]) => (
-                <button
-                  key={name}
-                  type="button"
-                  aria-pressed={filter === k}
-                  className={
-                    filter === k
-                      ? "seg on border border-navy !px-4"
-                      : "seg border border-[#98A2B3] !bg-white !px-4"
-                  }
-                  onClick={() => {
-                    setFilter(k);
-                    setPage(1);
-                  }}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
+            <SearchBox value={q} onChange={setQ} placeholder="Search by name or email" />
+            <Seg
+              label="Filter by plan"
+              value={f.plan}
+              onChange={set("plan")}
+              options={[["", "All"], ["free", "Free"], ["business", "Business"], ["pro", "Pro"]]}
+            />
+          </div>
+          <div className="flex flex-wrap items-end gap-3">
+            <FilterSelect label="Account" value={f.is_active} onChange={set("is_active")} options={YES_NO("Active", "Deactivated")} />
+            <FilterSelect label="Email" value={f.is_email_verified} onChange={set("is_email_verified")} options={YES_NO("Verified", "Not verified")} />
+            <FilterSelect label="Role" value={f.is_staff} onChange={set("is_staff")} options={YES_NO("Staff", "Customers")} />
+            <FilterSelect
+              label="Order"
+              value={f.ordering}
+              onChange={set("ordering")}
+              options={[["-date_joined", "Newest first"], ["date_joined", "Oldest first"]]}
+            />
           </div>
 
-          {loading && !data ? (
+          {list.loading && !list.data ? (
             <Loading label="Loading users…" />
-          ) : rows.length === 0 ? (
-            <p className="py-10 text-center text-sm text-ink-muted">No users match.</p>
           ) : (
-            <table className={`w-full table-fixed border-collapse text-left text-sm ${loading ? "opacity-60" : ""}`}>
-              <colgroup>
-                <col className="w-[30%]" />
-                <col />
-                <col className="w-[110px]" />
-                <col className="w-[100px]" />
-                <col className="w-[140px]" />
-              </colgroup>
-              <thead>
-                <tr className="cap border-b border-[#EEF0F4]">
-                  <th className="py-2.5 font-semibold">User</th>
-                  <th className="py-2.5 font-semibold">Email</th>
-                  <th className="py-2.5 font-semibold">Plan</th>
-                  <th className="py-2.5 pr-4 text-right font-semibold">Documents</th>
-                  <th className="py-2.5 font-semibold">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((u) => {
-                  const on = sel && String(sel.id) === String(u.id);
-                  return (
-                    <tr
-                      key={u.id}
-                      className={`cursor-pointer border-b border-[#EEF0F4] ${on ? "bg-sky-soft" : "hover:bg-app"}`}
-                      onClick={() => setSelectedId(u.id)}
-                    >
-                      <td className="py-2.5 pl-2">
-                        <button
-                          type="button"
-                          className="flex min-w-0 items-center gap-3 text-left font-semibold"
-                          aria-pressed={on}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedId(u.id);
-                          }}
-                        >
-                          <Avatar name={u.name} />
-                          <span className="truncate">{u.name}</span>
-                        </button>
-                      </td>
-                      <td className="truncate py-2.5 text-ink-muted">{u.email}</td>
-                      <td className="py-2.5"><PlanChip plan={u.plan} /></td>
-                      <td className="py-2.5 pr-4 text-right tabular-nums">{u.docs}</td>
-                      <td className="py-2.5"><StateChip state={u.status} /></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <DataTable
+              dim={list.loading}
+              rows={rows}
+              selected={sel}
+              onRow={(u) => setSelectedId(u.id)}
+              empty={list.missing ? "Waiting for the admin API." : "No users match."}
+              cols={[
+                {
+                  key: "user",
+                  label: "User",
+                  render: (u) => (
+                    <span className="flex min-w-0 items-center gap-3">
+                      <Avatar name={personName(u)} />
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate font-semibold">{personName(u)}</span>
+                        <span className="truncate text-xs text-ink-muted">{personEmail(u)}</span>
+                      </span>
+                    </span>
+                  ),
+                },
+                { key: "plan", label: "Plan", width: "w-[100px]", render: (u) => <PlanChip plan={userPlan(u)} /> },
+                {
+                  key: "status",
+                  label: "Status",
+                  width: "w-[130px]",
+                  render: (u) => (
+                    <span className="flex flex-col items-start gap-1">
+                      <StateChip state={u.is_active === false ? "deactivated" : "active"} />
+                      {u.is_email_verified === false && (
+                        <span className="text-[11px] font-semibold text-[#8A5A00]">Email not verified</span>
+                      )}
+                      {u.is_staff && <span className="text-[11px] font-semibold text-ink-muted">{u.is_superuser ? "Superuser" : "Staff"}</span>}
+                    </span>
+                  ),
+                },
+                { key: "joined", label: "Joined", width: "w-[110px]", render: (u) => <span className="text-ink-muted">{fmtDay(joined(u))}</span> },
+              ]}
+            />
           )}
-          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-ink-muted">
-            <span>
-              Showing {rows.length} of {Number(total || 0).toLocaleString("en-US")} users
-            </span>
-            {live && (data.next || data.previous) && (
-              <span className="flex gap-2">
-                <button type="button" className="btn h-10" disabled={!data.previous} onClick={() => setPage((p) => p - 1)}>
-                  Previous
-                </button>
-                <button type="button" className="btn h-10" disabled={!data.next} onClick={() => setPage((p) => p + 1)}>
-                  Next
-                </button>
-              </span>
-            )}
-          </div>
+          <ListFooter data={list.data} page={list.page} setPage={list.setPage} rows={rows} noun="users" />
         </section>
 
-        {sel && (
-          <aside
-            className="panel flex min-w-0 flex-[1_1_320px] flex-col gap-[18px]"
-            aria-label="User details"
-          >
-            <div className="flex items-center gap-3.5">
-              <Avatar name={sel.name} big />
-              <div className="flex min-w-0 flex-col gap-1">
-                <h2 className="truncate text-xl font-bold">{sel.name}</h2>
-                <span className="truncate text-[13px] text-ink-muted">{sel.email}</span>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                ["Plan", <PlanChip key="p" plan={sel.plan} />],
-                ["Documents", <span key="d" className="font-display text-[22px] font-extrabold">{sel.docs}</span>],
-                ["Joined", <span key="j" className="text-sm font-semibold">{fmtDay(sel.joined)}</span>],
-                [
-                  "Last active",
-                  <span key="l" className="text-sm font-semibold">
-                    {live ? (sel.last_login ? fmtAgo(sel.last_login) : "Never") : sel.lastActive}
-                  </span>,
-                ],
-              ].map(([k, v]) => (
-                <div key={k} className="flex flex-col gap-1 rounded-xl bg-app p-3.5">
-                  <span className="cap !text-[11px]">{k}</span>
-                  <span>{v}</span>
-                </div>
-              ))}
-            </div>
-            <label className="lbl">
-              Change plan
-              <select
-                className="in !h-11"
-                value={plan}
-                onChange={(e) => setPlanEdit((p) => ({ ...p, [sel.id]: e.target.value }))}
-              >
-                <option value="free">Free</option>
-                <option value="business">Business</option>
-                <option value="pro">Pro</option>
-              </select>
-            </label>
-            <div className="flex flex-col gap-2.5">
-              <button
-                type="button"
-                className="btn btn-p w-full"
-                disabled={plan === sel.plan}
-                onClick={() => notConnected("Changing a plan", djangoUserSearch(sel.email))}
-              >
-                Save plan change
-              </button>
-              <button
-                type="button"
-                className="btn w-full"
-                disabled={busy === "reset"}
-                onClick={sendReset}
-              >
-                {busy === "reset" ? "Sending…" : "Send password reset"}
-              </button>
-              {!sel.is_staff && (
-                <button
-                  type="button"
-                  className="btn btn-danger w-full"
-                  disabled={busy === "suspend"}
-                  onClick={toggleSuspend}
-                >
-                  {busy === "suspend"
-                    ? "Saving…"
-                    : sel.status === "suspended"
-                      ? "Restore account"
-                      : "Suspend account"}
-                </button>
-              )}
-            </div>
+        {sel != null && (
+          <aside className="panel flex min-w-0 flex-[1_1_340px] flex-col" aria-label="User details">
+            <UserDetail key={sel} id={sel} tick={tick} onChanged={() => setTick((t) => t + 1)} />
           </aside>
         )}
       </div>

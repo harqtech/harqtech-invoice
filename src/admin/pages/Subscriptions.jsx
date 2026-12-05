@@ -1,171 +1,124 @@
 import { useState } from "react";
-import { ErrorNote, Loading } from "../../components/ui.jsx";
-import { AdminTitle, PlanChip, StatCard, StateChip } from "../ui.jsx";
-import { useAdmin, usePlans } from "../hooks.jsx";
-import {
-  DJANGO,
-  SUBSCRIPTIONS,
-  SUBSCRIPTION_STATS,
-  downloadCsv,
-  fmtDay,
-  fmtMoney,
-} from "../data.js";
+import { Link, useSearchParams } from "react-router-dom";
+import { Loading } from "../../components/ui.jsx";
+import { AdminProblem, AdminTitle, DataTable, ListFooter, PlanChip, SearchBox, Seg, StateChip, Toggle } from "../ui.jsx";
+import { useAdminList, useDebounced } from "../hooks.jsx";
+import { downloadCsv, fmtDay, personEmail, personName, pick, userPlan } from "../data.js";
 
-const FILTERS = [
-  ["", "All"],
-  ["active", "Active"],
-  ["past_due", "Past due"],
-  ["cancelled", "Cancelled"],
-];
-const n = (v) => (v == null ? "—" : Number(v).toLocaleString("en-US"));
+const started = (s) => pick(s, "started_at", "start_date", "starts_at", "created_at");
+const ends = (s) => pick(s, "expires_at", "ends_at", "end_date", "current_period_end", "valid_until");
+
+/** Days from today until a date (negative once it has passed). */
+const daysLeft = (iso) => {
+  const t = new Date(iso).getTime();
+  return Number.isNaN(t) ? null : Math.ceil((t - Date.now()) / 864e5);
+};
 
 export default function Subscriptions() {
-  const [filter, setFilter] = useState("");
-  const [page, setPage] = useState(1);
-  const plans = usePlans(); // real prices from GET /plans/
-  const stats = useAdmin("/stats/", { range: "30d" });
-  const list = useAdmin("/subscriptions/", { status: filter, page: page > 1 ? page : undefined });
-  const live = list.live;
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(params.get("q") || "");
+  const [status, setStatus] = useState(params.get("status") || "");
+  const [plan, setPlan] = useState(params.get("plan") || "");
+  const [expiring, setExpiring] = useState(params.get("expiring_in") === "7");
+  const term = useDebounced(q.trim());
 
-  const price = (s) => {
-    const p = s.price_ngn ?? plans[s.plan]?.price_ngn;
-    return p != null ? `${fmtMoney(p, "NGN")}/mo` : "—";
-  };
-
-  // Monthly recurring = paid users per plan x that plan's monthly naira price
-  // (plans are paid in naira through Paystack).
-  const byPlan = stats.data?.plans?.users_by_plan || {};
-  const mrr = ["business", "pro"].reduce(
-    (sum, code) => sum + (byPlan[code] || 0) * Number(plans[code]?.price_ngn || 0),
-    0,
-  );
-  const cards = stats.live
-    ? [
-        { label: "Active subscriptions", value: n(stats.data.plans?.paid_subscribers) },
-        { label: "Monthly recurring (NGN)", value: fmtMoney(mrr, "NGN") },
-        { label: "Cancelled this month", value: n(stats.data.plans?.cancelled_this_month) },
-        {
-          label: "Failed payments, 30 days",
-          value: n(stats.data.revenue?.failed_payments_in_range),
-          danger: (stats.data.revenue?.failed_payments_in_range || 0) > 0,
-        },
-      ]
-    : SUBSCRIPTION_STATS;
-
-  const rows = live
-    ? list.data.results || []
-    : SUBSCRIPTIONS.filter((s) => !filter || s.status === filter);
+  const list = useAdminList("/subscriptions/", {
+    q: term,
+    status,
+    plan,
+    expiring_in: expiring ? 7 : undefined,
+  });
+  const rows = list.rows;
 
   return (
     <>
-      <AdminTitle title="Subscriptions" sample={!live}>
+      <AdminTitle title="Subscriptions" subtitle="Paid plans: who has one, and when it ends.">
         <button
           type="button"
           className="btn"
+          disabled={!rows.length}
           onClick={() =>
             downloadCsv(
               "harqtech-subscriptions.csv",
-              ["Customer", "Email", "Plan", "Price (NGN/month)", "Renews", "Status"],
-              rows.map((s) => [s.name, s.email || "", s.plan, s.price_ngn ?? plans[s.plan]?.price_ngn ?? "", s.renews || "", s.status]),
+              ["Customer", "Email", "Plan", "Status", "Started", "Ends"],
+              rows.map((s) => [personName(s), personEmail(s), userPlan(s), s.status, started(s), ends(s)]),
             )
           }
         >
           Export CSV
         </button>
       </AdminTitle>
-      <ErrorNote error={list.error || stats.error} />
+      <AdminProblem missing={list.missing} error={list.error} />
 
-      <div className="grid grid-cols-4 gap-4">
-        {cards.map((s) => (
-          <StatCard key={s.label} {...s} />
-        ))}
-      </div>
-
-      <section className="panel flex flex-col gap-3">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
-          {FILTERS.map(([k, name]) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={filter === k}
-              className={
-                filter === k
-                  ? "seg on border border-navy !px-4"
-                  : "seg border border-[#98A2B3] !bg-white !px-4"
-              }
-              onClick={() => {
-                setFilter(k);
-                setPage(1);
-              }}
-            >
-              {name}
-            </button>
-          ))}
+      <section className="panel flex flex-col gap-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SearchBox value={q} onChange={setQ} placeholder="Search by name or email" />
+          <Toggle label="Only plans ending in the next 7 days" checked={expiring} onChange={setExpiring} />
         </div>
+        <div className="flex flex-wrap items-center gap-5">
+          <Seg
+            label="Filter by status"
+            value={status}
+            onChange={setStatus}
+            options={[["", "All"], ["active", "Active"], ["expired", "Expired"], ["cancelled", "Cancelled"]]}
+          />
+          <Seg
+            label="Filter by plan"
+            value={plan}
+            onChange={setPlan}
+            options={[["", "All plans"], ["business", "Business"], ["pro", "Pro"]]}
+          />
+        </div>
+
         {list.loading && !list.data ? (
           <Loading label="Loading subscriptions…" />
         ) : (
-          <table className="w-full table-fixed border-collapse text-left text-sm">
-            <colgroup>
-              <col />
-              <col className="w-[120px]" />
-              <col className="w-[130px]" />
-              <col className="w-[150px]" />
-              <col className="w-[130px]" />
-            </colgroup>
-            <thead>
-              <tr className="cap border-b border-[#EEF0F4]">
-                <th className="py-2.5 font-semibold">Customer</th>
-                <th className="py-2.5 font-semibold">Plan</th>
-                <th className="py-2.5 font-semibold">Price</th>
-                <th className="py-2.5 font-semibold">Renews</th>
-                <th className="py-2.5 font-semibold">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((s, i) => (
-                <tr key={s.id} className={i < rows.length - 1 ? "border-b border-[#EEF0F4]" : ""}>
-                  <td className="py-3">
-                    <span className="block truncate font-semibold">{s.name || s.email || "—"}</span>
-                    {live && s.email && s.name && (
-                      <span className="block truncate text-xs text-ink-muted">{s.email}</span>
+          <DataTable
+            dim={list.loading}
+            rows={rows}
+            empty={list.missing ? "Waiting for the admin API." : "No subscriptions match."}
+            cols={[
+              {
+                key: "who",
+                label: "Customer",
+                render: (s) => (
+                  <Link
+                    to={`/admin/users?q=${encodeURIComponent(personEmail(s))}`}
+                    className="flex min-w-0 flex-col hover:text-sky-deep"
+                    title="Open in Users"
+                  >
+                    <span className="truncate font-semibold">{personName(s)}</span>
+                    {personEmail(s) && personName(s) !== personEmail(s) && (
+                      <span className="truncate text-xs text-ink-muted">{personEmail(s)}</span>
                     )}
-                  </td>
-                  <td className="py-3"><PlanChip plan={s.plan} /></td>
-                  <td className="py-3 tabular-nums">{price(s)}</td>
-                  <td className="py-3 text-ink-muted">{live ? fmtDay(s.renews) : s.renews}</td>
-                  <td className="py-3"><StateChip state={s.status} /></td>
-                </tr>
-              ))}
-              {rows.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="py-10 text-center text-ink-muted">
-                    No subscriptions{filter ? " with this status" : " yet"}.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                  </Link>
+                ),
+              },
+              { key: "plan", label: "Plan", width: "w-[120px]", render: (s) => <PlanChip plan={userPlan(s)} /> },
+              { key: "status", label: "Status", width: "w-[120px]", render: (s) => <StateChip state={s.status} /> },
+              { key: "start", label: "Started", width: "w-[130px]", render: (s) => <span className="text-ink-muted">{fmtDay(started(s))}</span> },
+              {
+                key: "end",
+                label: "Ends",
+                width: "w-[160px]",
+                render: (s) => {
+                  const left = daysLeft(ends(s));
+                  return (
+                    <span className="flex flex-col">
+                      <span>{fmtDay(ends(s))}</span>
+                      {left != null && left >= 0 && String(s.status).toLowerCase() === "active" && (
+                        <span className={`text-xs ${left <= 7 ? "font-semibold text-[#A4201A]" : "text-ink-muted"}`}>
+                          {left === 0 ? "Ends today" : `${left} day${left === 1 ? "" : "s"} left`}
+                        </span>
+                      )}
+                    </span>
+                  );
+                },
+              },
+            ]}
+          />
         )}
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted">
-          <span>
-            Prices come from your live plans. Manage subscriptions in{" "}
-            <a href={DJANGO.subscriptions} target="_blank" rel="noreferrer" className="font-semibold text-sky-deep underline">
-              Django admin, Subscriptions
-            </a>
-            .
-          </span>
-          {live && (list.data.next || list.data.previous) && (
-            <span className="flex gap-2">
-              <button type="button" className="btn h-9 text-sm" disabled={!list.data.previous} onClick={() => setPage((p) => p - 1)}>
-                Previous
-              </button>
-              <button type="button" className="btn h-9 text-sm" disabled={!list.data.next} onClick={() => setPage((p) => p + 1)}>
-                Next
-              </button>
-            </span>
-          )}
-        </div>
+        <ListFooter data={list.data} page={list.page} setPage={list.setPage} rows={rows} noun="subscriptions" />
       </section>
     </>
   );

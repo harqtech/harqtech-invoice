@@ -69,8 +69,13 @@ const AdminLayout = lazyPage(() => import("./admin/AdminLayout.jsx"));
 const AdminOverview = lazyPage(() => import("./admin/pages/Overview.jsx"));
 const AdminUsers = lazyPage(() => import("./admin/pages/Users.jsx"));
 const AdminSubscriptions = lazyPage(() => import("./admin/pages/Subscriptions.jsx"));
+const AdminPayments = lazyPage(() => import("./admin/pages/Payments.jsx"));
+const AdminPlans = lazyPage(() => import("./admin/pages/Plans.jsx"));
 const AdminTemplates = lazyPage(() => import("./admin/pages/Templates.jsx"));
-const AdminRevenue = lazyPage(() => import("./admin/pages/Revenue.jsx"));
+const AdminTemplateEditor = lazyPage(() => import("./admin/pages/TemplateEditor.jsx"));
+const AdminDocuments = lazyPage(() => import("./admin/pages/Documents.jsx"));
+const AdminWebhooks = lazyPage(() => import("./admin/pages/Webhooks.jsx"));
+const AdminAuditLog = lazyPage(() => import("./admin/pages/AuditLog.jsx"));
 const AdminAds = lazyPage(() => import("./admin/pages/Ads.jsx"));
 const AdminSupport = lazyPage(() => import("./admin/pages/Support.jsx"));
 const AdminSiteSettings = lazyPage(() => import("./admin/pages/SiteSettings.jsx"));
@@ -164,8 +169,14 @@ export default function App() {
               <Route index element={page(AdminOverview)} />
               <Route path="users" element={page(AdminUsers)} />
               <Route path="subscriptions" element={page(AdminSubscriptions)} />
+              <Route path="payments" element={page(AdminPayments)} />
+              <Route path="revenue" element={<Navigate to="/admin/payments" replace />} />
+              <Route path="plans" element={page(AdminPlans)} />
               <Route path="templates" element={page(AdminTemplates)} />
-              <Route path="revenue" element={page(AdminRevenue)} />
+              <Route path="templates/:id" element={page(AdminTemplateEditor)} />
+              <Route path="documents" element={page(AdminDocuments)} />
+              <Route path="webhooks" element={page(AdminWebhooks)} />
+              <Route path="audit-log" element={page(AdminAuditLog)} />
               <Route path="ads" element={page(AdminAds)} />
               <Route path="support" element={page(AdminSupport)} />
               <Route path="settings" element={page(AdminSiteSettings)} />
