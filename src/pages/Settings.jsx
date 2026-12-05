@@ -5,6 +5,7 @@ import { useAuth } from "../AuthContext.jsx";
 import { CURRENCIES, planCodeOf } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
 import { IconUpload } from "../components/icons.jsx";
+import { prepareLogo } from "../image.js";
 import PasswordInput from "../components/PasswordInput.jsx";
 import {
   EmptyState,
@@ -150,6 +151,10 @@ function SettingsBody({ business }) {
   const [logoBusy, setLogoBusy] = useState(false);
   const [logoErr, setLogoErr] = useState(null);
   const [logoOk, setLogoOk] = useState("");
+  // The picture just chosen, shown at once while it uploads.
+  const [logoLocal, setLogoLocal] = useState("");
+  // The server's logo link did not open (saved, but the server cannot show it).
+  const [logoBroken, setLogoBroken] = useState("");
   const fileRef = useRef(null);
 
   useEffect(() => {
@@ -208,25 +213,50 @@ function SettingsBody({ business }) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    setLogoBusy(true);
     setLogoErr(null);
     setLogoOk("");
+    setLogoBroken("");
+    let upload;
+    try {
+      // Shrink and convert in the browser: big photos and odd formats upload fine.
+      upload = await prepareLogo(file);
+    } catch (e2) {
+      setLogoErr(e2);
+      return;
+    }
+    const local = URL.createObjectURL(upload);
+    setLogoLocal((old) => {
+      if (old) URL.revokeObjectURL(old);
+      return local;
+    });
+    setLogoBusy(true);
     try {
       const fd = new FormData();
-      fd.append("logo", file);
+      fd.append("logo", upload, upload.name);
       const res = await request(`/businesses/${business.id}/logo/`, {
         method: "POST",
         form: fd,
+        timeout: 60000,
       });
       if (res) setBiz((b) => ({ ...b, logo_url: res.logo_url ?? b.logo_url }));
-      setLogoOk("Logo updated.");
+      setLogoOk(
+        res?.logo_url
+          ? "Logo updated. It will show on your invoices and receipts."
+          : "Logo sent, but the server did not send back a link to it. Reload the page to check it was saved.",
+      );
       reload().catch(() => {});
     } catch (e2) {
       setLogoErr(e2);
+      setLogoLocal((old) => {
+        if (old) URL.revokeObjectURL(old);
+        return "";
+      });
     } finally {
       setLogoBusy(false);
     }
   };
+  // While uploading, the chosen picture; after, the server's copy.
+  const logoSrc = logoBusy && logoLocal ? logoLocal : logoBroken ? logoLocal : biz?.logo_url || logoLocal;
 
   const currencies = CURRENCIES.some((c) => c.code === form.default_currency)
     ? CURRENCIES
@@ -324,16 +354,22 @@ function SettingsBody({ business }) {
             subtitle="Shown at the top of every invoice and receipt."
           >
             <div className="flex flex-wrap items-start gap-5">
-              <div className="flex flex-[0_0_140px] flex-col items-start gap-2.5">
-                {biz?.logo_url ? (
+              {/* Phones: logo beside the button and its messages. Wider: a column. */}
+              <div className="flex w-full items-center gap-4 sm:w-[180px] sm:flex-col sm:items-start sm:gap-2.5">
+                {logoSrc ? (
                   <img
-                    src={biz.logo_url}
+                    key={logoSrc}
+                    src={logoSrc}
                     alt={`${form.name || "Business"} logo`}
-                    className="h-[120px] w-[120px] rounded-2xl border border-line bg-white object-contain"
+                    className={`h-20 w-20 shrink-0 rounded-2xl border border-line bg-white object-contain sm:h-[120px] sm:w-[120px] ${logoBusy ? "opacity-60" : ""}`}
+                    onError={() => {
+                      // The server's link to the logo does not open.
+                      if (logoSrc === biz?.logo_url) setLogoBroken(biz.logo_url);
+                    }}
                   />
                 ) : (
                   <div
-                    className="flex h-[120px] w-[120px] items-center justify-center rounded-2xl bg-sky-tint font-display text-[40px] font-extrabold text-sky-deep"
+                    className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-sky-tint font-display text-[28px] font-extrabold text-sky-deep sm:h-[120px] sm:w-[120px] sm:text-[40px]"
                     aria-hidden="true"
                   >
                     {initials(form.name)}
@@ -343,21 +379,36 @@ function SettingsBody({ business }) {
                   ref={fileRef}
                   id="logo-file"
                   type="file"
-                  accept="image/*"
+                  accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/*"
                   className="sr-only"
                   tabIndex={-1}
                   aria-hidden="true"
                   onChange={uploadLogo}
                 />
-                <button
-                  type="button"
-                  className="btn h-10 text-sm"
-                  disabled={logoBusy || readOnly}
-                  onClick={() => fileRef.current?.click()}
-                >
-                  <IconUpload width={16} height={16} />
-                  {logoBusy ? "Uploading…" : "Upload logo"}
-                </button>
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+                  <button
+                    type="button"
+                    className="btn h-10 text-sm"
+                    disabled={logoBusy || readOnly}
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    <IconUpload width={16} height={16} />
+                    {logoBusy ? "Uploading…" : biz?.logo_url ? "Change logo" : "Upload logo"}
+                  </button>
+                  <span className="text-xs text-ink-muted">PNG or JPG, square works best.</span>
+                  <div className="flex w-full flex-col gap-2" aria-live="polite">
+                    <ApiErrorNote error={logoErr} />
+                    {logoBroken ? (
+                      <p className="rounded-xl bg-[#FFF1CC] px-3 py-2 text-xs text-[#7A4B00]">
+                        Your logo was uploaded, but the server&apos;s link to it does not
+                        open, so it may not show on invoices. This needs fixing on the
+                        server (file storage).
+                      </p>
+                    ) : (
+                      <Notice>{logoOk}</Notice>
+                    )}
+                  </div>
+                </div>
               </div>
 
               <div className="grid min-w-0 flex-[1_1_360px] grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -498,8 +549,6 @@ function SettingsBody({ business }) {
                 </label>
               </div>
             </div>
-            <ApiErrorNote error={logoErr} />
-            <Notice>{logoOk}</Notice>
           </Section>
 
           <Section
