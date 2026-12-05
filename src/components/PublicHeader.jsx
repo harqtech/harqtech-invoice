@@ -2,20 +2,29 @@ import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
 import { FOOTER_LINKS, SITE } from "../site.js";
-import { IconClose, IconMenu } from "./icons.jsx";
+import { BurgerIcon, SiteDrawer } from "./MobileDrawer.jsx";
 
 /**
  * White top bar used by public pages such as Pricing and Templates.
- * On phones the links and the Create invoice button fold into a menu.
+ * On phones the links and the Create invoice button move into a side menu.
  */
 export default function PublicHeader() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const cls = ({ isActive }) =>
-    `rounded-lg px-3.5 py-2.5 max-md:py-3 max-md:text-base ${isActive ? "font-semibold text-sky-deep" : ""}`;
-  const close = () => setOpen(false);
+    `relative rounded-lg px-3.5 py-2.5 transition-colors hover:text-ink after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:origin-left after:rounded-full after:bg-sky-brand after:transition-transform after:duration-300 ${
+      isActive ? "font-semibold text-sky-deep after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100"
+    }`;
+  const links = [
+    ["/", "Home"],
+    ["/templates", "Templates"],
+    ["/pricing", "Pricing"],
+    ["/guides", "Guides"],
+    user ? ["/app", "Dashboard"] : ["/login", "Sign in"],
+  ];
+  const cta = { to: user ? "/app/invoices/new" : "/create", label: "Create invoice" };
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-white px-4 py-3 sm:px-8 md:py-4 lg:px-16">
+    <header className="flex items-center justify-between gap-4 border-b border-line bg-white px-4 py-3 sm:px-8 md:py-4 lg:px-16">
       <Link to="/">
         <img src="/logo.png" alt="Harqtech Invoice" className="h-10 w-auto md:h-11" />
       </Link>
@@ -27,52 +36,28 @@ export default function PublicHeader() {
         aria-controls="public-menu"
         onClick={() => setOpen((o) => !o)}
       >
-        <span
-          className={`grid place-items-center transition-transform duration-300 ease-out motion-reduce:transition-none ${
-            open ? "rotate-90" : "rotate-0"
-          }`}
-        >
-          {open ? <IconClose size={24} /> : <IconMenu size={24} />}
-        </span>
+        <BurgerIcon open={open} />
       </button>
-      <div
-        id="public-menu"
-        className={`${open ? "flex max-md:animate-menu-in motion-reduce:animate-none" : "hidden"} w-full flex-col gap-3 pb-2 md:flex md:w-auto md:flex-1 md:flex-row md:items-center md:justify-end md:pb-0 md:pl-6`}
-      >
-        <nav
-          className="flex flex-col gap-1.5 text-[15px] font-medium text-ink-muted md:mx-auto md:flex-row md:flex-wrap"
-          aria-label="Main"
-        >
-          <NavLink to="/" end className={cls} onClick={close}>
-            Home
-          </NavLink>
-          <NavLink to="/templates" className={cls} onClick={close}>
-            Templates
-          </NavLink>
-          <NavLink to="/pricing" className={cls} onClick={close}>
-            Pricing
-          </NavLink>
-          <NavLink to="/guides" className={cls} onClick={close}>
-            Guides
-          </NavLink>
-          {user ? (
-            <NavLink to="/app" className={cls} onClick={close}>
-              Dashboard
+      <div className="hidden flex-1 items-center justify-end gap-3 pl-6 md:flex">
+        <nav className="mx-auto flex flex-wrap text-[15px] font-medium text-ink-muted" aria-label="Main">
+          {links.map(([to, label]) => (
+            <NavLink key={to} to={to} end={to === "/"} className={cls}>
+              {label}
             </NavLink>
-          ) : (
-            <NavLink to="/login" className={cls} onClick={close}>
-              Sign in
-            </NavLink>
-          )}
+          ))}
         </nav>
-        <Link
-          to={user ? "/app/invoices/new" : "/create"}
-          className="btn btn-p max-md:h-12"
-          onClick={close}
-        >
-          Create invoice
+        <Link to={cta.to} className="btn btn-p">
+          {cta.label}
         </Link>
       </div>
+      <SiteDrawer
+        open={open}
+        onClose={() => setOpen(false)}
+        id="public-menu"
+        hideAt={768}
+        links={links}
+        cta={cta}
+      />
     </header>
   );
 }

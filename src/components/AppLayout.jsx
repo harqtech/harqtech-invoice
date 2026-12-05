@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Link,
   NavLink,
@@ -9,15 +9,15 @@ import {
 } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
 import { isAdminUser, planCodeOf } from "../lib.js";
+import { usePageFade } from "../motion.js";
 import BusinessSetup from "./BusinessSetup.jsx";
+import { BurgerIcon } from "./MobileDrawer.jsx";
 import {
-  IconClose,
   IconCustomers,
   IconDashboard,
   IconInvoice,
   IconList,
   IconLogout,
-  IconMenu,
   IconReceipt,
   IconSettings,
   IconTemplates,
@@ -57,6 +57,9 @@ export default function AppLayout() {
   const plan = planCodeOf(user);
   // Editors have their own action bar at the bottom on phones, so no tab bar there.
   const inEditor = /^\/app\/(invoices|receipts)\/[^/]+\/?$/.test(pathname);
+  // Each page fades in when you move between them; the sidebar stays still.
+  const mainRef = useRef(null);
+  usePageFade(mainRef, pathname);
 
   // Close the phone menu whenever the page changes.
   const [seenPath, setSeenPath] = useState(pathname);
@@ -105,30 +108,26 @@ export default function AppLayout() {
           aria-controls="app-menu"
           onClick={() => setOpen((o) => !o)}
         >
-          <span
-            className={`grid place-items-center transition-transform duration-300 ease-out motion-reduce:transition-none ${
-              open ? "rotate-90" : "rotate-0"
-            }`}
-          >
-            {open ? <IconClose size={24} /> : <IconMenu size={24} />}
-          </span>
+          <BurgerIcon open={open} />
         </button>
       </header>
 
-      {/* Phone / tablet: dimmed backdrop behind the menu; tap it to close. */}
+      {/* Phone / tablet: dimmed, blurred backdrop behind the menu; tap it to close. */}
       <div
         aria-hidden="true"
         onClick={() => setOpen(false)}
-        className={`fixed inset-x-0 bottom-0 top-16 z-[25] bg-navy/40 transition-opacity duration-300 ease-out motion-reduce:transition-none lg:hidden ${
-          open ? "opacity-100" : "pointer-events-none opacity-0"
+        className={`fixed inset-x-0 bottom-0 top-16 z-[25] bg-navy/45 backdrop-blur-[3px] transition-opacity ease-out motion-reduce:transition-none lg:hidden ${
+          open ? "opacity-100 duration-[750ms]" : "pointer-events-none opacity-0 duration-500"
         }`}
       />
 
       <aside
         id="app-menu"
-        // Phone / tablet: slides in from the right in 300ms. Desktop: fixed sidebar.
-        className={`fixed bottom-0 right-0 top-16 z-30 flex w-[min(86vw,340px)] flex-col gap-6 overflow-y-auto bg-white px-4 py-5 shadow-2xl transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-          open ? "visible translate-x-0" : "invisible translate-x-full"
+        // Phone / tablet: glides in from the right (800ms) and back out (600ms). Desktop: fixed sidebar.
+        className={`fixed bottom-0 right-0 top-16 z-30 flex w-[min(86vw,340px)] flex-col gap-6 overflow-y-auto bg-white px-4 py-5 shadow-[-30px_0_80px_-20px_rgba(16,24,40,0.45)] transition-[transform,visibility] max-lg:rounded-bl-3xl motion-reduce:transition-none ${
+          open
+            ? "visible translate-x-0 duration-[800ms] ease-[cubic-bezier(0.3,0.15,0.15,1)]"
+            : "invisible translate-x-[104%] duration-[600ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
         } lg:visible lg:sticky lg:inset-auto lg:top-0 lg:z-auto lg:h-screen lg:w-[248px] lg:shrink-0 lg:translate-x-0 lg:border-r lg:border-line lg:shadow-none lg:transition-none`}
       >
         <Link to="/app" className="hidden px-1 lg:block">
@@ -146,11 +145,11 @@ export default function AppLayout() {
               to={to}
               end={end}
               onClick={() => setOpen(false)}
-              // Phones: links follow the panel in a short cascade.
-              style={{ transitionDelay: open ? `${80 + i * 30}ms` : "0ms" }}
+              // Phones: links follow the panel one after another.
+              style={{ transitionDelay: open ? `${260 + i * 65}ms` : "0ms" }}
               className={({ isActive }) =>
-                `nav-link max-lg:py-3 max-lg:text-base max-lg:transition-[opacity,transform,background-color] max-lg:duration-300 max-lg:ease-out motion-reduce:transition-none ${
-                  open ? "" : "max-lg:translate-x-4 max-lg:opacity-0"
+                `nav-link max-lg:py-3 max-lg:text-base max-lg:transition-[opacity,transform,background-color] max-lg:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                  open ? "max-lg:duration-[850ms]" : "max-lg:translate-x-9 max-lg:opacity-0 max-lg:duration-300"
                 }${isActive ? " on" : ""}`
               }
             >
@@ -212,7 +211,7 @@ export default function AppLayout() {
         </div>
       </aside>
 
-      <main className="flex min-w-0 flex-1 flex-col gap-6 px-4 pb-28 pt-6 sm:px-8 sm:pt-7 lg:pb-10">
+      <main ref={mainRef} className="relative flex min-w-0 flex-1 flex-col gap-6 px-4 pb-28 pt-6 sm:px-8 sm:pt-7 lg:pb-10">
         {business?.is_read_only && String(business.is_read_only) !== "false" && (
           <p className="rounded-xl bg-[#FFF1CC] px-4 py-2.5 text-sm text-[#7A4B00]">
             This business is read-only on your current plan.{" "}

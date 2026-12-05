@@ -1,4 +1,5 @@
-import { Link, NavLink, Navigate, Outlet } from "react-router-dom";
+import { useRef } from "react";
+import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
 import {
   IconBolt,
@@ -17,6 +18,7 @@ import {
 } from "../components/icons.jsx";
 import { DJANGO_ADMIN_URL } from "./data.js";
 import { isAdminUser, isSuperuser } from "../lib.js";
+import { usePageFade } from "../motion.js";
 
 const LINKS = [
   ["/admin", "Overview", IconDashboard, true],
@@ -36,6 +38,8 @@ const LINKS = [
 /** Admin shell: white sidebar with the role, page on the right. Desktop layout. */
 export default function AdminLayout() {
   const { user, business, logout } = useAuth();
+  const mainRef = useRef(null);
+  usePageFade(mainRef, useLocation().pathname);
   // Staff only (is_staff from /auth/me/). The API checks every request too.
   if (!isAdminUser(user)) return <Navigate to="/app" replace />;
   const su = isSuperuser(user);
@@ -96,7 +100,7 @@ export default function AdminLayout() {
         </div>
       </aside>
 
-      <main className="flex min-w-[760px] flex-1 flex-col gap-6 px-8 pb-10 pt-7">
+      <main ref={mainRef} className="relative flex min-w-[760px] flex-1 flex-col gap-6 px-8 pb-10 pt-7">
         <p className="rounded-xl bg-[#FFF1CC] px-4 py-2.5 text-sm text-[#7A4B00] lg:hidden">
           The admin area is laid out for desktop screens. Widen the window for the best view.
         </p>

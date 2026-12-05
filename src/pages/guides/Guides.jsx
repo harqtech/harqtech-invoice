@@ -17,11 +17,13 @@ export default function Guides() {
       intro="Plain-language help with invoices, receipts, payment terms and tax, so you get paid on time."
     >
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {ARTICLES.map((a) => (
+        {ARTICLES.map((a, i) => (
           <Link
             key={a.slug}
             to={`/guides/${a.slug}`}
-            className="group flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition hover:border-sky-brand hover:shadow-md"
+            data-reveal=""
+            style={{ "--d": (i % 3) * 110 }}
+            className="lift group flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.05)] hover:border-sky-brand"
           >
             <span className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted">
               {a.minutes} min read

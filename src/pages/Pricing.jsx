@@ -168,14 +168,16 @@ function Minus() {
   );
 }
 
-function PlanCard({ plan, currency, isCurrent, action }) {
+function PlanCard({ plan, currency, isCurrent, action, d = 0 }) {
   const featured = plan.code === "business";
   const amount = currency === "NGN" ? plan.price_ngn : plan.price_usd;
   const bullets = bulletsFor(plan);
   const minuses = minusesFor(plan);
   return (
     <article
-      className={`relative flex flex-col gap-5 rounded-[20px] bg-white p-6 sm:p-8 ${
+      data-reveal=""
+      style={{ "--d": d }}
+      className={`lift relative flex flex-col gap-5 rounded-[20px] bg-white p-6 sm:p-8 ${
         featured
           ? "border-2 border-sky-brand shadow-[0_16px_40px_rgba(3,105,161,0.14)]"
           : "border border-line shadow-[0_1px_2px_rgba(16,24,40,0.05)]"
@@ -439,13 +441,14 @@ export default function Pricing() {
           </p>
         ) : (
           <div className="grid items-stretch gap-6 pt-2 md:grid-cols-2 lg:grid-cols-3">
-            {visible.map((p) => (
+            {visible.map((p, i) => (
               <PlanCard
                 key={`${p.code}-${p.duration_days}`}
                 plan={p}
                 currency={currency}
                 isCurrent={isCurrent(p)}
                 action={actionFor(p)}
+                d={i * 120}
               />
             ))}
           </div>

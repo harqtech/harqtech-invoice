@@ -280,7 +280,11 @@ function CardAction({ template, inApp, filter }) {
 function TemplateCard({ template, index, inApp, filter }) {
   const premium = isPremium(template);
   return (
-    <article className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+    <article
+      data-reveal=""
+      style={{ "--d": (index % 3) * 110 }}
+      className="lift flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)]"
+    >
       <Thumb template={template} index={index} />
       <div className="flex items-center justify-between gap-3">
         <h2 className="m-0 text-lg font-semibold">{template.name}</h2>

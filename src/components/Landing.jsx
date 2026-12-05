@@ -4,7 +4,7 @@ import { request } from "../api.js";
 import { ARTICLES } from "../guides/articles.js";
 import { FOOTER_LINKS, SITE } from "../site.js";
 import { usePageMeta } from "../usePageMeta.js";
-import { IconClose, IconMenu } from "./icons.jsx";
+import { BurgerIcon, SiteDrawer } from "./MobileDrawer.jsx";
 import "./Landing.css";
 
 // The plans as the backend (/plans/) has them. Shown until /plans/ answers, so
@@ -84,11 +84,11 @@ const BUTTON_STYLE = {
   pro: { background: "#1F1A6B", borderColor: "#1F1A6B", color: "#fff" },
 };
 
-function PlanCard({ plan }) {
+function PlanCard({ plan, d = 0 }) {
   const free = !(Number(plan.price_ngn) > 0 || Number(plan.price_usd) > 0);
   const features = Array.isArray(plan.features) ? plan.features : [];
   return (
-    <div className="card" style={CARD_STYLE[plan.code] || { gap: 16 }}>
+    <div className="card" data-reveal="" style={{ ...(CARD_STYLE[plan.code] || { gap: 16 }), "--d": d }}>
       <h3>{plan.name}</h3>
       <Price plan={plan} />
       {/* Bullets take the spare height so the buttons line up across cards. */}
@@ -125,6 +125,15 @@ const Ico = ({ children }) => (
     {children}
   </svg>
 );
+const NAV = [
+  ["#how", "How it works"],
+  ["#templates", "Templates"],
+  ["#features", "Features"],
+  ["/pricing", "Pricing"],
+  ["/guides", "Guides"],
+  ["/login", "Sign in"],
+];
+
 const Logo = ({ h }) => (
   <span className="pill">
     <img src="/logo.png" alt="Harqtech Invoice" style={{ height: h }} />
@@ -155,7 +164,7 @@ export default function Landing() {
   return (
     <div className="lp">
       <section className="hero">
-        <header className={`wrap top${menuOpen ? " open" : ""}`}>
+        <header className="wrap top">
           <Link to="/">
             <Logo h={44} />
           </Link>
@@ -164,22 +173,23 @@ export default function Landing() {
             className="menuBtn"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
-            aria-controls="landing-nav"
+            aria-controls="landing-menu"
             onClick={() => setMenuOpen((o) => !o)}
           >
-            {menuOpen ? <IconClose size={24} /> : <IconMenu size={24} />}
+            <BurgerIcon open={menuOpen} />
           </button>
-          <nav
-            id="landing-nav"
-            aria-label="Main"
-            onClick={() => setMenuOpen(false)}
-          >
-            <a href="#how">How it works</a>
-            <a href="#templates">Templates</a>
-            <a href="#features">Features</a>
-            <Link to="/pricing">Pricing</Link>
-            <Link to="/guides">Guides</Link>
-            <Link to="/login">Sign in</Link>
+          <nav aria-label="Main">
+            {NAV.map(([to, label]) =>
+              to.startsWith("#") ? (
+                <a key={to} href={to}>
+                  {label}
+                </a>
+              ) : (
+                <Link key={to} to={to}>
+                  {label}
+                </Link>
+              ),
+            )}
           </nav>
           <Link
             to="/create"
@@ -189,6 +199,14 @@ export default function Landing() {
             Create invoice
           </Link>
         </header>
+        <SiteDrawer
+          open={menuOpen}
+          onClose={() => setMenuOpen(false)}
+          id="landing-menu"
+          hideAt={561}
+          links={NAV}
+          cta={{ to: "/create", label: "Create invoice" }}
+        />
 
         <div className="wrap heroBody">
           <div className="heroL">
@@ -276,6 +294,10 @@ export default function Landing() {
                   $1,548.00
                 </span>
               </div>
+              {/* The sample invoice builds itself, then gets stamped PAID. */}
+              <span className="stamp" aria-hidden="true">
+                Paid
+              </span>
             </div>
           </div>
         </div>
@@ -283,7 +305,7 @@ export default function Landing() {
 
       <section id="how" className="s">
         <div className="wrap stack">
-          <div className="head">
+          <div className="head" data-reveal="">
             <h2 className="h">How it works</h2>
             <p className="sub">Three steps from blank page to paid.</p>
           </div>
@@ -305,7 +327,7 @@ export default function Landing() {
                 "Get a clean PDF, print it, or save it as a draft to finish later.",
               ],
             ].map(([n, t, d]) => (
-              <div className="card" key={n}>
+              <div className="card" key={n} data-reveal="" style={{ "--d": Number(n) * 120 }}>
                 <div className="step">{n}</div>
                 <h3>{t}</h3>
                 <p>{d}</p>
@@ -323,6 +345,7 @@ export default function Landing() {
         <div className="wrap stack">
           <div
             className="between"
+            data-reveal=""
             style={{ flexWrap: "wrap", alignItems: "flex-end", gap: 16 }}
           >
             <div className="col" style={{ gap: 10 }}>
@@ -340,7 +363,7 @@ export default function Landing() {
             </Link>
           </div>
           <div className="g4">
-            <div>
+            <div className="tile" data-reveal="zoom" style={{ "--d": 0 }}>
               <div className="tpl">
                 <div className="between">
                   <div
@@ -370,7 +393,7 @@ export default function Landing() {
                 <span className="badge free">Free</span>
               </div>
             </div>
-            <div>
+            <div className="tile" data-reveal="zoom" style={{ "--d": 110 }}>
               <div className="tpl">
                 <div
                   style={{
@@ -390,7 +413,7 @@ export default function Landing() {
                 <span className="badge free">Free</span>
               </div>
             </div>
-            <div>
+            <div className="tile" data-reveal="zoom" style={{ "--d": 220 }}>
               <div
                 className="tpl"
                 style={{ padding: 0, overflow: "hidden", gap: 0 }}
@@ -407,7 +430,7 @@ export default function Landing() {
                 <span className="badge free">Free</span>
               </div>
             </div>
-            <div>
+            <div className="tile" data-reveal="zoom" style={{ "--d": 330 }}>
               <div className="tpl" style={{ borderLeft: "10px solid #2EAADC" }}>
                 <div
                   style={{
@@ -449,11 +472,11 @@ export default function Landing() {
 
       <section id="features" className="s" style={{ padding: "88px 0" }}>
         <div className="wrap stack">
-          <div className="head">
+          <div className="head" data-reveal="">
             <h2 className="h">Everything you need to get paid</h2>
           </div>
           <div className="g3">
-            <div className="card feat" style={{ gap: 12 }}>
+            <div className="card feat" data-reveal="" style={{ gap: 12, "--d": 0 }}>
               <Ico>
                 <path d="M6 3h9l4 4v14H6z" />
                 <path d="M9 12h7M9 16h5" />
@@ -463,7 +486,7 @@ export default function Landing() {
                 Switch between a full invoice and a quick receipt in one click.
               </p>
             </div>
-            <div className="card feat" style={{ gap: 12 }}>
+            <div className="card feat" data-reveal="" style={{ gap: 12, "--d": 110 }}>
               <Ico>
                 <circle cx="12" cy="12" r="9" />
                 <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
@@ -473,7 +496,7 @@ export default function Landing() {
                 Bill customers anywhere in dollars, euros, naira, rand and more.
               </p>
             </div>
-            <div className="card feat" style={{ gap: 12 }}>
+            <div className="card feat" data-reveal="" style={{ gap: 12, "--d": 220 }}>
               <Ico>
                 <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
               </Ico>
@@ -482,7 +505,7 @@ export default function Landing() {
                 Upload your logo and pick a template that matches your business.
               </p>
             </div>
-            <div className="card feat" style={{ gap: 12 }}>
+            <div className="card feat" data-reveal="" style={{ gap: 12, "--d": 0 }}>
               <Ico>
                 <path d="M5 12l5 5 9-10" />
               </Ico>
@@ -492,7 +515,7 @@ export default function Landing() {
                 dashboard.
               </p>
             </div>
-            <div className="card feat" style={{ gap: 12 }}>
+            <div className="card feat" data-reveal="" style={{ gap: 12, "--d": 110 }}>
               <Ico>
                 <circle cx="9" cy="8" r="3.5" />
                 <path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" />
@@ -502,7 +525,7 @@ export default function Landing() {
                 Reuse customer details and see everything you have billed them.
               </p>
             </div>
-            <div className="card feat" style={{ gap: 12 }}>
+            <div className="card feat" data-reveal="" style={{ gap: 12, "--d": 220 }}>
               <Ico>
                 <rect x="7" y="2" width="10" height="20" rx="2" />
                 <path d="M11 18h2" />
@@ -520,13 +543,13 @@ export default function Landing() {
         style={{ background: "#F7F9FC", padding: "80px 0" }}
       >
         <div className="wrap stack">
-          <div className="head">
+          <div className="head" data-reveal="">
             <h2 className="h">Simple pricing</h2>
             <p className="sub">Start free and upgrade when you are ready.</p>
           </div>
           <div className="g3">
-            {plans.map((plan) => (
-              <PlanCard key={plan.code} plan={plan} />
+            {plans.map((plan, i) => (
+              <PlanCard key={plan.code} plan={plan} d={i * 120} />
             ))}
           </div>
         </div>
@@ -534,19 +557,20 @@ export default function Landing() {
 
       <section id="guides" className="s" style={{ padding: "80px 0" }}>
         <div className="wrap stack">
-          <div className="head">
+          <div className="head" data-reveal="">
             <h2 className="h">Guides for small businesses</h2>
             <p className="sub">
               Plain-language help with invoices, payment terms and tax.
             </p>
           </div>
           <div className="g3">
-            {ARTICLES.slice(0, 3).map((a) => (
+            {ARTICLES.slice(0, 3).map((a, i) => (
               <Link
                 key={a.slug}
                 to={`/guides/${a.slug}`}
                 className="card"
-                style={{ gap: 10, color: "inherit", textDecoration: "none" }}
+                data-reveal=""
+                style={{ gap: 10, color: "inherit", textDecoration: "none", "--d": i * 120 }}
               >
                 <h3>{a.title}</h3>
                 <p>{a.description}</p>
@@ -564,11 +588,10 @@ export default function Landing() {
         </div>
       </section>
 
-      <section
-        style={{ background: "#1F1A6B", color: "#fff", padding: "72px 0" }}
-      >
+      <section className="ctaBand">
         <div
           className="wrap col"
+          data-reveal="zoom"
           style={{ alignItems: "center", gap: 20, textAlign: "center" }}
         >
           <h2 className="h">Ready to send your first invoice?</h2>
