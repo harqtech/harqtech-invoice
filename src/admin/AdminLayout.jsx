@@ -16,6 +16,7 @@ import {
   IconSettings,
   IconTemplates,
 } from "../components/icons.jsx";
+import { ThemeSwitch } from "../components/ThemeToggle.jsx";
 import { DJANGO_ADMIN_URL } from "./data.js";
 import { isAdminUser, isSuperuser } from "../lib.js";
 import { usePageFade } from "../motion.js";
@@ -82,6 +83,7 @@ export default function AdminLayout() {
               Back to the app
             </Link>
           )}
+          <ThemeSwitch />
           <div className="flex items-center justify-between gap-2 border-t border-line px-1 pt-4">
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-semibold">{user?.full_name || "Admin"}</span>
