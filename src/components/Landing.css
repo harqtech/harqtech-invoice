@@ -6,10 +6,13 @@ body,
   margin: 0;
   padding: 0;
 }
+/* Colours that change with dark mode use the theme variables from index.css.
+   The sample invoice (.inv), template tiles (.tpl, .bar) and the logo (.pill)
+   stay light: they are pictures of paper. */
 .lp {
   font-family: Inter, system-ui, sans-serif;
-  color: #101828;
-  background: #fff;
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-surface));
   width: 100%;
   overflow-x: hidden;
 }
@@ -44,9 +47,9 @@ body,
   height: 52px;
   padding: 0 28px;
   border-radius: 12px;
-  border: 1px solid #7a8599;
-  background: #fff;
-  color: #101828;
+  border: 1px solid rgb(var(--c-field));
+  background: rgb(var(--c-surface));
+  color: rgb(var(--c-ink));
   font:
     600 16px Inter,
     sans-serif;
@@ -64,8 +67,8 @@ body,
   color: #fff;
 }
 .lp .card {
-  background: #fff;
-  border: 1px solid #e4e7ec;
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-line));
   border-radius: 20px;
   padding: 28px;
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
@@ -95,7 +98,7 @@ body,
 .lp .chk {
   font-size: 15px;
   line-height: 1.4;
-  color: #344054;
+  color: rgb(var(--c-ink-mid));
 }
 .lp .pill {
   display: inline-flex;
@@ -222,7 +225,7 @@ body,
 }
 .lp .sub {
   font-size: 18px;
-  color: #475467;
+  color: rgb(var(--c-ink-muted));
 }
 .lp .g3 {
   display: grid;
@@ -240,7 +243,7 @@ body,
 .lp .card p {
   font-size: 16px;
   line-height: 1.55;
-  color: #475467;
+  color: rgb(var(--c-ink-muted));
 }
 .lp .feat h3 {
   font-size: 19px;
@@ -274,8 +277,8 @@ body,
   padding: 4px 10px;
 }
 .lp .free {
-  background: #e3f5ea;
-  color: #0b6b33;
+  background: rgb(var(--c-ok-bg));
+  color: rgb(var(--c-ok));
 }
 .lp .pro {
   background: #1f1a6b;
@@ -370,7 +373,7 @@ body,
   margin-left: 4px;
   font-size: 15px;
   font-weight: 500;
-  color: #667085;
+  color: rgb(var(--c-ink-faint));
 }
 
 @media (max-width: 380px) {
@@ -630,7 +633,7 @@ body,
 .lp .card:hover {
   transform: translate3d(0, -6px, 0);
   box-shadow: 0 24px 48px -24px rgba(16, 24, 40, 0.35);
-  border-color: #bae6fd;
+  border-color: rgb(var(--c-sky-line));
 }
 .lp .step {
   position: relative;
@@ -685,4 +688,57 @@ body,
   to {
     background-position: 100% 50%;
   }
+}
+
+/* ============================== Dark mode ============================== */
+/* The page sits on the darkest shade so the cards stand out. */
+html.dark .lp {
+  background: rgb(var(--c-page));
+}
+html.dark .lp .card:hover {
+  box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.7);
+}
+
+/* Header: the dark mode switch (sun / moon) beside the menu and button. */
+.lp .topR {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.lp .themeBtn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 12px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lp .themeBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: translate3d(0, -1px, 0);
+}
+.lp .themeBtn:active {
+  transform: scale(0.94);
+}
+.lp .themeBtn svg {
+  position: absolute;
+  transition:
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease;
+}
+.lp .themeBtn .off {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
 }

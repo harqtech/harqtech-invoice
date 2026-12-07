@@ -94,7 +94,7 @@ export default function SiteSettings() {
 
         <Section title="Brand">
           <div className="flex flex-wrap items-center gap-5">
-            <div className="rounded-xl border border-line bg-surface px-4 py-2.5">
+            <div className="rounded-xl border border-line bg-white px-4 py-2.5">
               <img src="/logo.png" alt="Harqtech Invoice logo" className="h-12 w-auto" />
             </div>
             <dl className="flex flex-col gap-1 text-sm">

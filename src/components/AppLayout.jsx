@@ -11,7 +11,6 @@ import { useAuth } from "../AuthContext.jsx";
 import { isAdminUser, planCodeOf } from "../lib.js";
 import { usePageFade } from "../motion.js";
 import BusinessSetup from "./BusinessSetup.jsx";
-import ThemeToggle from "./ThemeToggle.jsx";
 import VerifyEmailBanner from "./VerifyEmailBanner.jsx";
 import { BurgerIcon } from "./MobileDrawer.jsx";
 import {
@@ -195,7 +194,6 @@ export default function AppLayout() {
               </Link>
             </div>
           )}
-          <ThemeToggle className="max-lg:py-3 max-lg:text-base" />
           <div className="flex items-center justify-between gap-2 border-t border-line px-1 pt-4">
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-semibold">

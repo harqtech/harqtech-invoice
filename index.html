@@ -10,14 +10,11 @@
     />
     <meta name="theme-color" content="#1F1A6B" />
     <script>
-      // Dark mode before the first paint, so the app never flashes white.
-      // Only /app and /admin can be dark (keep in step with src/theme.js).
+      // Dark mode before the first paint, so pages never flash white.
+      // Keep the key in step with src/theme.js.
       (function () {
         try {
-          if (!/^\/(app|admin)(\/|$)/.test(location.pathname)) return;
-          var t = localStorage.getItem("hq_theme");
-          var dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-          if (dark) document.documentElement.classList.add("dark");
+          if (localStorage.getItem("hq_theme") === "dark") document.documentElement.classList.add("dark");
         } catch (e) {
           /* storage blocked: stay light */
         }

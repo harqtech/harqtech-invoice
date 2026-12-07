@@ -1,38 +1,24 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
-import { useLocation } from "react-router-dom";
-import {
-  ThemeContext,
-  canBeDark,
-  saveTheme,
-  savedTheme,
-  systemTheme,
-} from "../theme.js";
+import { ThemeContext, THEME_KEY, saveTheme, savedTheme } from "../theme.js";
 
-/**
- * Holds the light/dark choice and puts `dark` on <html> while the page is in
- * the app or admin area (see theme.js). Must sit inside the router.
- */
+/** Holds the light/dark choice and puts `dark` on <html> for every page. */
 export default function ThemeProvider({ children }) {
-  const { pathname } = useLocation();
-  const [theme, setThemeState] = useState(() => savedTheme() || systemTheme());
+  const [theme, setThemeState] = useState(savedTheme);
 
-  // No choice saved yet: follow the device when it switches between light and dark.
-  useEffect(() => {
-    const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
-    if (!mq?.addEventListener) return undefined;
-    const follow = () => {
-      if (!savedTheme()) setThemeState(mq.matches ? "dark" : "light");
-    };
-    mq.addEventListener("change", follow);
-    return () => mq.removeEventListener("change", follow);
-  }, []);
-
-  const dark = theme === "dark" && canBeDark(pathname);
-  // Before paint, so moving between public pages and the app never flashes.
+  // Before paint, so the page never shows the wrong colours.
   useLayoutEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-  }, [dark]);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
+
+  // Another open tab of the site switched: follow it.
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === THEME_KEY) setThemeState(savedTheme());
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   const setTheme = useCallback((next) => {
     saveTheme(next);

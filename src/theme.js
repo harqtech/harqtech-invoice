@@ -1,26 +1,19 @@
-// Dark mode for the signed-in app and the admin area (pages with a sidebar).
-// Public pages (landing, pricing, guides, sign-in) always stay light.
-// The choice is kept in this browser; with no choice yet, the device setting
-// (light or dark) is followed. index.html applies it before the first paint.
+// Dark mode for the whole website. Visitors switch it on with the sun / moon
+// button on the landing page; the choice is kept in this browser and applies
+// to every page. Light until someone turns it on. index.html applies it
+// before the first paint (keep the key in step with it).
 import { createContext, useContext } from "react";
 
 export const THEME_KEY = "hq_theme";
 
-/** Paths that can be dark: /app… and /admin…. Keep in step with index.html. */
-export const canBeDark = (path) => /^\/(app|admin)(\/|$)/.test(path);
-
-/** "light" | "dark" | null when the person has not chosen yet. */
+/** "light" | "dark" */
 export function savedTheme() {
   try {
-    const t = localStorage.getItem(THEME_KEY);
-    return t === "dark" || t === "light" ? t : null;
+    return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
   } catch {
-    return null;
+    return "light";
   }
 }
-
-export const systemTheme = () =>
-  window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
 export function saveTheme(theme) {
   try {

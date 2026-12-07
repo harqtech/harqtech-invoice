@@ -13,13 +13,14 @@ body,
 
 /* ============================== Colours ============================== */
 /* Every colour token as "R G B" (Tailwind adds the opacity). Light is the
-   default; html.dark (signed-in app and admin only, see src/theme.js) swaps
-   them all. .paper keeps invoices, receipts and template pictures light,
+   default; html.dark (the visitor turned dark mode on, see src/theme.js)
+   swaps them all, on every page. .paper keeps invoices, receipts and template pictures light,
    because they are documents that get printed. */
 :root,
 html.dark .paper {
   --c-page: 244 248 252;
   --c-app: 247 247 251;
+  --c-band: 247 249 252;
   --c-surface: 255 255 255;
   --c-ink: 16 24 40;
   --c-ink-mid: 52 64 84;
@@ -54,11 +55,14 @@ html.dark .paper {
   --viz-up: #006c10;
   --viz-hover: rgba(16, 24, 40, 0.05);
   --viz-ring: rgba(11, 11, 11, 0.1);
+  /* Navy buttons: a brighter indigo in dark mode so they do not melt away. */
+  --navy-btn: #1f1a6b;
   color-scheme: light;
 }
 html.dark {
   --c-page: 11 16 32;
   --c-app: 11 16 32;
+  --c-band: 14 20 40;
   --c-surface: 20 26 46;
   --c-ink: 242 244 247;
   --c-ink-mid: 208 213 221;
@@ -93,6 +97,7 @@ html.dark {
   --viz-up: #53c556;
   --viz-hover: rgba(255, 255, 255, 0.06);
   --viz-ring: rgba(255, 255, 255, 0.1);
+  --navy-btn: #3f37c9;
   color-scheme: dark;
 }
 html.dark .paper {
@@ -474,8 +479,8 @@ button:hover > .burger > span:nth-child(2) {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
-  background: #fff;
-  color: #101828;
+  background: rgb(var(--c-surface));
+  color: rgb(var(--c-ink));
   border-radius: 24px 0 0 24px;
   box-shadow: -30px 0 80px -20px rgba(16, 24, 40, 0.45);
   transform: translate3d(104%, 0, 0);
@@ -507,7 +512,7 @@ button:hover > .burger > span:nth-child(2) {
   justify-content: space-between;
   gap: 12px;
   padding: 15px 6px;
-  border-bottom: 1px solid #eef0f4;
+  border-bottom: 1px solid rgb(var(--c-line-soft));
   font-size: 17px;
   font-weight: 600;
   color: inherit;
@@ -528,7 +533,7 @@ button:hover > .burger > span:nth-child(2) {
   transform: translate3d(5px, 0, 0);
 }
 .drawer-link.is-active {
-  color: #0369a1;
+  color: rgb(var(--c-sky-deep));
 }
 
 @media (prefers-reduced-motion: reduce) {

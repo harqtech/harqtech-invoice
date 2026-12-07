@@ -5,6 +5,7 @@ import { ARTICLES } from "../guides/articles.js";
 import { FOOTER_LINKS, SITE } from "../site.js";
 import { usePageMeta } from "../usePageMeta.js";
 import { BurgerIcon, SiteDrawer } from "./MobileDrawer.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 import "./Landing.css";
 
 // The plans as the backend (/plans/) has them. Shown until /plans/ answers, so
@@ -81,7 +82,7 @@ const CARD_STYLE = {
   business: { gap: 16, border: "2px solid #2EAADC" },
 };
 const BUTTON_STYLE = {
-  pro: { background: "#1F1A6B", borderColor: "#1F1A6B", color: "#fff" },
+  pro: { background: "var(--navy-btn)", borderColor: "var(--navy-btn)", color: "#fff" },
 };
 
 function PlanCard({ plan, d = 0 }) {
@@ -116,11 +117,12 @@ const Ico = ({ children }) => (
     height="32"
     viewBox="0 0 24 24"
     fill="none"
-    stroke="#0369A1"
+    stroke="currentColor"
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden="true"
+    className="text-sky-deep"
   >
     {children}
   </svg>
@@ -168,36 +170,39 @@ export default function Landing() {
           <Link to="/">
             <Logo h={44} />
           </Link>
-          <button
-            type="button"
-            className="menuBtn"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            aria-controls="landing-menu"
-            onClick={() => setMenuOpen((o) => !o)}
-          >
-            <BurgerIcon open={menuOpen} />
-          </button>
-          <nav aria-label="Main">
-            {NAV.map(([to, label]) =>
-              to.startsWith("#") ? (
-                <a key={to} href={to}>
-                  {label}
-                </a>
-              ) : (
-                <Link key={to} to={to}>
-                  {label}
-                </Link>
-              ),
-            )}
-          </nav>
-          <Link
-            to="/create"
-            className="btn btn-p cta"
-            style={{ height: 44, padding: "0 20px", fontSize: 15 }}
-          >
-            Create invoice
-          </Link>
+          <div className="topR">
+            <nav aria-label="Main">
+              {NAV.map(([to, label]) =>
+                to.startsWith("#") ? (
+                  <a key={to} href={to}>
+                    {label}
+                  </a>
+                ) : (
+                  <Link key={to} to={to}>
+                    {label}
+                  </Link>
+                ),
+              )}
+            </nav>
+            <ThemeToggle />
+            <Link
+              to="/create"
+              className="btn btn-p cta"
+              style={{ height: 44, padding: "0 20px", fontSize: 15 }}
+            >
+              Create invoice
+            </Link>
+            <button
+              type="button"
+              className="menuBtn"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="landing-menu"
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              <BurgerIcon open={menuOpen} />
+            </button>
+          </div>
         </header>
         <SiteDrawer
           open={menuOpen}
@@ -340,7 +345,7 @@ export default function Landing() {
       <section
         id="templates"
         className="s"
-        style={{ background: "#F0F9FF", padding: "80px 0" }}
+        style={{ background: "rgb(var(--c-sky-soft))", padding: "80px 0" }}
       >
         <div className="wrap stack">
           <div
@@ -357,7 +362,7 @@ export default function Landing() {
             <Link
               to="/templates"
               className="btn"
-              style={{ height: 48, borderColor: "#1F1A6B", color: "#1F1A6B" }}
+              style={{ height: 48, borderColor: "rgb(var(--c-navy-ink))", color: "rgb(var(--c-navy-ink))" }}
             >
               Browse all templates
             </Link>
@@ -540,7 +545,7 @@ export default function Landing() {
       <section
         id="pricing"
         className="s"
-        style={{ background: "#F7F9FC", padding: "80px 0" }}
+        style={{ background: "rgb(var(--c-band))", padding: "80px 0" }}
       >
         <div className="wrap stack">
           <div className="head" data-reveal="">
@@ -574,7 +579,7 @@ export default function Landing() {
               >
                 <h3>{a.title}</h3>
                 <p>{a.description}</p>
-                <span style={{ marginTop: "auto", fontWeight: 600, color: "#0369A1" }}>
+                <span style={{ marginTop: "auto", fontWeight: 600, color: "rgb(var(--c-sky-deep))" }}>
                   Read the guide →
                 </span>
               </Link>

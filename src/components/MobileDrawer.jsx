@@ -68,8 +68,13 @@ export function SiteDrawer({ open, onClose, id, hideAt, links, cta }) {
   return (
     <MobileDrawer open={open} onClose={onClose} id={id} hideAt={hideAt} label="Main menu">
       <div className="flex items-center justify-between pb-3">
-        <Link to="/" onClick={onClose} {...item(0)}>
-          <img src="/logo.png" alt="Harqtech Invoice" className="h-9 w-auto" />
+        <Link
+          to="/"
+          onClick={onClose}
+          {...item(0)}
+          className="drawer-item dark:rounded-xl dark:bg-white dark:px-2.5 dark:py-1"
+        >
+          <img src="/logo.png" alt="Harqtech Invoice" className="h-9 w-auto dark:h-8" />
         </Link>
         <button
           type="button"
