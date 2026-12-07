@@ -27,9 +27,9 @@ function loadAdSense() {
 /** Our own promotion, shown when no ad network is set up. */
 function HouseAd() {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#BAE6FD] bg-sky-tint px-5 py-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-line bg-sky-tint px-5 py-4">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-semibold text-navy">Go ad-free with Business</span>
+        <span className="font-semibold text-navy-ink">Go ad-free with Business</span>
         <span className="text-sm text-ink-muted">
           Remove ads and the Harqtech footer, and unlock premium templates.
         </span>

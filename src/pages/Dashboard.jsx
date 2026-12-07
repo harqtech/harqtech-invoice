@@ -355,7 +355,7 @@ export default function Dashboard() {
                   </>
                 );
                 const cls = `flex items-center justify-between gap-2.5 py-3 ${
-                  i < rows.length - 1 ? "border-b border-[#EEF0F4]" : ""
+                  i < rows.length - 1 ? "border-b border-line-soft" : ""
                 }`;
                 return (
                   <li key={id ?? i}>
@@ -373,7 +373,7 @@ export default function Dashboard() {
             <div className="-mx-6 hidden overflow-x-auto px-6 md:block">
               <table className="w-full min-w-[620px] border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-[#EEF0F4] text-left">
+                  <tr className="border-b border-line-soft text-left">
                     <th scope="col" className="cap py-2.5 pr-3">Invoice</th>
                     <th scope="col" className="cap py-2.5 pr-3">Customer</th>
                     <th scope="col" className="cap w-[132px] py-2.5 pr-3">Due</th>
@@ -398,7 +398,7 @@ export default function Dashboard() {
                     return (
                       <tr
                         key={id ?? i}
-                        className={`${i < rows.length - 1 ? "border-b border-[#EEF0F4]" : ""} ${id ? "cursor-pointer hover:bg-app" : ""}`}
+                        className={`${i < rows.length - 1 ? "border-b border-line-soft" : ""} ${id ? "cursor-pointer hover:bg-app" : ""}`}
                         onClick={id ? () => navigate(`/app/invoices/${id}`) : undefined}
                       >
                         <td className="py-3.5 pr-3 font-semibold">
@@ -451,8 +451,8 @@ export default function Dashboard() {
           </div>
 
           {planCodeOf(user) !== "pro" && (
-            <div className="panel flex flex-col gap-3 border-[#BAE6FD] bg-sky-tint">
-              <h2 className="text-lg font-bold text-navy">Get paid faster</h2>
+            <div className="panel flex flex-col gap-3 border-sky-line bg-sky-tint">
+              <h2 className="text-lg font-bold text-navy-ink">Get paid faster</h2>
               <p className="text-sm leading-normal text-ink-muted">
                 Premium templates and higher monthly limits help you look professional and get paid on time.
               </p>

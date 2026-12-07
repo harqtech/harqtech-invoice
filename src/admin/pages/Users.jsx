@@ -248,7 +248,7 @@ function UserDetail({ id, tick, onChanged }) {
         <div className="flex flex-col gap-2">
           <h3 className="cap">Plan history</h3>
           {subs.map((s, i) => (
-            <div key={s.id ?? i} className="flex items-center justify-between gap-2 border-b border-[#EEF0F4] pb-2 text-sm last:border-0">
+            <div key={s.id ?? i} className="flex items-center justify-between gap-2 border-b border-line-soft pb-2 text-sm last:border-0">
               <span className="flex items-center gap-2">
                 <PlanChip plan={userPlan(s)} small />
                 <span className="text-xs text-ink-muted">
@@ -266,7 +266,7 @@ function UserDetail({ id, tick, onChanged }) {
         <div className="flex flex-col gap-2">
           <h3 className="cap">Recent payments</h3>
           {txs.map((t, i) => (
-            <div key={t.id ?? i} className="flex items-center justify-between gap-2 border-b border-[#EEF0F4] pb-2 text-sm last:border-0">
+            <div key={t.id ?? i} className="flex items-center justify-between gap-2 border-b border-line-soft pb-2 text-sm last:border-0">
               <span className="flex flex-col">
                 <b className="font-semibold tabular-nums">{fmtMoney(pick(t, "amount", "total"), t.currency)}</b>
                 <span className="text-xs text-ink-muted">
@@ -379,7 +379,7 @@ export default function Users() {
                     <span className="flex flex-col items-start gap-1">
                       <StateChip state={u.is_active === false ? "deactivated" : "active"} />
                       {u.is_email_verified === false && (
-                        <span className="text-[11px] font-semibold text-[#8A5A00]">Email not verified</span>
+                        <span className="text-[11px] font-semibold text-warn">Email not verified</span>
                       )}
                       {u.is_staff && <span className="text-[11px] font-semibold text-ink-muted">{u.is_superuser ? "Superuser" : "Staff"}</span>}
                     </span>

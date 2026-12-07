@@ -11,31 +11,119 @@ body,
   padding: 0;
 }
 
+/* ============================== Colours ============================== */
+/* Every colour token as "R G B" (Tailwind adds the opacity). Light is the
+   default; html.dark (signed-in app and admin only, see src/theme.js) swaps
+   them all. .paper keeps invoices, receipts and template pictures light,
+   because they are documents that get printed. */
+:root,
+html.dark .paper {
+  --c-page: 244 248 252;
+  --c-app: 247 247 251;
+  --c-surface: 255 255 255;
+  --c-ink: 16 24 40;
+  --c-ink-mid: 52 64 84;
+  --c-ink-muted: 71 84 103;
+  --c-ink-faint: 102 112 133;
+  --c-line: 228 231 236;
+  --c-line-soft: 238 240 244;
+  --c-line-strong: 152 162 179;
+  --c-field: 122 133 153;
+  --c-sky-brand: 46 170 220;
+  --c-sky-deep: 3 105 161;
+  --c-sky-soft: 240 249 255;
+  --c-sky-tint: 224 242 254;
+  --c-sky-line: 186 230 253;
+  --c-navy-ink: 31 26 107;
+  --c-ok: 11 107 51;
+  --c-ok-bg: 227 245 234;
+  --c-warn: 122 75 0;
+  --c-warn-bg: 255 241 204;
+  --c-warn-soft: 255 248 225;
+  --c-warn-line: 253 230 138;
+  --c-bad: 164 32 26;
+  --c-bad-bg: 253 230 230;
+  --c-bad-line: 245 194 192;
+  /* Admin charts (dataviz palette, light steps) */
+  --viz-blue: #257de0;
+  --viz-orange: #f47230;
+  --viz-track: #cce3fd;
+  --viz-grid: #e7e7e7;
+  --viz-base: #c2c2c2;
+  --viz-ink2: #666666;
+  --viz-up: #006c10;
+  --viz-hover: rgba(16, 24, 40, 0.05);
+  --viz-ring: rgba(11, 11, 11, 0.1);
+  color-scheme: light;
+}
+html.dark {
+  --c-page: 11 16 32;
+  --c-app: 11 16 32;
+  --c-surface: 20 26 46;
+  --c-ink: 242 244 247;
+  --c-ink-mid: 208 213 221;
+  --c-ink-muted: 163 173 194;
+  --c-ink-faint: 133 144 166;
+  --c-line: 42 49 71;
+  --c-line-soft: 32 39 59;
+  --c-line-strong: 74 85 112;
+  --c-field: 98 110 140;
+  --c-sky-brand: 46 170 220;
+  --c-sky-deep: 125 211 252;
+  --c-sky-soft: 15 34 54;
+  --c-sky-tint: 16 48 74;
+  --c-sky-line: 29 77 110;
+  --c-navy-ink: 196 192 255;
+  --c-ok: 108 233 166;
+  --c-ok-bg: 14 51 34;
+  --c-warn: 254 200 75;
+  --c-warn-bg: 58 42 7;
+  --c-warn-soft: 43 33 12;
+  --c-warn-line: 107 78 18;
+  --c-bad: 253 162 155;
+  --c-bad-bg: 61 23 20;
+  --c-bad-line: 122 38 32;
+  /* Admin charts (dataviz palette, dark steps, checked on #141A2E) */
+  --viz-blue: #338ced;
+  --viz-orange: #e76624;
+  --viz-track: #1e3354;
+  --viz-grid: #2a3147;
+  --viz-base: #4a5570;
+  --viz-ink2: #a3adc2;
+  --viz-up: #53c556;
+  --viz-hover: rgba(255, 255, 255, 0.06);
+  --viz-ring: rgba(255, 255, 255, 0.1);
+  color-scheme: dark;
+}
+html.dark .paper {
+  color-scheme: light;
+}
+
 body {
   @apply bg-page text-ink font-sans;
 }
 
 @layer components {
   .field {
-    @apply w-full rounded-[10px] border border-[#7A8599] bg-white px-3 py-3 text-[15px] outline-none focus:border-sky-brand focus:ring-2 focus:ring-sky-brand/30;
+    @apply w-full rounded-[10px] border border-field bg-surface px-3 py-3 text-[15px] outline-none focus:border-sky-brand focus:ring-2 focus:ring-sky-brand/30;
   }
   .label {
     @apply mb-1 block text-[13px] font-semibold text-ink-mid;
   }
   .card {
-    @apply rounded-2xl border border-line bg-white p-5 shadow-sm;
+    @apply rounded-2xl border border-line bg-surface p-5 shadow-sm;
   }
   .btn-primary {
     @apply inline-flex items-center justify-center rounded-xl bg-sky-brand px-5 py-3 font-semibold text-navy hover:brightness-95;
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center rounded-xl border border-navy px-5 py-3 font-semibold text-navy hover:bg-navy/5;
+    @apply inline-flex items-center justify-center rounded-xl border border-navy-ink px-5 py-3 font-semibold text-navy-ink hover:bg-navy-ink/5;
   }
 
   /* ---- Design system from the Harqtech canvas (app + auth + pricing) ---- */
   /* Buttons: 44px tall, 10px radius. .btn = white outline, .btn-p = sky, .btn-navy = navy */
   .btn {
-    @apply inline-flex h-11 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-[#7A8599] bg-white px-[18px] text-[15px] font-semibold text-ink no-underline transition hover:bg-app disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex h-11 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-field bg-surface px-[18px] text-[15px] font-semibold text-ink no-underline transition hover:bg-app disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-p {
     @apply border-sky-brand bg-sky-brand text-navy hover:bg-sky-brand hover:brightness-95;
@@ -43,8 +131,13 @@ body {
   .btn-navy {
     @apply border-navy bg-navy text-white hover:bg-navy hover:brightness-110;
   }
+  /* Navy would melt into the dark page; a brighter indigo keeps white text readable. */
+  .btn-navy:is(.dark *),
+  .chip-pro:is(.dark *) {
+    @apply border-[#3F37C9] bg-[#3F37C9] text-white;
+  }
   .btn-danger {
-    @apply border-[#A4201A] text-[#A4201A] hover:bg-[#FDE6E6];
+    @apply border-bad text-bad hover:bg-bad-bg;
   }
   .btn-lg {
     @apply h-[52px] rounded-xl px-7 text-base;
@@ -52,7 +145,7 @@ body {
 
   /* Form inputs: 48px tall. Use .in on <input>/<select>/<textarea>, .lbl on the <label> */
   .in {
-    @apply h-12 w-full rounded-[10px] border border-[#7A8599] bg-white px-3.5 text-base text-ink outline-none placeholder:text-[#667085] focus:border-sky-deep focus:ring-2 focus:ring-sky-deep/25 disabled:bg-app;
+    @apply h-12 w-full rounded-[10px] border border-field bg-surface px-3.5 text-base text-ink outline-none placeholder:text-ink-faint focus:border-sky-deep focus:ring-2 focus:ring-sky-deep/25 disabled:bg-app;
   }
   textarea.in {
     @apply h-auto py-3;
@@ -63,7 +156,7 @@ body {
 
   /* White card with soft border, 16px radius */
   .panel {
-    @apply rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.05)];
+    @apply rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,0.05)];
   }
   /* Small uppercase caption, used for stat labels and table headers */
   .cap {
@@ -75,16 +168,16 @@ body {
     @apply inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold;
   }
   .chip-paid {
-    @apply bg-[#E3F5EA] text-[#0B6B33];
+    @apply bg-ok-bg text-ok;
   }
   .chip-pend {
-    @apply bg-[#FFF1CC] text-[#7A4B00];
+    @apply bg-warn-bg text-warn;
   }
   .chip-over {
-    @apply bg-[#FDE6E6] text-[#A4201A];
+    @apply bg-bad-bg text-bad;
   }
   .chip-draft {
-    @apply bg-[#EEF0F4] text-ink-mid;
+    @apply bg-line-soft text-ink-mid;
   }
   .chip-biz {
     @apply bg-sky-tint text-sky-deep;
@@ -108,11 +201,19 @@ body {
   .seg.on {
     @apply bg-navy text-white;
   }
+  /* Chosen option in a row of pills (tabs, filters). Dark mode: bright sky. */
+  .pill-on {
+    @apply border-navy bg-navy text-white;
+  }
+  .seg.on:is(.dark *),
+  .pill-on:is(.dark *) {
+    @apply border-sky-brand bg-sky-brand text-navy;
+  }
 }
 
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid #0369a1;
+  outline: 2px solid rgb(var(--c-sky-deep));
   outline-offset: 2px;
 }
 
@@ -154,13 +255,13 @@ button:focus-visible {
     @apply mb-5 list-decimal space-y-2 pl-6 marker:font-semibold marker:text-sky-deep;
   }
   .doc a {
-    @apply font-semibold text-sky-deep underline underline-offset-2 [overflow-wrap:anywhere] hover:text-navy;
+    @apply font-semibold text-sky-deep underline underline-offset-2 [overflow-wrap:anywhere] hover:text-navy-ink;
   }
   .doc strong {
     @apply font-semibold text-ink;
   }
   .doc .table-wrap {
-    @apply mb-6 overflow-x-auto rounded-xl border border-line bg-white;
+    @apply mb-6 overflow-x-auto rounded-xl border border-line bg-surface;
   }
   .doc table {
     @apply w-full border-collapse text-[15px];
@@ -178,7 +279,7 @@ button:focus-visible {
     @apply whitespace-nowrap text-right;
   }
   .doc .tip {
-    @apply my-8 rounded-2xl border border-[#BAE6FD] bg-sky-soft px-5 py-4 text-ink;
+    @apply my-8 rounded-2xl border border-sky-line bg-sky-soft px-5 py-4 text-ink;
   }
 }
 

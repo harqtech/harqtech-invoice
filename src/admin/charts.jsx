@@ -2,10 +2,11 @@ import { useState } from "react";
 
 import { BLUE, compact } from "./analytics.js";
 
-const TRACK = "#cce3fd"; // lighter step of the blue ramp (meter track)
-const GRID = "#e7e7e7";
-const BASE = "#c2c2c2";
-const INK2 = "#666666";
+// Chart chrome from CSS variables (index.css) so it follows light and dark mode.
+const TRACK = "var(--viz-track)"; // lighter step of the blue ramp (meter track)
+const GRID = "var(--viz-grid)";
+const BASE = "var(--viz-base)";
+const INK2 = "var(--viz-ink2)";
 
 /** Round axis: about four steps of 1, 2, 2.5 or 5 × 10ⁿ. */
 function niceScale(max, whole) {
@@ -98,7 +99,7 @@ export function ColumnChart({ label, cols, series, format, axisFormat = compact,
               return (
                 <div
                   key={c.long}
-                  className={`flex h-full flex-1 items-end justify-center ${active === i ? "bg-[rgba(16,24,40,0.05)]" : ""}`}
+                  className={`flex h-full flex-1 items-end justify-center ${active === i ? "bg-[var(--viz-hover)]" : ""}`}
                   onPointerEnter={() => setActive(i)}
                   onPointerDown={() => setActive(i)}
                 >
@@ -129,7 +130,7 @@ export function ColumnChart({ label, cols, series, format, axisFormat = compact,
           )}
           {active != null && (
             <div
-              className="pointer-events-none absolute top-0 z-10 flex min-w-[140px] max-w-[220px] flex-col gap-1 rounded-[10px] border border-[rgba(11,11,11,0.1)] bg-white px-3 py-2 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.25)]"
+              className="pointer-events-none absolute top-0 z-10 flex min-w-[140px] max-w-[220px] flex-col gap-1 rounded-[10px] border border-[var(--viz-ring)] bg-surface px-3 py-2 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.25)]"
               // Beside the column, never over it: right of it on the left half, left of it on the right half.
               style={{
                 left: `${((active + 0.5) / n) * 100}%`,
@@ -191,7 +192,7 @@ export function ColumnChart({ label, cols, series, format, axisFormat = compact,
             </thead>
             <tbody>
               {cols.map((c, i) => (
-                <tr key={c.long} className="border-t border-[#EEF0F4]">
+                <tr key={c.long} className="border-t border-line-soft">
                   <td className="px-3 py-1.5">{c.long}</td>
                   {series.map((s) => (
                     <td key={s.name} className="px-3 py-1.5 text-right tabular-nums">
@@ -214,7 +215,7 @@ export function ColumnChart({ label, cols, series, format, axisFormat = compact,
  * (arrow and sign as well as colour, so it never relies on colour alone).
  */
 export function StatTile({ label, value, delta, note, dim }) {
-  const tone = delta?.dir > 0 ? "text-[#006c10]" : delta?.dir < 0 ? "text-[#A4201A]" : "text-ink-muted";
+  const tone = delta?.dir > 0 ? "text-[var(--viz-up)]" : delta?.dir < 0 ? "text-bad" : "text-ink-muted";
   return (
     <div className={`panel flex min-w-0 flex-col gap-1.5 transition-opacity ${dim ? "opacity-50" : ""}`}>
       <span className="text-sm font-medium text-ink-muted">{label}</span>

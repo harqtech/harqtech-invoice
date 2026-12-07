@@ -79,7 +79,7 @@ export function Loading({ label = "Loading…" }) {
 
 export function EmptyState({ title, children, action }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line bg-surface px-6 py-12 text-center">
       <p className="font-semibold">{title}</p>
       {children && (
         <p className="max-w-sm text-sm text-ink-muted">{children}</p>
@@ -94,7 +94,7 @@ export function ErrorNote({ error, children }) {
   if (!error && !children) return null;
   return (
     <p
-      className="rounded-xl bg-[#FDE6E6] px-4 py-3 text-sm text-[#A4201A]"
+      className="rounded-xl bg-bad-bg px-4 py-3 text-sm text-bad"
       role="alert"
     >
       {children || error?.message || "Something went wrong."}
@@ -107,7 +107,7 @@ export function Notice({ children }) {
   if (!children) return null;
   return (
     <p
-      className="rounded-xl bg-[#E3F5EA] px-4 py-3 text-sm text-[#0B6B33]"
+      className="rounded-xl bg-ok-bg px-4 py-3 text-sm text-ok"
       role="status"
     >
       {children}

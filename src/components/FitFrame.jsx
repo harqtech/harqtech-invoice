@@ -91,7 +91,7 @@ export default function FitFrame({
   return (
     <div
       ref={box}
-      className={`w-full overflow-hidden rounded-xl border border-line bg-white shadow-[0_12px_32px_rgba(16,24,40,0.10)] ${
+      className={`paper w-full overflow-hidden rounded-xl border border-line bg-white shadow-[0_12px_32px_rgba(16,24,40,0.10)] ${
         auto ? "" : fixedClassName
       } ${className}`}
       style={auto ? { height: Math.ceil(fit.h * fit.s) } : undefined}

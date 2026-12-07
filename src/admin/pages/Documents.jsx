@@ -59,7 +59,7 @@ function DocDetail({ kind, id }) {
       {items.length > 0 && (
         <table className="w-full table-fixed border-collapse text-left text-sm">
           <thead>
-            <tr className="cap border-b border-[#EEF0F4]">
+            <tr className="cap border-b border-line-soft">
               <th className="py-2 font-semibold">Item</th>
               <th className="w-[50px] py-2 text-right font-semibold">Qty</th>
               <th className="w-[110px] py-2 text-right font-semibold">Amount</th>
@@ -67,7 +67,7 @@ function DocDetail({ kind, id }) {
           </thead>
           <tbody>
             {items.map((it, i) => (
-              <tr key={it.id ?? i} className="border-b border-[#EEF0F4] align-top">
+              <tr key={it.id ?? i} className="border-b border-line-soft align-top">
                 <td className="py-2 pr-2 [overflow-wrap:anywhere]">{pick(it, "description", "name") || "Item"}</td>
                 <td className="py-2 text-right tabular-nums">{pick(it, "quantity", "qty") ?? "—"}</td>
                 <td className="py-2 text-right tabular-nums">
@@ -188,7 +188,7 @@ export default function Documents() {
                   render: (d) => (
                     <span className="flex flex-col">
                       <b className="truncate font-semibold">{d.number || "—"}</b>
-                      {d.is_deleted && <span className="text-[11px] font-semibold text-[#A4201A]">Deleted</span>}
+                      {d.is_deleted && <span className="text-[11px] font-semibold text-bad">Deleted</span>}
                     </span>
                   ),
                 },

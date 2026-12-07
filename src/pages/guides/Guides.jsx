@@ -23,7 +23,7 @@ export default function Guides() {
             to={`/guides/${a.slug}`}
             data-reveal=""
             style={{ "--d": (i % 3) * 110 }}
-            className="lift group flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.05)] hover:border-sky-brand"
+            className="lift group flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,0.05)] hover:border-sky-brand"
           >
             <span className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted">
               {a.minutes} min read

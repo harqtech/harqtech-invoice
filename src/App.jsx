@@ -10,6 +10,7 @@ import { lazy, Suspense } from "react";
 import { AuthProvider, useAuth } from "./AuthContext.jsx";
 import { isAdminUser } from "./lib.js";
 import Landing from "./components/Landing.jsx";
+import ThemeProvider from "./components/ThemeProvider.jsx";
 
 // Every page except the landing page loads on first visit to it, so the first
 // download stays small. After a new deploy an open tab may ask for a page file
@@ -125,66 +126,68 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/create" element={page(Guest)} />
-          <Route path="/pricing" element={page(Pricing)} />
-          <Route path="/templates" element={page(Templates)} />
-          <Route path="/about" element={page(About)} />
-          <Route path="/contact" element={page(Contact)} />
-          <Route path="/privacy" element={page(Privacy)} />
-          <Route path="/terms" element={page(Terms)} />
-          <Route path="/refunds" element={page(Refunds)} />
-          <Route path="/guides" element={page(Guides)} />
-          <Route path="/guides/:slug" element={page(Guide)} />
-          <Route path="/verify-email" element={page(VerifyEmail)} />
-          <Route path="/reset-password" element={page(ResetPassword)} />
+        <ThemeProvider>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/create" element={page(Guest)} />
+            <Route path="/pricing" element={page(Pricing)} />
+            <Route path="/templates" element={page(Templates)} />
+            <Route path="/about" element={page(About)} />
+            <Route path="/contact" element={page(Contact)} />
+            <Route path="/privacy" element={page(Privacy)} />
+            <Route path="/terms" element={page(Terms)} />
+            <Route path="/refunds" element={page(Refunds)} />
+            <Route path="/guides" element={page(Guides)} />
+            <Route path="/guides/:slug" element={page(Guide)} />
+            <Route path="/verify-email" element={page(VerifyEmail)} />
+            <Route path="/reset-password" element={page(ResetPassword)} />
 
-          <Route element={<GuestOnly />}>
-            <Route path="/login" element={page(SignIn)} />
-            <Route path="/register" element={page(SignUp)} />
-            <Route path="/forgot-password" element={page(ForgotPassword)} />
-          </Route>
-
-          <Route element={<Protected />}>
-            <Route path="/billing/callback" element={page(BillingCallback)} />
-            <Route path="/app" element={page(AppLayout)}>
-              <Route index element={page(Dashboard)} />
-              <Route path="invoices" element={page(Invoices)} />
-              <Route path="invoices/new" element={page(InvoiceEditor)} />
-              <Route path="invoices/:id" element={page(InvoiceEditor)} />
-              <Route path="receipts" element={page(Receipts)} />
-              <Route path="receipts/new" element={page(ReceiptEditor)} />
-              <Route path="receipts/:id" element={page(ReceiptEditor)} />
-              <Route path="customers" element={page(Customers)} />
-              <Route path="templates" element={page(Templates, { inApp: true })} />
-              <Route path="settings" element={page(Settings)} />
+            <Route element={<GuestOnly />}>
+              <Route path="/login" element={page(SignIn)} />
+              <Route path="/register" element={page(SignUp)} />
+              <Route path="/forgot-password" element={page(ForgotPassword)} />
             </Route>
-          </Route>
 
-          {/* Old admin sign-in link: everyone signs in on /login now. */}
-          <Route path="/admin/login" element={<Navigate to="/login" replace />} />
-          <Route element={<Protected />}>
-            <Route path="/admin" element={page(AdminLayout)}>
-              <Route index element={page(AdminOverview)} />
-              <Route path="users" element={page(AdminUsers)} />
-              <Route path="subscriptions" element={page(AdminSubscriptions)} />
-              <Route path="payments" element={page(AdminPayments)} />
-              <Route path="revenue" element={<Navigate to="/admin/payments" replace />} />
-              <Route path="plans" element={page(AdminPlans)} />
-              <Route path="templates" element={page(AdminTemplates)} />
-              <Route path="templates/:id" element={page(AdminTemplateEditor)} />
-              <Route path="documents" element={page(AdminDocuments)} />
-              <Route path="webhooks" element={page(AdminWebhooks)} />
-              <Route path="audit-log" element={page(AdminAuditLog)} />
-              <Route path="ads" element={page(AdminAds)} />
-              <Route path="support" element={page(AdminSupport)} />
-              <Route path="settings" element={page(AdminSiteSettings)} />
+            <Route element={<Protected />}>
+              <Route path="/billing/callback" element={page(BillingCallback)} />
+              <Route path="/app" element={page(AppLayout)}>
+                <Route index element={page(Dashboard)} />
+                <Route path="invoices" element={page(Invoices)} />
+                <Route path="invoices/new" element={page(InvoiceEditor)} />
+                <Route path="invoices/:id" element={page(InvoiceEditor)} />
+                <Route path="receipts" element={page(Receipts)} />
+                <Route path="receipts/new" element={page(ReceiptEditor)} />
+                <Route path="receipts/:id" element={page(ReceiptEditor)} />
+                <Route path="customers" element={page(Customers)} />
+                <Route path="templates" element={page(Templates, { inApp: true })} />
+                <Route path="settings" element={page(Settings)} />
+              </Route>
             </Route>
-          </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            {/* Old admin sign-in link: everyone signs in on /login now. */}
+            <Route path="/admin/login" element={<Navigate to="/login" replace />} />
+            <Route element={<Protected />}>
+              <Route path="/admin" element={page(AdminLayout)}>
+                <Route index element={page(AdminOverview)} />
+                <Route path="users" element={page(AdminUsers)} />
+                <Route path="subscriptions" element={page(AdminSubscriptions)} />
+                <Route path="payments" element={page(AdminPayments)} />
+                <Route path="revenue" element={<Navigate to="/admin/payments" replace />} />
+                <Route path="plans" element={page(AdminPlans)} />
+                <Route path="templates" element={page(AdminTemplates)} />
+                <Route path="templates/:id" element={page(AdminTemplateEditor)} />
+                <Route path="documents" element={page(AdminDocuments)} />
+                <Route path="webhooks" element={page(AdminWebhooks)} />
+                <Route path="audit-log" element={page(AdminAuditLog)} />
+                <Route path="ads" element={page(AdminAds)} />
+                <Route path="support" element={page(AdminSupport)} />
+                <Route path="settings" element={page(AdminSiteSettings)} />
+              </Route>
+            </Route>
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </ThemeProvider>
       </AuthProvider>
     </BrowserRouter>
   );

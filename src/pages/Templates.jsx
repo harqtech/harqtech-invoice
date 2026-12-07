@@ -71,7 +71,7 @@ function Mock({ template, index }) {
   const slug = String(template?.slug || "").toLowerCase();
   // Shared frame only; padding, gap and border width are set per variant so
   // no two conflicting utilities ever meet on one element.
-  const frame = "flex h-[300px] flex-col overflow-hidden rounded-lg bg-white";
+  const frame = "paper text-ink flex h-[300px] flex-col overflow-hidden rounded-lg bg-white";
   const paper = `${frame} gap-3 border border-line p-[18px]`;
 
   if (docType(template) === "receipt" || slug.includes("receipt")) {
@@ -80,13 +80,13 @@ function Mock({ template, index }) {
         <div className={`${paper} w-[190px] items-center`}>
           <div className="h-[30px] w-[30px] rounded-lg" style={{ background: c }} />
           <div className="h-2.5 w-20 rounded bg-ink" />
-          <div className="self-stretch border-t border-dashed border-[#98A2B3]" />
+          <div className="self-stretch border-t border-dashed border-line-strong" />
           <div className="flex flex-col gap-3 self-stretch">
             <Bar />
             <Bar />
             <Bar w="70%" />
           </div>
-          <div className="mt-auto self-stretch border-t border-dashed border-[#98A2B3]" />
+          <div className="mt-auto self-stretch border-t border-dashed border-line-strong" />
           <div className="h-3 w-[70px] rounded" style={{ background: c }} />
         </div>
       </div>
@@ -159,7 +159,7 @@ function Mock({ template, index }) {
         style={{ borderColor: c }}
       >
         <div className="h-3 w-[120px] rounded" style={{ background: c }} />
-        <div className="h-2 w-[70px] rounded bg-[#98A2B3]" />
+        <div className="h-2 w-[70px] rounded bg-line-strong" />
         <div className="h-px self-stretch" style={{ background: c }} />
         <div className="flex flex-col gap-3 self-stretch">
           <Bar />
@@ -185,7 +185,7 @@ function Mock({ template, index }) {
         </div>
         <div className="flex gap-2">
           <div className="h-11 flex-1 rounded-[10px] bg-sky-tint" />
-          <div className="h-11 flex-1 rounded-[10px] bg-[#BAE6FD]" />
+          <div className="h-11 flex-1 rounded-[10px] bg-sky-line" />
         </div>
         <Bar />
         <Bar w="80%" />
@@ -215,7 +215,7 @@ function Mock({ template, index }) {
       <Bar />
       <Bar />
       <Bar w="85%" />
-      <div className="mt-auto h-4 w-[90px] self-end rounded bg-[#BAE6FD]" />
+      <div className="mt-auto h-4 w-[90px] self-end rounded bg-sky-line" />
     </div>
   );
 }
@@ -229,7 +229,7 @@ function Thumb({ template, index }) {
         <img
           src={src}
           alt={`Preview of the ${template?.name || ""} template`}
-          className="h-[300px] w-full rounded-lg border border-line bg-white object-contain"
+          className="paper h-[300px] w-full rounded-lg border border-line bg-white object-contain"
           loading="lazy"
           onError={() => setBroken(true)}
         />
@@ -247,7 +247,7 @@ function CardAction({ template, inApp, filter }) {
       return (
         <Link
           to="/pricing"
-          className="btn w-full border-navy text-navy"
+          className="btn w-full border-navy-ink text-navy-ink"
         >
           Unlock with {planName(template)}
         </Link>
@@ -265,7 +265,7 @@ function CardAction({ template, inApp, filter }) {
   }
   if (premium) {
     return (
-      <Link to="/register" className="btn w-full border-navy text-navy">
+      <Link to="/register" className="btn w-full border-navy-ink text-navy-ink">
         Unlock with {planName(template)}
       </Link>
     );
@@ -283,7 +283,7 @@ function TemplateCard({ template, index, inApp, filter }) {
     <article
       data-reveal=""
       style={{ "--d": (index % 3) * 110 }}
-      className="lift flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)]"
+      className="lift flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)]"
     >
       <Thumb template={template} index={index} />
       <div className="flex items-center justify-between gap-3">
@@ -378,8 +378,8 @@ function Gallery({ inApp }) {
               onClick={() => setFilter(key)}
               className={`h-10 cursor-pointer rounded-full border px-4 text-sm font-semibold ${
                 on
-                  ? "border-navy bg-navy text-white"
-                  : "border-[#98A2B3] bg-white text-ink-mid hover:bg-app"
+                  ? "pill-on"
+                  : "border-line-strong bg-surface text-ink-mid hover:bg-app"
               }`}
             >
               {label}

@@ -165,7 +165,7 @@ export default function InvoiceForm({ inv, setInv }) {
                 <button
                   type="button"
                   onClick={() => removeItem(i.id)}
-                  className="mb-1 px-2 py-2 text-sm font-semibold text-[#A4201A]"
+                  className="mb-1 px-2 py-2 text-sm font-semibold text-bad"
                   aria-label="Remove item"
                 >
                   Remove
@@ -223,7 +223,7 @@ export default function InvoiceForm({ inv, setInv }) {
             />
           </div>
         </div>
-        <div className="mt-4 flex items-baseline justify-between border-t-2 border-navy pt-3">
+        <div className="mt-4 flex items-baseline justify-between border-t-2 border-navy-ink pt-3">
           <span className="font-bold">Total due</span>
           <span className="font-display text-2xl font-extrabold text-sky-deep">
             {money(t.total, inv.currency)}

@@ -17,7 +17,7 @@ function Thumb({ t, i }) {
     );
   return (
     <div className="h-[150px] overflow-hidden rounded-[10px] bg-sky-soft p-3" aria-hidden="true">
-      <div className="flex h-full flex-col gap-[7px] overflow-hidden rounded-md border border-line bg-white p-2.5">
+      <div className="paper flex h-full flex-col gap-[7px] overflow-hidden rounded-md border border-line bg-white p-2.5">
         {i % 3 === 2 ? (
           <div className="-m-2.5 mb-1 h-[30px]" style={{ background: color }} />
         ) : (

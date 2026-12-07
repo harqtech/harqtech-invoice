@@ -11,6 +11,7 @@ import { useAuth } from "../AuthContext.jsx";
 import { isAdminUser, planCodeOf } from "../lib.js";
 import { usePageFade } from "../motion.js";
 import BusinessSetup from "./BusinessSetup.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 import VerifyEmailBanner from "./VerifyEmailBanner.jsx";
 import { BurgerIcon } from "./MobileDrawer.jsx";
 import {
@@ -125,17 +126,21 @@ export default function AppLayout() {
       <aside
         id="app-menu"
         // Phone / tablet: glides in from the right (800ms) and back out (600ms). Desktop: fixed sidebar.
-        className={`fixed bottom-0 right-0 top-16 z-30 flex w-[min(86vw,340px)] flex-col gap-6 overflow-y-auto bg-white px-4 py-5 shadow-[-30px_0_80px_-20px_rgba(16,24,40,0.45)] transition-[transform,visibility] max-lg:rounded-bl-3xl motion-reduce:transition-none ${
+        className={`fixed bottom-0 right-0 top-16 z-30 flex w-[min(86vw,340px)] flex-col gap-6 overflow-y-auto bg-surface px-4 py-5 shadow-[-30px_0_80px_-20px_rgba(16,24,40,0.45)] transition-[transform,visibility] max-lg:rounded-bl-3xl motion-reduce:transition-none ${
           open
             ? "visible translate-x-0 duration-[800ms] ease-[cubic-bezier(0.3,0.15,0.15,1)]"
             : "invisible translate-x-[104%] duration-[600ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
         } lg:visible lg:sticky lg:inset-auto lg:top-0 lg:z-auto lg:h-screen lg:w-[248px] lg:shrink-0 lg:translate-x-0 lg:border-r lg:border-line lg:shadow-none lg:transition-none`}
       >
-        <Link to="/app" className="hidden px-1 lg:block">
+        <Link
+          to="/app"
+          // Dark mode: the navy logo sits on a white tile so it stays readable.
+          className="hidden px-1 lg:block dark:w-fit dark:rounded-xl dark:bg-white dark:px-3 dark:py-1.5"
+        >
           <img
             src="/logo.png"
             alt="Harqtech Invoice"
-            className="h-[52px] w-auto"
+            className="h-[52px] w-auto dark:h-[40px]"
           />
         </Link>
 
@@ -174,7 +179,7 @@ export default function AppLayout() {
         <div className="mt-auto flex flex-col gap-4">
           {plan !== "pro" && (
             <div className="flex flex-col gap-2 rounded-[14px] bg-sky-tint p-4">
-              <span className="text-sm font-semibold text-navy">
+              <span className="text-sm font-semibold text-navy-ink">
                 {user?.plan?.name ? `${user.plan.name} plan` : planName(plan)}
               </span>
               <span className="text-[13px] leading-snug text-ink-muted">
@@ -190,6 +195,7 @@ export default function AppLayout() {
               </Link>
             </div>
           )}
+          <ThemeToggle className="max-lg:py-3 max-lg:text-base" />
           <div className="flex items-center justify-between gap-2 border-t border-line px-1 pt-4">
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-semibold">
@@ -215,7 +221,7 @@ export default function AppLayout() {
       <main ref={mainRef} className="relative flex min-w-0 flex-1 flex-col gap-6 px-4 pb-28 pt-6 sm:px-8 sm:pt-7 lg:pb-10">
         <VerifyEmailBanner />
         {business?.is_read_only && String(business.is_read_only) !== "false" && (
-          <p className="rounded-xl bg-[#FFF1CC] px-4 py-2.5 text-sm text-[#7A4B00]">
+          <p className="rounded-xl bg-warn-bg px-4 py-2.5 text-sm text-warn">
             This business is read-only on your current plan.{" "}
             <Link to="/pricing" className="font-semibold underline">
               Upgrade to edit it.
@@ -235,7 +241,7 @@ export default function AppLayout() {
       {/* Phone / tablet tab bar */}
       <nav
         aria-label="Shortcuts"
-        className={`${inEditor ? "hidden" : "flex"} fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[max(6px,env(safe-area-inset-bottom))] lg:hidden`}
+        className={`${inEditor ? "hidden" : "flex"} fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[max(6px,env(safe-area-inset-bottom))] lg:hidden`}
       >
         {TABS.map(([to, label, Icon, end]) => (
           <NavLink

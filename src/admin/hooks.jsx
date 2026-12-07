@@ -117,7 +117,7 @@ export function useNotConnected() {
   }, []);
   const el = what ? (
     <div
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FDE68A] bg-[#FFF8E1] px-4 py-3 text-sm text-[#7A4B00]"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warn-line bg-warn-soft px-4 py-3 text-sm text-warn"
       role="status"
     >
       <span>

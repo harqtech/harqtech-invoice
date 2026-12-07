@@ -24,7 +24,7 @@ export default function PublicHeader() {
   ];
   const cta = { to: user ? "/app/invoices/new" : "/create", label: "Create invoice" };
   return (
-    <header className="flex items-center justify-between gap-4 border-b border-line bg-white px-4 py-3 sm:px-8 md:py-4 lg:px-16">
+    <header className="flex items-center justify-between gap-4 border-b border-line bg-surface px-4 py-3 sm:px-8 md:py-4 lg:px-16">
       <Link to="/">
         <img src="/logo.png" alt="Harqtech Invoice" className="h-10 w-auto md:h-11" />
       </Link>

@@ -184,14 +184,14 @@ function ResendLink({ email }) {
       <span>Didn&apos;t get the email, or the link expired?</span>
       <button
         type="button"
-        className="btn h-10 self-start bg-white text-sm"
+        className="btn h-10 self-start bg-surface text-sm"
         onClick={resend}
         disabled={st === "busy" || !email}
       >
         {st === "busy" ? "Sending…" : "Send a new verification link"}
       </button>
       {st === "failed" && (
-        <span className="text-[#A4201A]">
+        <span className="text-bad">
           We could not send a new link from here. Write to{" "}
           <a href={`mailto:${SITE.email}`} className="font-semibold underline">
             {SITE.email}

@@ -111,7 +111,7 @@ export default function ResetPassword() {
             onChange={set("confirm")}
           />
           {mismatch && (
-            <span className="text-xs font-normal text-[#A4201A]">
+            <span className="text-xs font-normal text-bad">
               The passwords do not match.
             </span>
           )}

@@ -166,7 +166,7 @@ export default function Overview() {
         {capped.length > 0 && ` Charts use the newest 2,000 ${capped.join(", ")}.`}
       </p>
       {failedLists.length > 0 && (
-        <p className="rounded-xl bg-[#FFF1CC] px-4 py-2.5 text-sm text-[#7A4B00]">
+        <p className="rounded-xl bg-warn-bg px-4 py-2.5 text-sm text-warn">
           Could not load {failedLists.map(([n]) => n).join(" and ")}: {failedLists[0][1].error?.message || "server error"}. Those numbers show as zero.
         </p>
       )}
@@ -291,7 +291,7 @@ export default function Overview() {
               <li key={k}>
                 <Link
                   to={`/admin/payments?status=${k}`}
-                  className="flex items-center justify-between gap-3 border-b border-[#EEF0F4] py-2.5 text-sm last:border-0 hover:text-sky-deep"
+                  className="flex items-center justify-between gap-3 border-b border-line-soft py-2.5 text-sm last:border-0 hover:text-sky-deep"
                 >
                   <StateChip state={k} />
                   <b className="font-semibold tabular-nums">{fmtNum(n)}</b>
@@ -310,7 +310,7 @@ export default function Overview() {
                 <li key={x.id ?? x.email}>
                   <Link
                     to={`/admin/users?q=${encodeURIComponent(x.email || "")}`}
-                    className="flex items-center justify-between gap-3 border-b border-[#EEF0F4] py-2 text-sm last:border-0 hover:text-sky-deep"
+                    className="flex items-center justify-between gap-3 border-b border-line-soft py-2 text-sm last:border-0 hover:text-sky-deep"
                   >
                     <span className="flex min-w-0 flex-col">
                       <b className="truncate font-semibold">{personName(x)}</b>
@@ -342,7 +342,7 @@ export default function Overview() {
                     <span className={`chip ${n ? "chip-over" : "chip-draft"}`}>{fmtNum(n)}</span>
                   </>
                 );
-                const cls = "flex items-center justify-between gap-3 border-b border-[#EEF0F4] py-2.5 text-sm last:border-0";
+                const cls = "flex items-center justify-between gap-3 border-b border-line-soft py-2.5 text-sm last:border-0";
                 return (
                   <li key={label}>
                     {to ? (

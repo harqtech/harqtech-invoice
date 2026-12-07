@@ -92,8 +92,8 @@ function IconButton({ label, onClick, disabled, danger, children }) {
       onClick={onClick}
       className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent text-ink-muted transition disabled:cursor-not-allowed disabled:opacity-50 ${
         danger
-          ? "hover:bg-[#FDE6E6] hover:text-[#A4201A]"
-          : "hover:bg-[#F0F9FF] hover:text-sky-deep"
+          ? "hover:bg-bad-bg hover:text-bad"
+          : "hover:bg-sky-soft hover:text-sky-deep"
       }`}
     >
       {children}
@@ -311,7 +311,7 @@ export default function Receipts() {
       </PageHeader>
 
       {readOnly && (
-        <p className="rounded-xl bg-[#FFF1CC] px-4 py-3 text-sm text-[#7A4B00]">
+        <p className="rounded-xl bg-warn-bg px-4 py-3 text-sm text-warn">
           This business is read-only on your current plan. You can view and
           download receipts but not create or change them.{" "}
           <Link to="/pricing" className="font-semibold underline">
@@ -351,7 +351,7 @@ export default function Receipts() {
                   className={
                     status === k
                       ? "seg on border border-navy !px-4"
-                      : "seg border border-[#98A2B3] !bg-white !px-4"
+                      : "seg border border-line-strong !bg-surface !px-4"
                   }
                   onClick={() => update({ status: k, page: "" })}
                 >
@@ -396,7 +396,7 @@ export default function Receipts() {
                 return (
                   <li
                     key={rec.id}
-                    className={`flex flex-col gap-2.5 rounded-2xl border border-line bg-white px-4 pb-1.5 pt-3.5 ${
+                    className={`flex flex-col gap-2.5 rounded-2xl border border-line bg-surface px-4 pb-1.5 pt-3.5 ${
                       rowBusy ? "opacity-60" : ""
                     }`}
                     aria-busy={rowBusy}
@@ -425,10 +425,10 @@ export default function Receipts() {
                         <StatusChip status={rec.status} />
                       </span>
                     </Link>
-                    <div className="border-t border-[#EEF0F4] pt-1">
+                    <div className="border-t border-line-soft pt-1">
                       {confirming ? (
                         <div className="flex flex-wrap items-center gap-2 py-1">
-                          <span className="text-sm font-semibold text-[#A4201A]">
+                          <span className="text-sm font-semibold text-bad">
                             Delete {rec.number || "receipt"}?
                           </span>
                           <button
@@ -506,7 +506,7 @@ export default function Receipts() {
                   <col className="w-[260px]" />
                 </colgroup>
                 <thead>
-                  <tr className="cap border-b border-[#EEF0F4]">
+                  <tr className="cap border-b border-line-soft">
                     <th scope="col" className="py-2.5 pr-3 font-semibold">
                       Receipt
                     </th>
@@ -542,7 +542,7 @@ export default function Receipts() {
                     return (
                       <Fragment key={rec.id}>
                         <tr
-                          className={`border-b border-[#EEF0F4] align-middle ${
+                          className={`border-b border-line-soft align-middle ${
                             rowBusy ? "opacity-60" : ""
                           }`}
                           aria-busy={rowBusy}
@@ -582,7 +582,7 @@ export default function Receipts() {
                           <td className="py-1">
                             {confirming ? (
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-sm font-semibold text-[#A4201A]">
+                                <span className="text-sm font-semibold text-bad">
                                   Delete {rec.number || "receipt"}?
                                 </span>
                                 <button
@@ -609,7 +609,7 @@ export default function Receipts() {
                                   to={`/app/receipts/${rec.id}`}
                                   aria-label={`Open ${label(rec)}`}
                                   title="Open"
-                                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-ink-muted hover:bg-[#F0F9FF] hover:text-sky-deep"
+                                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-ink-muted hover:bg-sky-soft hover:text-sky-deep"
                                 >
                                   <IconEdit size={18} />
                                 </Link>

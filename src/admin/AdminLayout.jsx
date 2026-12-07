@@ -16,6 +16,7 @@ import {
   IconSettings,
   IconTemplates,
 } from "../components/icons.jsx";
+import ThemeToggle from "../components/ThemeToggle.jsx";
 import { DJANGO_ADMIN_URL } from "./data.js";
 import { isAdminUser, isSuperuser } from "../lib.js";
 import { usePageFade } from "../motion.js";
@@ -46,10 +47,10 @@ export default function AdminLayout() {
 
   return (
     <div className="flex min-h-screen bg-app">
-      <aside className="sticky top-0 flex h-screen w-[248px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-line bg-white px-4 py-5">
+      <aside className="sticky top-0 flex h-screen w-[248px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-line bg-surface px-4 py-5">
         <div className="flex flex-col items-start gap-2 px-1">
-          <Link to="/admin">
-            <img src="/logo.png" alt="Harqtech Invoice" className="h-[52px] w-auto" />
+          <Link to="/admin" className="dark:rounded-xl dark:bg-white dark:px-3 dark:py-1.5">
+            <img src="/logo.png" alt="Harqtech Invoice" className="h-[52px] w-auto dark:h-[40px]" />
           </Link>
           <span
             className={`chip ${su ? "chip-pro" : "chip-biz"}`}
@@ -82,6 +83,7 @@ export default function AdminLayout() {
               Back to the app
             </Link>
           )}
+          <ThemeToggle />
           <div className="flex items-center justify-between gap-2 border-t border-line px-1 pt-4">
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-semibold">{user?.full_name || "Admin"}</span>
@@ -101,7 +103,7 @@ export default function AdminLayout() {
       </aside>
 
       <main ref={mainRef} className="relative flex min-w-[760px] flex-1 flex-col gap-6 px-8 pb-10 pt-7">
-        <p className="rounded-xl bg-[#FFF1CC] px-4 py-2.5 text-sm text-[#7A4B00] lg:hidden">
+        <p className="rounded-xl bg-warn-bg px-4 py-2.5 text-sm text-warn lg:hidden">
           The admin area is laid out for desktop screens. Widen the window for the best view.
         </p>
         <Outlet />

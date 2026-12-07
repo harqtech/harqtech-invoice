@@ -77,7 +77,7 @@ function SandboxPreview({ html }) {
   }, []);
   const scale = Math.min(1, w / A4W);
   return (
-    <div ref={box} className="overflow-hidden rounded-xl border border-line bg-white" style={{ height: A4H * scale + 2 }}>
+    <div ref={box} className="paper overflow-hidden rounded-xl border border-line bg-white" style={{ height: A4H * scale + 2 }}>
       <iframe
         title="Template preview"
         sandbox=""
@@ -199,7 +199,7 @@ function Editor({ tpl, planCodes, onSaved }) {
       </AdminTitle>
       <Notice>{act.ok}</Notice>
       {act.error && !act.error.status ? (
-        <p className="rounded-xl bg-[#FDE6E6] px-4 py-3 text-sm text-[#A4201A]" role="alert">
+        <p className="rounded-xl bg-bad-bg px-4 py-3 text-sm text-bad" role="alert">
           {act.error.message}
         </p>
       ) : (
@@ -316,7 +316,7 @@ function Editor({ tpl, planCodes, onSaved }) {
             Shown in a locked frame: scripts in a template do not run here.
           </p>
           {pv.error && (
-            <p className="rounded-xl bg-[#FDE6E6] px-4 py-3 text-sm text-[#A4201A]" role="alert">
+            <p className="rounded-xl bg-bad-bg px-4 py-3 text-sm text-bad" role="alert">
               {pv.error.message || "The preview could not be made."}
             </p>
           )}

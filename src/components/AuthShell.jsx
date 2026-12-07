@@ -39,7 +39,7 @@ export default function AuthShell({
   children,
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-white lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-surface lg:flex-row">
       <section className="flex flex-col gap-5 bg-navy px-6 pb-8 pt-5 text-white sm:px-10 lg:min-h-screen lg:flex-1 lg:basis-0 lg:gap-8 lg:px-16 lg:py-10">
         <Link to="/" className="self-start">
           <Logo className="h-[30px] lg:h-14" />

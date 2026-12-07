@@ -177,7 +177,7 @@ function PlanCard({ plan, currency, isCurrent, action, d = 0 }) {
     <article
       data-reveal=""
       style={{ "--d": d }}
-      className={`lift relative flex flex-col gap-5 rounded-[20px] bg-white p-6 sm:p-8 ${
+      className={`lift relative flex flex-col gap-5 rounded-[20px] bg-surface p-6 sm:p-8 ${
         featured
           ? "border-2 border-sky-brand shadow-[0_16px_40px_rgba(3,105,161,0.14)]"
           : "border border-line shadow-[0_1px_2px_rgba(16,24,40,0.05)]"
@@ -209,7 +209,7 @@ function PlanCard({ plan, currency, isCurrent, action, d = 0 }) {
       )}
       {action}
       {(bullets.length > 0 || minuses.length > 0) && (
-        <ul className="flex flex-col gap-3 border-t border-[#EEF0F4] pt-2">
+        <ul className="flex flex-col gap-3 border-t border-line-soft pt-2">
           {bullets.map((b) => (
             <li
               key={`y-${b}`}
@@ -383,7 +383,7 @@ export default function Pricing() {
         </p>
         {periods.length > 1 && (
           <div
-            className="flex flex-wrap justify-center gap-1 rounded-full border border-[#D0D5DD] bg-white p-1"
+            className="flex flex-wrap justify-center gap-1 rounded-full border border-[#D0D5DD] bg-surface p-1"
             role="group"
             aria-label="Billing period"
           >
@@ -468,7 +468,7 @@ export default function Pricing() {
         {FAQ.map(([q, a]) => (
           <div
             key={q}
-            className="rounded-[14px] border border-line bg-white px-6 py-5"
+            className="rounded-[14px] border border-line bg-surface px-6 py-5"
           >
             <h3 className="mb-1.5 text-base font-bold">{q}</h3>
             <p className="text-[15px] leading-[1.55] text-ink-muted">{a}</p>

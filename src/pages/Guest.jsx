@@ -133,7 +133,7 @@ export default function Guest() {
         </div>
       </header>
       {pdfErr && (
-        <p className="bg-[#FDE6E6] px-5 py-2 text-center text-sm text-[#A4201A]">
+        <p className="bg-bad-bg px-5 py-2 text-center text-sm text-bad">
           {pdfErr}
         </p>
       )}
@@ -143,7 +143,7 @@ export default function Guest() {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`flex-1 rounded-full border py-2 text-sm font-semibold capitalize ${tab === t ? "border-navy bg-navy text-white" : "border-[#98A2B3] bg-white text-ink-mid"}`}
+            className={`flex-1 rounded-full border py-2 text-sm font-semibold capitalize ${tab === t ? "pill-on" : "border-line-strong bg-surface text-ink-mid"}`}
           >
             {t}
           </button>
@@ -163,7 +163,7 @@ export default function Guest() {
       </main>
 
       {/* Phones: Download PDF sits in a bar at the bottom, as in the mobile design. */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 sm:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 sm:hidden">
         <button
           disabled={busy}
           className="btn-primary h-12 w-full"

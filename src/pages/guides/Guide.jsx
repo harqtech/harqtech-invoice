@@ -91,7 +91,7 @@ export default function Guide() {
             <Link
               key={m.slug}
               to={`/guides/${m.slug}`}
-              className="flex min-w-0 flex-col gap-1 rounded-xl border border-line bg-white px-5 py-4 transition hover:border-sky-brand"
+              className="flex min-w-0 flex-col gap-1 rounded-xl border border-line bg-surface px-5 py-4 transition hover:border-sky-brand"
             >
               <span className="font-semibold text-ink">{m.title}</span>
               <span className="text-sm text-ink-muted">{m.description}</span>

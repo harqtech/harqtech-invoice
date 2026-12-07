@@ -107,7 +107,7 @@ export default function Subscriptions() {
                     <span className="flex flex-col">
                       <span>{fmtDay(ends(s))}</span>
                       {left != null && left >= 0 && String(s.status).toLowerCase() === "active" && (
-                        <span className={`text-xs ${left <= 7 ? "font-semibold text-[#A4201A]" : "text-ink-muted"}`}>
+                        <span className={`text-xs ${left <= 7 ? "font-semibold text-bad" : "text-ink-muted"}`}>
                           {left === 0 ? "Ends today" : `${left} day${left === 1 ? "" : "s"} left`}
                         </span>
                       )}

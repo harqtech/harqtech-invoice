@@ -241,7 +241,7 @@ function CustomerDialog({ customer, onClose, onSaved }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="customer-dialog-title"
-        className="flex max-h-[92vh] w-full max-w-[640px] flex-col rounded-t-2xl bg-white shadow-xl sm:rounded-2xl"
+        className="flex max-h-[92vh] w-full max-w-[640px] flex-col rounded-t-2xl bg-surface shadow-xl sm:rounded-2xl"
       >
         <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
           <h2
@@ -492,7 +492,7 @@ function CustomerDetail({
             {items.slice(0, SHOW_INVOICES).map((i, n, arr) => (
               <li
                 key={i.id || i.number || n}
-                className={n < arr.length - 1 ? "border-b border-[#EEF0F4]" : ""}
+                className={n < arr.length - 1 ? "border-b border-line-soft" : ""}
               >
                 <Link
                   to={`/app/invoices/${i.id}`}
@@ -541,7 +541,7 @@ function CustomerDetail({
       {!readOnly &&
         (confirm ? (
           <div
-            className="flex flex-col gap-3 rounded-xl border border-[#F5C2C0] bg-[#FDE6E6]/50 p-4"
+            className="flex flex-col gap-3 rounded-xl border border-bad-line bg-bad-bg/50 p-4"
             role="group"
             aria-label="Confirm delete"
           >
@@ -718,7 +718,7 @@ export default function Customers() {
             <div className="relative w-full md:max-w-[360px]">
               <IconSearch
                 size={18}
-                className="pointer-events-none absolute left-3 top-[15px] text-[#667085]"
+                className="pointer-events-none absolute left-3 top-[15px] text-ink-faint"
               />
               <input
                 className="in pl-[38px]"
@@ -777,7 +777,7 @@ export default function Customers() {
                       <button
                         type="button"
                         aria-pressed={on}
-                        className={`flex w-full items-center gap-3.5 rounded-2xl bg-white px-4 py-3.5 text-left ${
+                        className={`flex w-full items-center gap-3.5 rounded-2xl bg-surface px-4 py-3.5 text-left ${
                           on
                             ? "border-2 border-sky-brand"
                             : "border border-line"
@@ -830,7 +830,7 @@ export default function Customers() {
                 <div className="min-w-[760px]" role="table" aria-label="Customers">
                   <div
                     role="row"
-                    className={`${ROW} cap border-b border-[#EEF0F4] py-2.5`}
+                    className={`${ROW} cap border-b border-line-soft py-2.5`}
                   >
                     <span role="columnheader">Customer</span>
                     <span role="columnheader">Email</span>
@@ -853,10 +853,10 @@ export default function Customers() {
                         key={c.id}
                         role="row"
                         className={`${ROW} py-3 text-sm ${
-                          on ? "rounded-[10px] bg-[#F0F9FF] px-2" : ""
+                          on ? "rounded-[10px] bg-sky-soft px-2" : ""
                         } ${
                           n < rows.length - 1 && !on
-                            ? "border-b border-[#EEF0F4]"
+                            ? "border-b border-line-soft"
                             : ""
                         }`}
                       >

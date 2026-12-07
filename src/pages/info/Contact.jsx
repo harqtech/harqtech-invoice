@@ -14,7 +14,7 @@ const TOPICS = [
 
 function Card({ title, children }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 rounded-2xl border border-line bg-white p-5">
+    <div className="flex min-w-0 flex-col gap-1.5 rounded-2xl border border-line bg-surface p-5">
       <span className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted">{title}</span>
       {children}
     </div>
@@ -65,7 +65,7 @@ export default function Contact() {
 
       <form
         onSubmit={send}
-        className="mt-10 flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 sm:p-7"
+        className="mt-10 flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 sm:p-7"
       >
         <h2 className="font-display text-[22px] font-extrabold text-ink">Send us a message</h2>
         <div className="grid gap-4 sm:grid-cols-2">

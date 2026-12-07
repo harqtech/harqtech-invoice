@@ -230,8 +230,9 @@ export function change(now, prev, words) {
 
 // Chart colours (light surface): categorical slots 1–2, checked for
 // colour-blind separation. A lone series always uses blue.
-export const BLUE = "#257de0";
-export const ORANGE = "#f47230";
+// Series colours come from CSS (index.css, --viz-*) so dark mode can use its own steps.
+export const BLUE = "var(--viz-blue)";
+export const ORANGE = "var(--viz-orange)";
 
 /** 1234 -> "1,234"; 12345 -> "12K" (axis ticks). */
 export const compact = (v) =>

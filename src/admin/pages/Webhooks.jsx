@@ -84,7 +84,7 @@ export default function Webhooks() {
                   render: (e) => (
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate font-mono text-[13px] font-semibold">{eventType(e)}</span>
-                      {errorText(e) && <span className="truncate text-xs text-[#A4201A]">{errorText(e)}</span>}
+                      {errorText(e) && <span className="truncate text-xs text-bad">{errorText(e)}</span>}
                     </span>
                   ),
                 },

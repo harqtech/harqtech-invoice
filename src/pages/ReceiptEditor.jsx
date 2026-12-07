@@ -637,7 +637,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-2.5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:gap-2 max-lg:border-t max-lg:border-line max-lg:bg-white max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(12px,env(safe-area-inset-bottom))] max-lg:[&>*]:h-12 max-lg:[&>*]:shrink-0 max-lg:[&>*]:px-3">
+        <div className="flex flex-wrap gap-2.5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:gap-2 max-lg:border-t max-lg:border-line max-lg:bg-surface max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(12px,env(safe-area-inset-bottom))] max-lg:[&>*]:h-12 max-lg:[&>*]:shrink-0 max-lg:[&>*]:px-3">
           <button
             type="button"
             className={`btn ${moreOpen ? "max-lg:order-last max-lg:w-full" : "max-lg:hidden"}`}
@@ -693,7 +693,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
       </div>
 
       {readOnly && (
-        <p className="rounded-xl bg-[#FFF1CC] px-4 py-3 text-sm text-[#7A4B00]">
+        <p className="rounded-xl bg-warn-bg px-4 py-3 text-sm text-warn">
           This business is read-only on your current plan, so receipts cannot be
           created or changed.{" "}
           <Link to="/pricing" className="font-semibold underline">
@@ -702,7 +702,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
         </p>
       )}
       {user && user.is_email_verified === false && (
-        <p className="rounded-xl bg-[#FFF1CC] px-4 py-3 text-sm text-[#7A4B00]">
+        <p className="rounded-xl bg-warn-bg px-4 py-3 text-sm text-warn">
           Verify your email address to save and send receipts. Check your inbox
           for the verification link.
         </p>
@@ -807,7 +807,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
             className={
               tab === k
                 ? "seg on border border-navy"
-                : "seg border border-[#98A2B3] !bg-white"
+                : "seg border border-line-strong !bg-surface"
             }
             onClick={() => setTab(k)}
           >
@@ -951,7 +951,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
                         type="button"
                         aria-label={`Remove item ${i + 1}`}
                         title="Remove item"
-                        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent text-ink-muted hover:bg-[#FDE6E6] hover:text-[#A4201A]"
+                        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent text-ink-muted hover:bg-bad-bg hover:text-bad"
                         onClick={() =>
                           setF((p) => ({
                             ...p,
@@ -963,7 +963,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
                       </button>
                     </div>
                     {rowErr && (
-                      <p className="text-xs text-[#A4201A]">{rowErr}</p>
+                      <p className="text-xs text-bad">{rowErr}</p>
                     )}
                   </div>
                 );
@@ -974,12 +974,12 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
                 </p>
               )}
               {itemsError(err) && (
-                <p className="text-xs text-[#A4201A]">{itemsError(err)}</p>
+                <p className="text-xs text-bad">{itemsError(err)}</p>
               )}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <button
                   type="button"
-                  className="btn border-dashed border-sky-brand bg-[#F0F9FF] text-sky-deep hover:bg-sky-tint"
+                  className="btn border-dashed border-sky-brand bg-sky-soft text-sky-deep hover:bg-sky-tint"
                   onClick={() =>
                     setF((p) => ({ ...p, items: [...p.items, emptyItem()] }))
                   }
@@ -1236,7 +1236,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
               className={`transition-opacity ${previewing ? "opacity-70" : ""}`}
             />
           ) : (
-            <div className="grid h-[320px] place-items-center rounded-xl border border-dashed border-line bg-white px-6 text-center text-sm text-ink-muted">
+            <div className="grid h-[320px] place-items-center rounded-xl border border-dashed border-line bg-surface px-6 text-center text-sm text-ink-muted">
               {hasItems
                 ? preview.error && preview.key === previewKey
                   ? "The preview could not be loaded."

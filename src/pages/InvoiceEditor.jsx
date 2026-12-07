@@ -767,7 +767,7 @@ function Editor({ id }) {
             <span className="text-[13px] text-ink-muted">Unsaved changes</span>
           )}
         </div>
-        <div className="flex flex-wrap gap-2.5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:gap-2 max-lg:border-t max-lg:border-line max-lg:bg-white max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(12px,env(safe-area-inset-bottom))] max-lg:[&>*]:h-12 max-lg:[&>*]:shrink-0 max-lg:[&>*]:px-3">
+        <div className="flex flex-wrap gap-2.5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:gap-2 max-lg:border-t max-lg:border-line max-lg:bg-surface max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(12px,env(safe-area-inset-bottom))] max-lg:[&>*]:h-12 max-lg:[&>*]:shrink-0 max-lg:[&>*]:px-3">
           {saved && (
             <button
               type="button"
@@ -851,7 +851,7 @@ function Editor({ id }) {
 
       {readOnly && (
         <p
-          className="rounded-xl bg-[#FFF1CC] px-4 py-3 text-sm text-[#7A4B00]"
+          className="rounded-xl bg-warn-bg px-4 py-3 text-sm text-warn"
           role="status"
         >
           This business is read-only on your current plan, so invoices cannot
@@ -961,7 +961,7 @@ function Editor({ id }) {
             type="button"
             aria-pressed={tab === t}
             onClick={() => setTab(t)}
-            className={`h-11 flex-1 rounded-full border text-sm font-semibold capitalize ${tab === t ? "border-navy bg-navy text-white" : "border-[#98A2B3] bg-white text-ink-mid"}`}
+            className={`h-11 flex-1 rounded-full border text-sm font-semibold capitalize ${tab === t ? "pill-on" : "border-line-strong bg-surface text-ink-mid"}`}
           >
             {t}
           </button>
@@ -994,7 +994,7 @@ function Editor({ id }) {
                           onClick={() =>
                             setF((p) => ({ ...p, template: t.id }))
                           }
-                          className={`inline-flex h-11 items-center gap-2 rounded-[10px] px-4 text-sm font-semibold ${on ? "border-2 border-sky-brand bg-sky-tint" : "border border-[#7A8599] bg-white"} ${locked ? "cursor-not-allowed text-ink-muted" : "cursor-pointer text-ink"}`}
+                          className={`inline-flex h-11 items-center gap-2 rounded-[10px] px-4 text-sm font-semibold ${on ? "border-2 border-sky-brand bg-sky-tint" : "border border-field bg-surface"} ${locked ? "cursor-not-allowed text-ink-muted" : "cursor-pointer text-ink"}`}
                         >
                           {t.name}
                           {locked && (
@@ -1044,7 +1044,7 @@ function Editor({ id }) {
                   />
                 ) : (
                   <div
-                    className="grid h-[72px] w-[72px] place-items-center rounded-[14px] bg-sky-deep font-display text-2xl font-extrabold text-white"
+                    className="grid h-[72px] w-[72px] place-items-center rounded-[14px] bg-sky-deep font-display text-2xl font-extrabold text-white dark:text-navy"
                     aria-hidden="true"
                   >
                     {(business.name || "?").trim().charAt(0).toUpperCase()}
@@ -1076,7 +1076,7 @@ function Editor({ id }) {
             title="Customer"
             aside={
               <div
-                className="flex rounded-full border border-line bg-white p-1 max-sm:w-full"
+                className="flex rounded-full border border-line bg-surface p-1 max-sm:w-full"
                 role="group"
                 aria-label="Customer source"
               >
@@ -1317,7 +1317,7 @@ function Editor({ id }) {
 
           <Card title="Items">
             {itemErr.top && (
-              <p className="text-xs text-[#A4201A]">{itemErr.top}</p>
+              <p className="text-xs text-bad">{itemErr.top}</p>
             )}
             <div className="cap hidden grid-cols-[minmax(0,1fr)_64px_96px_96px_44px] gap-2 sm:grid">
               <span>Description</span>
@@ -1393,7 +1393,7 @@ function Editor({ id }) {
                   </button>
                 </div>
                 {itemErr.rows[it.key] && (
-                  <p className="text-xs text-[#A4201A]">
+                  <p className="text-xs text-bad">
                     {itemErr.rows[it.key]}
                   </p>
                 )}
@@ -1552,7 +1552,7 @@ function Editor({ id }) {
               fixedClassName="h-[75vh] min-h-[560px]"
             />
           ) : (
-            <div className="grid min-h-[360px] place-items-center rounded-xl border border-dashed border-line bg-white px-6 text-center text-sm text-ink-muted">
+            <div className="grid min-h-[360px] place-items-center rounded-xl border border-dashed border-line bg-surface px-6 text-center text-sm text-ink-muted">
               {hasItems
                 ? "Loading preview…"
                 : "Add an item with a description to see the live preview."}

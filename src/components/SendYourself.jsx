@@ -46,7 +46,7 @@ export default function SendYourself({ getPdf, fileName, to, subject, text, reas
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-line bg-app px-4 py-3.5" role="region" aria-label="Send it yourself">
-      {reason && <p className="text-sm text-[#7A4B00]">{reason}</p>}
+      {reason && <p className="text-sm text-warn">{reason}</p>}
       <div className="flex flex-col gap-0.5">
         <span className="text-[15px] font-semibold">Send it from your own email or WhatsApp</span>
         <span className="text-[13px] text-ink-muted">
@@ -59,7 +59,7 @@ export default function SendYourself({ getPdf, fileName, to, subject, text, reas
         </p>
       )}
       {st.kind === "error" && (
-        <p className="text-sm text-[#A4201A]" role="alert">
+        <p className="text-sm text-bad" role="alert">
           The PDF could not be made: {st.err?.message || "please try again."}
         </p>
       )}
@@ -72,11 +72,11 @@ export default function SendYourself({ getPdf, fileName, to, subject, text, reas
                 Share PDF
               </button>
             )}
-            <a className="btn h-10 bg-white text-sm" href={mailtoLink(to, subject, text)} onClick={save}>
+            <a className="btn h-10 bg-surface text-sm" href={mailtoLink(to, subject, text)} onClick={save}>
               <IconMail />
               Open email app
             </a>
-            <button type="button" className="btn h-10 bg-white text-sm" onClick={save}>
+            <button type="button" className="btn h-10 bg-surface text-sm" onClick={save}>
               <IconDownload />
               Download PDF
             </button>

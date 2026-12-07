@@ -84,8 +84,8 @@ function IconButton({ label, onClick, disabled, danger, children }) {
       onClick={onClick}
       className={`inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border-0 bg-transparent text-ink-muted transition disabled:cursor-not-allowed disabled:opacity-50 ${
         danger
-          ? "hover:bg-[#FDE6E6] hover:text-[#A4201A]"
-          : "hover:bg-[#F0F9FF] hover:text-sky-deep"
+          ? "hover:bg-bad-bg hover:text-bad"
+          : "hover:bg-sky-soft hover:text-sky-deep"
       }`}
     >
       {children}
@@ -284,7 +284,7 @@ export default function Invoices() {
     if (r.confirming)
       return (
         <div className="flex flex-wrap items-center gap-2 py-1">
-          <span className="text-sm font-semibold text-[#A4201A]">
+          <span className="text-sm font-semibold text-bad">
             Delete {inv.number || "invoice"}?
           </span>
           <button
@@ -377,7 +377,7 @@ export default function Invoices() {
           to={`/app/invoices/${inv.id}`}
           aria-label={`Open ${label(inv)}`}
           title="Open"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-ink-muted hover:bg-[#F0F9FF] hover:text-sky-deep"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-ink-muted hover:bg-sky-soft hover:text-sky-deep"
         >
           <IconEdit size={18} />
         </Link>
@@ -492,7 +492,7 @@ export default function Invoices() {
                 className={
                   status === k
                     ? "seg on border border-navy !px-4"
-                    : "seg border border-[#98A2B3] !bg-white !px-4"
+                    : "seg border border-line-strong !bg-surface !px-4"
                 }
                 onClick={() => update({ status: k, page: "" })}
               >
@@ -520,7 +520,7 @@ export default function Invoices() {
                 return (
                   <li
                     key={inv.id}
-                    className={`flex flex-col gap-2.5 rounded-2xl border border-line bg-white px-4 pb-1.5 pt-3.5 ${
+                    className={`flex flex-col gap-2.5 rounded-2xl border border-line bg-surface px-4 pb-1.5 pt-3.5 ${
                       r.rowBusy ? "opacity-60" : ""
                     }`}
                     aria-busy={r.rowBusy}
@@ -545,7 +545,7 @@ export default function Invoices() {
                         <StatusChip status={r.st} />
                       </span>
                     </Link>
-                    <div className="border-t border-[#EEF0F4] pt-1">
+                    <div className="border-t border-line-soft pt-1">
                       {renderActions(inv, r, true)}
                     </div>
                     {r.err && (
@@ -570,7 +570,7 @@ export default function Invoices() {
                   <col className="w-[336px]" />
                 </colgroup>
                 <thead>
-                  <tr className="cap border-b border-[#EEF0F4]">
+                  <tr className="cap border-b border-line-soft">
                     <th scope="col" className="py-2.5 pr-3 font-semibold">
                       Invoice
                     </th>
@@ -603,7 +603,7 @@ export default function Invoices() {
                     return (
                       <Fragment key={inv.id}>
                         <tr
-                          className={`border-b border-[#EEF0F4] align-middle ${
+                          className={`border-b border-line-soft align-middle ${
                             r.rowBusy ? "opacity-60" : ""
                           }`}
                           aria-busy={r.rowBusy}

@@ -34,7 +34,7 @@ export default function Ads() {
             <col className="w-[70px]" />
           </colgroup>
           <thead>
-            <tr className="cap border-b border-[#EEF0F4]">
+            <tr className="cap border-b border-line-soft">
               <th className="py-2.5 font-semibold">Placement</th>
               <th className="py-2.5 pr-4 text-right font-semibold">Impressions</th>
               <th className="py-2.5 pr-4 text-right font-semibold">Revenue</th>
@@ -44,7 +44,7 @@ export default function Ads() {
           </thead>
           <tbody>
             {AD_PLACEMENTS.map((p, i) => (
-              <tr key={p.id} className={i < AD_PLACEMENTS.length - 1 ? "border-b border-[#EEF0F4]" : ""}>
+              <tr key={p.id} className={i < AD_PLACEMENTS.length - 1 ? "border-b border-line-soft" : ""}>
                 <td className="truncate py-3.5 font-semibold">{p.name}</td>
                 <td className="py-3.5 pr-4 text-right tabular-nums">
                   {p.impressions.toLocaleString("en-US")}
@@ -74,7 +74,7 @@ export default function Ads() {
           <div
             key={r.id}
             className={`flex items-center justify-between gap-4 py-3.5 text-[15px] ${
-              i < AD_RULES.length - 1 ? "border-b border-[#EEF0F4]" : ""
+              i < AD_RULES.length - 1 ? "border-b border-line-soft" : ""
             }`}
           >
             <span id={`rule-${r.id}`}>{r.label}</span>

@@ -306,7 +306,7 @@ function SettingsBody({ business }) {
       {/* Phones and tablets: Save sits just above the tab bar while there are changes. */}
       {dirty && !readOnly && (
         <>
-          <div className="fixed inset-x-0 bottom-[calc(61px_+_max(6px,env(safe-area-inset-bottom)))] z-10 flex items-center gap-3 border-t border-line bg-white px-4 py-3 lg:hidden">
+          <div className="fixed inset-x-0 bottom-[calc(61px_+_max(6px,env(safe-area-inset-bottom)))] z-10 flex items-center gap-3 border-t border-line bg-surface px-4 py-3 lg:hidden">
             <span className="flex-1 text-sm text-ink-muted">Unsaved changes</span>
             <button
               type="submit"
@@ -399,7 +399,7 @@ function SettingsBody({ business }) {
                   <div className="flex w-full flex-col gap-2" aria-live="polite">
                     <ApiErrorNote error={logoErr} />
                     {logoBroken ? (
-                      <p className="rounded-xl bg-[#FFF1CC] px-3 py-2 text-xs text-[#7A4B00]">
+                      <p className="rounded-xl bg-warn-bg px-3 py-2 text-xs text-warn">
                         Your logo was uploaded, but the server&apos;s link to it does not
                         open, so it may not show on invoices. This needs fixing on the
                         server (file storage).
@@ -713,7 +713,7 @@ function SettingsBody({ business }) {
                     )}
                 </select>
                 {tplErr && (
-                  <span className="text-xs font-normal text-[#A4201A]">
+                  <span className="text-xs font-normal text-bad">
                     Could not load templates: {tplErr.message}
                   </span>
                 )}
@@ -919,7 +919,7 @@ function AccountSection({ user }) {
       <form
         onSubmit={changePassword}
         noValidate
-        className="flex flex-col gap-3.5 border-t border-[#EEF0F4] pt-[18px]"
+        className="flex flex-col gap-3.5 border-t border-line-soft pt-[18px]"
         aria-labelledby="pw-heading"
       >
         <h3 id="pw-heading" className="text-[15px] font-semibold">
@@ -964,7 +964,7 @@ function AccountSection({ user }) {
         </div>
       </form>
 
-      <div className="flex flex-wrap items-center justify-between gap-3.5 rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] px-[18px] py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3.5 rounded-xl border border-sky-line bg-sky-soft px-[18px] py-4">
         <div className="flex flex-col gap-0.5">
           <span className="text-[15px] font-semibold">{planName} plan</span>
           <span className="text-sm text-ink-mid">
@@ -995,11 +995,11 @@ function AccountSection({ user }) {
 
       {confirmDelete && (
         <div
-          className="flex flex-col gap-3 rounded-xl border border-[#A4201A]/40 bg-[#FDE6E6]/50 p-4"
+          className="flex flex-col gap-3 rounded-xl border border-bad/40 bg-bad-bg/50 p-4"
           role="group"
           aria-labelledby="del-heading"
         >
-          <p id="del-heading" className="text-[15px] font-semibold text-[#A4201A]">
+          <p id="del-heading" className="text-[15px] font-semibold text-bad">
             Delete your account?
           </p>
           <p className="text-sm text-ink-mid">

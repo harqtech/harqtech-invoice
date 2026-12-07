@@ -47,10 +47,10 @@ export default function VerifyEmailBanner() {
   return (
     <section
       // Phones: a full-width strip under the top bar (like the page headers). Desktop: a card.
-      className="-mx-4 -mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-[#FDE68A] bg-[#FFF8E1] px-4 py-3.5 text-[#7A4B00] sm:-mx-8 sm:-mt-7 sm:px-8 lg:m-0 lg:rounded-2xl lg:border lg:px-5"
+      className="-mx-4 -mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-warn-line bg-warn-soft px-4 py-3.5 text-warn sm:-mx-8 sm:-mt-7 sm:px-8 lg:m-0 lg:rounded-2xl lg:border lg:px-5"
       aria-label="Verify your email"
     >
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-[#B45309]">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface text-warn">
         <IconMail />
       </span>
       <p className="min-w-[220px] flex-1 text-sm leading-snug" role="status">
@@ -65,11 +65,11 @@ export default function VerifyEmailBanner() {
       </p>
       <span className="flex flex-wrap gap-2">
         {box && (
-          <a href={box.href} target="_blank" rel="noreferrer" className="btn h-10 bg-white text-sm">
+          <a href={box.href} target="_blank" rel="noreferrer" className="btn h-10 bg-surface text-sm">
             Open {box.name}
           </a>
         )}
-        <button type="button" className="btn h-10 bg-white text-sm" onClick={resend} disabled={st.busy}>
+        <button type="button" className="btn h-10 bg-surface text-sm" onClick={resend} disabled={st.busy}>
           {st.busy ? "Sending…" : st.sent ? "Send again" : "Resend email"}
         </button>
       </span>

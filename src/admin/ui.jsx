@@ -31,7 +31,7 @@ export function AdminTitle({ title, sample, subtitle, children }) {
 export function AdminProblem({ missing, error }) {
   if (missing)
     return (
-      <div className="rounded-xl border border-[#FDE68A] bg-[#FFF8E1] px-4 py-3 text-sm text-[#7A4B00]" role="status">
+      <div className="rounded-xl border border-warn-line bg-warn-soft px-4 py-3 text-sm text-warn" role="status">
         <strong>The admin API is not live on the server yet.</strong> This page
         fills in as soon as the backend with <code>/api/v1/admin/</code> is
         deployed on Render.
@@ -40,7 +40,7 @@ export function AdminProblem({ missing, error }) {
   if (!error) return null;
   const denied = error.status === 403 || error.code === "permission_denied";
   return (
-    <p className="rounded-xl bg-[#FDE6E6] px-4 py-3 text-sm text-[#A4201A]" role="alert">
+    <p className="rounded-xl bg-bad-bg px-4 py-3 text-sm text-bad" role="alert">
       {denied
         ? "Your account is not allowed to do this. Staff can view the admin area; only superusers can change things."
         : error.message || "Something went wrong."}
@@ -61,13 +61,13 @@ export function StatCard({ label, value, note, up, danger, children }) {
       <span className="cap">{label}</span>
       <span
         className={`truncate font-display text-[32px] font-extrabold leading-tight tracking-tight ${
-          danger ? "text-[#A4201A]" : ""
+          danger ? "text-bad" : ""
         }`}
       >
         {value}
       </span>
       {note && (
-        <span className={`text-[13px] ${up ? "font-semibold text-[#0B6B33]" : "text-ink-muted"}`}>{note}</span>
+        <span className={`text-[13px] ${up ? "font-semibold text-ok" : "text-ink-muted"}`}>{note}</span>
       )}
       {children}
     </div>
@@ -160,7 +160,7 @@ export function Toggle({ label, checked, onChange, hideLabel, disabled }) {
       />
       <span
         aria-hidden="true"
-        className="relative h-[26px] w-11 shrink-0 rounded-full bg-[#98A2B3] transition after:absolute after:left-[3px] after:top-[3px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:bg-sky-brand peer-checked:after:translate-x-[18px] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-deep"
+        className="relative h-[26px] w-11 shrink-0 rounded-full bg-line-strong transition after:absolute after:left-[3px] after:top-[3px] after:h-5 after:w-5 after:rounded-full after:bg-white after:transition peer-checked:bg-sky-brand peer-checked:after:translate-x-[18px] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-deep"
       />
     </label>
   );
@@ -174,7 +174,7 @@ export function BarRow({ label, value, pct, color = "#2EAADC" }) {
         <span className="flex items-center gap-2">{label}</span>
         <span className="font-semibold tabular-nums">{value}</span>
       </div>
-      <div className="h-2.5 overflow-hidden rounded-[5px] bg-[#EEF0F4]">
+      <div className="h-2.5 overflow-hidden rounded-[5px] bg-line-soft">
         <div
           className="h-full rounded-[5px]"
           style={{ width: `${Math.max(0, Math.min(100, pct))}%`, background: color }}
@@ -193,7 +193,7 @@ export function Seg({ label, value, options, onChange }) {
           key={name}
           type="button"
           aria-pressed={value === k}
-          className={value === k ? "seg on border border-navy !px-4" : "seg border border-[#98A2B3] !bg-white !px-4"}
+          className={value === k ? "seg on border border-navy !px-4" : "seg border border-line-strong !bg-surface !px-4"}
           onClick={() => onChange(k)}
         >
           {name}
@@ -268,7 +268,7 @@ export function DataTable({ cols, rows, rowKey = (r, i) => r.id ?? i, onRow, sel
           ))}
         </colgroup>
         <thead>
-          <tr className="cap border-b border-[#EEF0F4]">
+          <tr className="cap border-b border-line-soft">
             {cols.map((c) => (
               <th key={c.key} className={`py-2.5 pr-3 font-semibold ${c.align === "right" ? "text-right" : ""}`}>
                 {c.label}
@@ -283,7 +283,7 @@ export function DataTable({ cols, rows, rowKey = (r, i) => r.id ?? i, onRow, sel
             return (
               <tr
                 key={k}
-                className={`border-b border-[#EEF0F4] align-top ${onRow ? "cursor-pointer" : ""} ${on ? "bg-sky-soft" : onRow ? "hover:bg-app" : ""}`}
+                className={`border-b border-line-soft align-top ${onRow ? "cursor-pointer" : ""} ${on ? "bg-sky-soft" : onRow ? "hover:bg-app" : ""}`}
                 onClick={onRow ? () => onRow(r) : undefined}
                 onKeyDown={onRow ? (e) => e.key === "Enter" && onRow(r) : undefined}
                 tabIndex={onRow ? 0 : undefined}

@@ -69,7 +69,7 @@ function Shell({ tone, title, children, actions }) {
         {(ok || bad) && (
           <span
             className={`grid h-14 w-14 place-items-center rounded-full ${
-              ok ? "bg-[#E3F5EA] text-[#0B6B33]" : "bg-[#FDE6E6] text-[#A4201A]"
+              ok ? "bg-ok-bg text-ok" : "bg-bad-bg text-bad"
             }`}
           >
             {ok ? <IconCheck size={28} /> : <IconClose size={28} />}

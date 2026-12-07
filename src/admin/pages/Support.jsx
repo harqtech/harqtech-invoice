@@ -35,7 +35,7 @@ export default function Support() {
                 className={
                   tab === k
                     ? "seg on border border-navy !px-4"
-                    : "seg border border-[#98A2B3] !bg-white !px-4"
+                    : "seg border border-line-strong !bg-surface !px-4"
                 }
                 onClick={() => setTab(k)}
               >
@@ -63,7 +63,7 @@ export default function Support() {
                       }}
                       className={`flex w-full flex-col gap-1 rounded-[10px] px-3 py-3.5 text-left ${
                         on ? "bg-sky-soft" : "hover:bg-app"
-                      } ${i < list.length - 1 ? "border-b border-[#EEF0F4]" : ""}`}
+                      } ${i < list.length - 1 ? "border-b border-line-soft" : ""}`}
                     >
                       <span className="flex items-center justify-between gap-2">
                         <span className="truncate text-[15px] font-semibold">{t.subject}</span>

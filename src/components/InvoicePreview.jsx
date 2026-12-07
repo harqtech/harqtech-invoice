@@ -1,10 +1,10 @@
 import { money, totals } from "../lib.js";
 
 const badge = {
-  Paid: "bg-[#E3F5EA] text-[#0B6B33]",
-  Pending: "bg-[#FFF1CC] text-[#7A4B00]",
-  Overdue: "bg-[#FDE6E6] text-[#A4201A]",
-  Draft: "bg-[#EEF0F4] text-ink-mid",
+  Paid: "bg-ok-bg text-ok",
+  Pending: "bg-warn-bg text-warn",
+  Overdue: "bg-bad-bg text-bad",
+  Draft: "bg-line-soft text-ink-mid",
 };
 const fmt = (d) =>
   d
@@ -34,7 +34,7 @@ export default function InvoicePreview({ inv, bare = false }) {
   return (
     <div
       id={bare ? undefined : "invoice-preview"}
-      className={`min-w-0 bg-white [overflow-wrap:anywhere] ${
+      className={`paper min-w-0 bg-white text-ink [overflow-wrap:anywhere] ${
         bare
           ? "p-8"
           : "rounded-xl border border-line p-5 shadow-lg sm:p-8"
@@ -158,7 +158,7 @@ export default function InvoicePreview({ inv, bare = false }) {
           <p className="text-xs text-ink-muted">{inv.notes}</p>
         </div>
       )}
-      <p className="mt-8 border-t border-line pt-3 text-center text-[11px] text-[#667085]">
+      <p className="mt-8 border-t border-line pt-3 text-center text-[11px] text-ink-faint">
         Created with Harq Invoice. Sign up to remove this footer.
       </p>
     </div>

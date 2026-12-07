@@ -1,14 +1,25 @@
+// Colours are CSS variables (set in src/index.css) so the signed-in app can
+// switch to dark mode: html.dark swaps every value at once. Navy stays the
+// same in both themes (headers, chips, buttons with white text).
+const v = (name) => `rgb(var(--c-${name}) / <alpha-value>)`
+
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        sky: { brand: '#2EAADC', deep: '#0369A1', soft: '#F0F9FF', tint: '#E0F2FE' },
-        navy: { DEFAULT: '#1F1A6B', dark: '#14104D' },
-        ink: { DEFAULT: '#101828', mid: '#344054', muted: '#475467' },
-        line: '#E4E7EC',
-        page: '#F4F8FC',
-        app: '#F7F7FB',
+        sky: { brand: v('sky-brand'), deep: v('sky-deep'), soft: v('sky-soft'), tint: v('sky-tint'), line: v('sky-line') },
+        navy: { DEFAULT: '#1F1A6B', dark: '#14104D', ink: v('navy-ink') },
+        ink: { DEFAULT: v('ink'), mid: v('ink-mid'), muted: v('ink-muted'), faint: v('ink-faint') },
+        line: { DEFAULT: v('line'), soft: v('line-soft'), strong: v('line-strong') },
+        field: v('field'),
+        page: v('page'),
+        app: v('app'),
+        surface: v('surface'),
+        ok: { DEFAULT: v('ok'), bg: v('ok-bg') },
+        warn: { DEFAULT: v('warn'), bg: v('warn-bg'), soft: v('warn-soft'), line: v('warn-line') },
+        bad: { DEFAULT: v('bad'), bg: v('bad-bg'), line: v('bad-line') },
       },
       // Menu panels: fade and slide down in 300ms, not slow and not abrupt.
       keyframes: {
