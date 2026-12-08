@@ -47,15 +47,66 @@ export async function downloadDoc(kind, doc, html) {
   downloadBlob(await docPdf(kind, doc, html), pdfName(kind, doc));
 }
 
-/** Whether this browser can hand a PDF to another app (phones: WhatsApp, Gmail…). */
-export const canShareFiles = () => {
+/** "RCT-0001.png" */
+export const imageName = (kind, doc) => `${doc?.number || kind}.png`;
+
+/**
+ * A picture (PNG Blob) of a saved invoice or receipt, made in this browser
+ * from the same HTML as its PDF. For apps that take pictures, not PDFs
+ * (Instagram, Facebook, WhatsApp Status).
+ */
+export async function docImage(kind, doc, html) {
+  const src = html || (await previewHtml(kind, doc.id));
+  if (!src) throw new Error("The document could not be drawn.");
+  const { htmlImageInBrowser } = await import("./browserPdf.js");
+  return htmlImageInBrowser(src);
+}
+
+/** Whether this browser can hand a file of this type to other apps (phones: WhatsApp, Instagram…). */
+export const canShareType = (type, name) => {
   try {
-    const probe = new File([new Blob(["%PDF"])], "x.pdf", { type: "application/pdf" });
+    const probe = new File([new Blob(["x"])], name, { type });
     return Boolean(navigator.canShare?.({ files: [probe] }));
   } catch {
     return false;
   }
 };
+
+/** Whether this browser can hand a PDF to another app (phones: WhatsApp, Gmail…). */
+export const canShareFiles = () => canShareType("application/pdf", "x.pdf");
+
+/**
+ * The customer's number as WhatsApp wants it (country code, digits only), or
+ * "" when we cannot tell the country. "0803…" counts as Nigerian for naira
+ * documents.
+ */
+export function whatsappNumber(phone, currency) {
+  const raw = String(phone || "").trim();
+  const d = raw.replace(/\D/g, "");
+  if (!d) return "";
+  if (raw.startsWith("+")) return d.length >= 8 ? d : "";
+  if (d.startsWith("00")) return d.slice(2);
+  if (d.startsWith("0") && d.length === 11 && currency === "NGN") return `234${d.slice(1)}`;
+  return d.length >= 11 && !d.startsWith("0") ? d : "";
+}
+
+/** Opens WhatsApp (app, desktop or web) with the message typed, to `number` if given. */
+export const whatsappLink = (number, text) =>
+  `https://wa.me/${number || ""}?text=${encodeURIComponent(text)}`;
+
+/** Short message for chats: "Hello Ada, here is your receipt RCT-0001 for ₦15,000 from Ada Designs. …" */
+export function chatText({ kind, number, customer, amount, due, business }) {
+  const hello = `Hello${customer ? ` ${customer}` : ""},`;
+  const from = business ? ` from ${business}` : "";
+  const dueText = due
+    ? `, due ${new Date(`${due}T00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`
+    : "";
+  const body =
+    kind === "receipt"
+      ? `here is your receipt ${number || ""}${amount ? ` for ${amount}` : ""}${from}. Thank you for your payment!`
+      : `here is invoice ${number || ""}${amount ? ` for ${amount}` : ""}${from}${dueText}. Thank you!`;
+  return `${hello} ${body}`.replace(/ +/g, " ").replace(/ \./g, ".").trim();
+}
 
 /** mailto: link with the address, subject and message filled in. */
 export const mailtoLink = (to, subject, body) =>

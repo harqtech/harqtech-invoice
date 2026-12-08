@@ -32,7 +32,7 @@ const LINKS = [
   ["/admin/webhooks", "Webhook events", IconBolt],
   ["/admin/audit-log", "Audit log", IconHistory],
   ["/admin/ads", "Ads", IconMegaphone],
-  ["/admin/support", "Support", IconChat],
+  ["/admin/support", "Feedback", IconChat],
   ["/admin/settings", "Site settings", IconSettings],
 ];
 

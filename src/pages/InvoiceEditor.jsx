@@ -8,12 +8,23 @@ import {
 } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
 import { request } from "../api.js";
-import { docPdf, downloadDoc, emailSubject, emailText, pdfName, serverCouldNotSend } from "../docOut.js";
+import {
+  chatText,
+  docImage,
+  docPdf,
+  downloadDoc,
+  emailSubject,
+  emailText,
+  pdfName,
+  serverCouldNotSend,
+  whatsappNumber,
+} from "../docOut.js";
 import { CURRENCIES, inDays, money, today, uid } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
 import AdSlot from "../components/AdSlot.jsx";
 import FitFrame from "../components/FitFrame.jsx";
 import SendYourself from "../components/SendYourself.jsx";
+import ShareDoc from "../components/ShareDoc.jsx";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
 import {
   IconCheck,
@@ -23,6 +34,7 @@ import {
   IconPlus,
   IconPrint,
   IconSend,
+  IconShare,
   IconTrash,
 } from "../components/icons.jsx";
 
@@ -330,6 +342,8 @@ function Editor({ id }) {
   const [sendErr, setSendErr] = useState(null);
   // "Send it yourself" panel: null, or { reason } (why our server could not send).
   const [diy, setDiy] = useState(null);
+  // "Share invoice" panel (WhatsApp, Instagram, Facebook… as a PDF or picture).
+  const [shareOpen, setShareOpen] = useState(false);
 
   const readOnly = yes(business?.is_read_only);
   const status = saved?.status || "draft";
@@ -662,7 +676,26 @@ function Editor({ id }) {
   const openSend = () => {
     setSendErr(null);
     setDiy(null);
+    setShareOpen(false);
     setSendForm({ to: customerEmail, message: "", send_copy_to_me: false });
+  };
+
+  /** Open "Share invoice", saving first so the shared file matches the screen. */
+  const openShare = async () => {
+    setSendForm(null);
+    if (dirty && !readOnly) {
+      clearMessages();
+      setBusy("share");
+      try {
+        await persist(undefined);
+      } catch (e) {
+        setErr(e);
+        return;
+      } finally {
+        setBusy("");
+      }
+    }
+    setShareOpen(true);
   };
 
   const sendEmail = async (e) => {
@@ -753,6 +786,19 @@ function Editor({ id }) {
     if (dirty && !readOnly) inv = await persist(undefined);
     return docPdf("invoice", inv, html);
   };
+  const shareImage = () => docImage("invoice", saved, html);
+  const customerPhone =
+    (f.custMode === "new" ? f.cust.phone : selectedCustomer?.phone) ||
+    saved?.customer_snapshot?.phone ||
+    "";
+  const shareText = chatText({
+    kind: "invoice",
+    number: saved?.number,
+    customer: (f.custMode === "new" ? f.cust.name : selectedCustomer?.name) || saved?.customer_snapshot?.name,
+    amount: sums ? fmt(sums.total, cur) : "",
+    due: f.due_date,
+    business: business?.name,
+  });
 
   return (
     <>
@@ -788,6 +834,27 @@ function Editor({ id }) {
             >
               <IconCheck />
               {busy === "paid" ? "Marking…" : "Mark paid"}
+            </button>
+          )}
+          {saved && (
+            <button
+              type="button"
+              className={`btn ${
+                isDraft
+                  ? moreOpen
+                    ? "max-lg:order-last max-lg:w-full"
+                    : "max-lg:hidden"
+                  : "max-lg:w-12 max-lg:!px-0"
+              }`}
+              onClick={openShare}
+              disabled={working || !hasItems}
+              aria-expanded={shareOpen}
+              title="Share on WhatsApp, Instagram, Facebook…"
+            >
+              <IconShare />
+              <span className={isDraft ? "" : "max-lg:sr-only"}>
+                {busy === "share" ? "Saving…" : "Share"}
+              </span>
             </button>
           )}
           {isDraft ? (
@@ -869,6 +936,20 @@ function Editor({ id }) {
       )}
       <Notice>{notice}</Notice>
       <ActionError err={err} resend={resend} onResend={resendVerification} />
+
+      {shareOpen && saved?.id && !dirty && (
+        <ShareDoc
+          key={snap}
+          kind="invoice"
+          fileBase={saved.number || "invoice"}
+          getPdf={diyPdf}
+          getImage={shareImage}
+          text={shareText}
+          whatsapp={whatsappNumber(customerPhone, cur)}
+          onEmail={readOnly ? null : openSend}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
 
       {sendForm && (
         <form

@@ -17,6 +17,7 @@ import { BurgerIcon } from "./MobileDrawer.jsx";
 import {
   IconCustomers,
   IconDashboard,
+  IconHelp,
   IconInvoice,
   IconList,
   IconLogout,
@@ -34,6 +35,7 @@ const LINKS = [
   ["/app/customers", "Customers", IconCustomers, false],
   ["/app/templates", "Templates", IconTemplates, false],
   ["/app/settings", "Settings", IconSettings, false],
+  ["/app/support", "Help & feedback", IconHelp, false],
 ];
 
 // Phone tab bar from the mobile design. Everything else lives in the menu.

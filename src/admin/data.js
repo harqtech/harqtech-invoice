@@ -188,10 +188,3 @@ export const AD_RULES = [
   { id: "no_auth_ads", label: "Never show ads on sign in and sign up", on: true },
 ];
 
-export const TICKETS = [
-  { id: 1, subject: "PDF is cut off on page 2", from: "Amara Okafor", email: "amara@example.com", plan: "Free plan", when: "12 minutes ago", state: "new", status: "open", body: "When I download my invoice the last line item is cut off at the bottom of page 1 and the total is missing. I used the Modern template with 14 items." },
-  { id: 2, subject: "Payment failed but I was charged", from: "Priya Nair", email: "priya@example.com", plan: "Business plan", when: "1 hour ago", state: "new", status: "open", body: "My card was charged for the Business plan but the app still says my payment failed and I am on the Free plan." },
-  { id: 3, subject: "How do I remove the footer?", from: "Zanele Dlamini", email: "zanele@example.com", plan: "Business plan", when: "yesterday", state: "open", status: "open", body: "I upgraded last week but the Harqtech footer still shows on my invoices. How do I remove it?" },
-  { id: 4, subject: "Change my currency to naira", from: "Daniel Reyes", email: "daniel@example.com", plan: "Business plan", when: "yesterday", state: "open", status: "waiting", body: "I want all new invoices in NGN. Where do I change the default currency?" },
-  { id: 5, subject: "Request a Creative template change", from: "Tobias Lindqvist", email: "tobias@example.com", plan: "Pro plan", when: "Nov 18", state: "open", status: "closed", body: "Could the Creative template show the logo on the right instead of the left?" },
-];

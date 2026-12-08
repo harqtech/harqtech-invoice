@@ -53,6 +53,7 @@ const BillingCallback = lazyPage(() => import("./pages/BillingCallback.jsx"));
 const Templates = lazyPage(() => import("./pages/Templates.jsx"));
 const About = lazyPage(() => import("./pages/info/About.jsx"));
 const Contact = lazyPage(() => import("./pages/info/Contact.jsx"));
+const Support = lazyPage(() => import("./pages/Support.jsx"));
 const Privacy = lazyPage(() => import("./pages/info/Privacy.jsx"));
 const Terms = lazyPage(() => import("./pages/info/Terms.jsx"));
 const Refunds = lazyPage(() => import("./pages/info/Refunds.jsx"));
@@ -134,6 +135,7 @@ export default function App() {
             <Route path="/templates" element={page(Templates)} />
             <Route path="/about" element={page(About)} />
             <Route path="/contact" element={page(Contact)} />
+            <Route path="/support" element={page(Support)} />
             <Route path="/privacy" element={page(Privacy)} />
             <Route path="/terms" element={page(Terms)} />
             <Route path="/refunds" element={page(Refunds)} />
@@ -161,6 +163,7 @@ export default function App() {
                 <Route path="customers" element={page(Customers)} />
                 <Route path="templates" element={page(Templates, { inApp: true })} />
                 <Route path="settings" element={page(Settings)} />
+                <Route path="support" element={page(Support, { inApp: true })} />
               </Route>
             </Route>
 

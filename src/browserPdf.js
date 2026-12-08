@@ -136,10 +136,35 @@ const imagesReady = (doc) =>
  * The HTML is drawn in a hidden frame with scripts turned off.
  */
 export async function htmlPdfInBrowser(html, title = "Document") {
-  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-    import("html2canvas-pro"),
-    import("jspdf"),
-  ]);
+  const { jsPDF } = await import("jspdf");
+  const { canvas, width, pages } = await drawHtml(html);
+  return canvasToPdf(jsPDF, canvas, width, pages, title);
+}
+
+/**
+ * A picture (PNG Blob) of an invoice or receipt from its server-made HTML,
+ * for sharing where PDFs do not go: Instagram, Facebook, WhatsApp Status.
+ * One tall picture, cut just below the last line of the document.
+ */
+export async function htmlImageInBrowser(html) {
+  const { canvas, width, pages } = await drawHtml(html);
+  const scale = canvas.width / width;
+  const end = Math.min(canvas.height, Math.ceil((pages[pages.length - 1][1] + 32) * scale));
+  const out = document.createElement("canvas");
+  out.width = canvas.width;
+  out.height = end;
+  const ctx = out.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(canvas, 0, 0);
+  const blob = await new Promise((done) => out.toBlob(done, "image/png"));
+  if (!blob) throw new Error("The picture could not be made.");
+  return blob;
+}
+
+/** Draws the HTML at A4 width in a hidden frame: { canvas, width, pages }. */
+async function drawHtml(html) {
+  const { default: html2canvas } = await import("html2canvas-pro");
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.tabIndex = -1;
@@ -186,7 +211,7 @@ export async function htmlPdfInBrowser(html, title = "Document") {
       windowWidth: PAGE_W_PX,
       windowHeight: page.scrollHeight,
     });
-    return canvasToPdf(jsPDF, canvas, page.offsetWidth || PAGE_W_PX, pages, title);
+    return { canvas, width: page.offsetWidth || PAGE_W_PX, pages };
   } finally {
     frame.remove();
   }

@@ -38,7 +38,7 @@ function adsense(client) {
 // Search engines: /sitemap.xml lists the public pages and every guide, and
 // /robots.txt points to it and keeps crawlers out of the signed-in app.
 function seoFiles() {
-  const PAGES = ['/', '/create', '/templates', '/pricing', '/guides', '/about', '/contact', '/privacy', '/terms', '/refunds']
+  const PAGES = ['/', '/create', '/templates', '/pricing', '/guides', '/about', '/contact', '/support', '/privacy', '/terms', '/refunds']
   return {
     name: 'seo-files',
     generateBundle() {

@@ -2,12 +2,23 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
 import { request } from "../api.js";
-import { docPdf, downloadDoc, emailSubject, emailText, pdfName, serverCouldNotSend } from "../docOut.js";
+import {
+  chatText,
+  docImage,
+  docPdf,
+  downloadDoc,
+  emailSubject,
+  emailText,
+  pdfName,
+  serverCouldNotSend,
+  whatsappNumber,
+} from "../docOut.js";
 import { CURRENCIES, money, today } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
 import AdSlot from "../components/AdSlot.jsx";
 import FitFrame from "../components/FitFrame.jsx";
 import SendYourself from "../components/SendYourself.jsx";
+import ShareDoc from "../components/ShareDoc.jsx";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
 import {
   IconClose,
@@ -16,6 +27,7 @@ import {
   IconPlus,
   IconPrint,
   IconSend,
+  IconShare,
   IconTrash,
 } from "../components/icons.jsx";
 
@@ -206,7 +218,7 @@ async function loadAllCustomers() {
   return all;
 }
 
-function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
+function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate }) {
   // Phones: secondary actions fold behind a More button in the bottom bar.
   const [moreOpen, setMoreOpen] = useState(false);
   const nav = useNavigate();
@@ -247,6 +259,8 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
   const [sendErr, setSendErr] = useState(null);
   // "Send it yourself" panel: null, or { reason } (why our server could not send).
   const [diy, setDiy] = useState(null);
+  // "Share receipt" panel (WhatsApp, Instagram, Facebook… as a PDF or picture).
+  const [shareOpen, setShareOpen] = useState(Boolean(seedShare));
 
   // Load the receipt (edit mode), customers, templates and the next number.
   useEffect(() => {
@@ -418,6 +432,7 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
             receipt: r,
             notice: extra.notice || "Receipt saved.",
             error: extra.error || null,
+            share: Boolean(extra.share),
           },
         });
       }
@@ -491,7 +506,20 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
     setSend((s) => ({ ...s, to: s.to || customerEmail || "" }));
     setSendErr(null);
     setDiy(null);
+    setShareOpen(false);
     setSendOpen(true);
+  };
+
+  /** Open "Share receipt", saving first so the shared file matches the screen. */
+  const openShare = async () => {
+    setSendOpen(false);
+    setNotice("");
+    if (!editing) {
+      if (!readOnly) await save(() => ({ share: true }));
+      return;
+    }
+    if (dirty && !readOnly && !(await save())) return;
+    setShareOpen(true);
   };
 
   /** Email a saved receipt. Returns { notice } or { error }. */
@@ -614,6 +642,18 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
     if (!r?.id) throw new Error("Save the receipt first.");
     return docPdf("receipt", r, preview.html);
   };
+  // What "Share receipt" sends: the on-screen design, when it is up to date.
+  const shownHtml = preview.key === previewKey ? preview.html : "";
+  const shareImage = () => docImage("receipt", rec, shownHtml);
+  const customerPhone =
+    customer?.phone || (f.customer === rec?.customer ? snapshot?.phone : "");
+  const shareText = chatText({
+    kind: "receipt",
+    number: rec?.number,
+    customer: customer?.name || snapshot?.name,
+    amount: fmtMoney(!dirty && rec?.total != null ? rec.total : total, f.currency),
+    business: business?.name,
+  });
 
   return (
     <>
@@ -670,6 +710,17 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
           )}
           <button
             type="button"
+            className="btn max-lg:w-12 max-lg:!px-0"
+            onClick={openShare}
+            disabled={disabled || !hasItems || (!rec && readOnly)}
+            aria-expanded={shareOpen}
+            title="Share on WhatsApp, Instagram, Facebook…"
+          >
+            <IconShare size={18} />
+            <span className="max-lg:sr-only">Share</span>
+          </button>
+          <button
+            type="button"
             className="btn btn-p max-lg:order-first max-lg:flex-1"
             onClick={() => save()}
             disabled={disabled || readOnly || (editing && !dirty)}
@@ -709,6 +760,20 @@ function Editor({ id, seed, seedNotice, seedError, initialTemplate }) {
       )}
       <Notice>{notice}</Notice>
       <ApiNote error={err} />
+
+      {shareOpen && rec?.id && !dirty && (
+        <ShareDoc
+          key={savedKey}
+          kind="receipt"
+          fileBase={rec.number || "receipt"}
+          getPdf={diyPdf}
+          getImage={shareImage}
+          text={shareText}
+          whatsapp={whatsappNumber(customerPhone, f.currency)}
+          onEmail={readOnly ? null : openSend}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
 
       {sendOpen && (
         <form
@@ -1296,6 +1361,7 @@ export default function ReceiptEditor() {
       seed={seed}
       seedNotice={seed ? loc.state?.notice : ""}
       seedError={seed ? loc.state?.error : null}
+      seedShare={seed ? Boolean(loc.state?.share) : false}
       initialTemplate={
         id ? "" : new URLSearchParams(loc.search).get("template") || ""
       }
