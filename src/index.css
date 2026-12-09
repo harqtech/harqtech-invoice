@@ -313,6 +313,13 @@ html {
   }
 }
 
+/* For one moment while a saved page is swapped for the live one (main.jsx):
+   things already on screen must not fade in again. */
+.taking-over,
+.taking-over * {
+  transition: none !important;
+}
+
 /* Entrance for titles: give .rise and style={{ "--d": ms }}. */
 .rise {
   animation: rise 800ms var(--ease-out) backwards;
