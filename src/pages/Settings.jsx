@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { request } from "../api.js";
 import { useAuth } from "../AuthContext.jsx";
@@ -155,7 +155,8 @@ function SettingsBody({ business }) {
   const [logoLocal, setLogoLocal] = useState("");
   // The server's logo link did not open (saved, but the server cannot show it).
   const [logoBroken, setLogoBroken] = useState("");
-  const fileRef = useRef(null);
+  // A picture is being dragged over the logo box (computers).
+  const [logoDrag, setLogoDrag] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -178,6 +179,7 @@ function SettingsBody({ business }) {
     [form, saved],
   );
   const readOnly = truthy(biz?.is_read_only);
+  const logoOff = logoBusy || readOnly;
 
   const set = (k) => (e) => {
     const v = e.target.value;
@@ -209,9 +211,7 @@ function SettingsBody({ business }) {
     }
   };
 
-  const uploadLogo = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
+  const uploadLogo = async (file) => {
     if (!file) return;
     setLogoErr(null);
     setLogoOk("");
@@ -354,48 +354,74 @@ function SettingsBody({ business }) {
             subtitle="Shown at the top of every invoice and receipt."
           >
             <div className="flex flex-wrap items-start gap-5">
-              {/* Phones: logo beside the button and its messages. Wider: a column. */}
+              {/* Phones: logo beside the button and its messages. Wider: a column.
+                  The button and the logo box are labels for the file input, so
+                  the browser itself opens the file picker (a script-triggered
+                  click can be blocked). On computers a picture can also be
+                  dropped on the box. */}
               <div className="flex w-full items-center gap-4 sm:w-[180px] sm:flex-col sm:items-start sm:gap-2.5">
-                {logoSrc ? (
-                  <img
-                    key={logoSrc}
-                    src={logoSrc}
-                    alt={`${form.name || "Business"} logo`}
-                    className={`h-20 w-20 shrink-0 rounded-2xl border border-line bg-white object-contain sm:h-[120px] sm:w-[120px] ${logoBusy ? "opacity-60" : ""}`}
-                    onError={() => {
-                      // The server's link to the logo does not open.
-                      if (logoSrc === biz?.logo_url) setLogoBroken(biz.logo_url);
-                    }}
-                  />
-                ) : (
-                  <div
-                    className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-sky-tint font-display text-[28px] font-extrabold text-sky-deep sm:h-[120px] sm:w-[120px] sm:text-[40px]"
-                    aria-hidden="true"
-                  >
-                    {initials(form.name)}
-                  </div>
-                )}
-                <input
-                  ref={fileRef}
-                  id="logo-file"
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/*"
-                  className="sr-only"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  onChange={uploadLogo}
-                />
+                <label
+                  htmlFor={logoOff ? undefined : "logo-file"}
+                  title={logoOff ? undefined : "Choose a logo, or drop a picture here"}
+                  className={`shrink-0 rounded-2xl ${logoOff ? "" : "cursor-pointer"} ${logoDrag ? "ring-4 ring-sky-brand/60" : ""}`}
+                  onDragOver={(e) => {
+                    if (logoOff) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = "copy";
+                    setLogoDrag(true);
+                  }}
+                  onDragLeave={() => setLogoDrag(false)}
+                  onDrop={(e) => {
+                    setLogoDrag(false);
+                    if (logoOff) return;
+                    e.preventDefault();
+                    uploadLogo(e.dataTransfer.files?.[0]);
+                  }}
+                >
+                  {logoSrc ? (
+                    <img
+                      key={logoSrc}
+                      src={logoSrc}
+                      alt={`${form.name || "Business"} logo`}
+                      className={`h-20 w-20 rounded-2xl border border-line bg-white object-contain sm:h-[120px] sm:w-[120px] ${logoBusy ? "opacity-60" : ""}`}
+                      onError={() => {
+                        // The server's link to the logo does not open.
+                        if (logoSrc === biz?.logo_url) setLogoBroken(biz.logo_url);
+                      }}
+                    />
+                  ) : (
+                    <span
+                      className="flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-tint font-display text-[28px] font-extrabold text-sky-deep sm:h-[120px] sm:w-[120px] sm:text-[40px]"
+                      aria-hidden="true"
+                    >
+                      {initials(form.name)}
+                    </span>
+                  )}
+                </label>
                 <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-                  <button
-                    type="button"
-                    className="btn h-10 text-sm"
-                    disabled={logoBusy || readOnly}
-                    onClick={() => fileRef.current?.click()}
+                  <label
+                    className={`btn h-10 text-sm focus-within:ring-2 focus-within:ring-sky-brand/40 ${logoOff ? "cursor-not-allowed opacity-60" : ""}`}
+                    aria-disabled={logoOff || undefined}
                   >
                     <IconUpload width={16} height={16} />
                     {logoBusy ? "Uploading…" : biz?.logo_url ? "Change logo" : "Upload logo"}
-                  </button>
-                  <span className="text-xs text-ink-muted">PNG or JPG, square works best.</span>
+                    <input
+                      id="logo-file"
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/*"
+                      className="sr-only"
+                      disabled={logoOff}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        uploadLogo(file);
+                      }}
+                    />
+                  </label>
+                  <span className="text-xs text-ink-muted">
+                    PNG or JPG, square works best.
+                    <span className="hidden sm:inline"> Or drop a picture on the box.</span>
+                  </span>
                   <div className="flex w-full flex-col gap-2" aria-live="polite">
                     <ApiErrorNote error={logoErr} />
                     {logoBroken ? (
