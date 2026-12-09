@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react'
 import process from 'node:process'
 import { defineConfig, loadEnv } from 'vite'
 import { ARTICLES } from './src/guides/articles.js'
-import { SITE } from './src/site.js'
+import { PUBLIC_PAGES, SITE } from './src/site.js'
 
 // Google AdSense site verification. With a publisher ID (ca-pub-...) the build:
 //   * writes /ads.txt,
@@ -38,12 +38,13 @@ function adsense(client) {
 // Search engines: /sitemap.xml lists the public pages and every guide, and
 // /robots.txt points to it and keeps crawlers out of the signed-in app.
 function seoFiles() {
-  const PAGES = ['/', '/create', '/templates', '/pricing', '/guides', '/about', '/contact', '/support', '/privacy', '/terms', '/refunds']
   return {
     name: 'seo-files',
     generateBundle() {
+      // Only the browser build writes these (not the page-rendering build).
+      if (this.environment?.config?.build?.ssr) return
       const urls = [
-        ...PAGES.map((p) => ({ loc: p, lastmod: null })),
+        ...PUBLIC_PAGES.map((p) => ({ loc: p, lastmod: null })),
         ...ARTICLES.map((a) => ({ loc: `/guides/${a.slug}`, lastmod: a.published })),
       ]
       const xml =

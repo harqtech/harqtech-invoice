@@ -16,6 +16,11 @@ export const SITE = {
     "Create professional invoices and receipts in minutes. Free invoice generator with PDF download, customer list and payment tracking. Works on phone and desktop.",
 };
 
+// Public pages (the guides are added from src/guides/articles.js). They go in
+// the sitemap, and the build saves each one as a finished page for search
+// engines and link previews (scripts/prerender.mjs).
+export const PUBLIC_PAGES = ["/", "/create", "/templates", "/pricing", "/guides", "/about", "/contact", "/support", "/privacy", "/terms", "/refunds"];
+
 // Footer links on public pages: [heading, [[path, label], ...]].
 export const FOOTER_LINKS = [
   ["Product", [["/create", "Create invoice"], ["/templates", "Templates"], ["/pricing", "Pricing"], ["/guides", "Guides"]]],

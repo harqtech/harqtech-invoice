@@ -48,6 +48,9 @@ export default function MobileDrawer({ open, onClose, id, label = "Menu", hideAt
     };
   }, [open, hideAt]);
 
+  // While the build saves pages as HTML there is no page body to attach to;
+  // the menu is closed then anyway.
+  if (typeof document === "undefined") return null;
   return createPortal(
     <div className={`drawer drawer-${tone}${open ? " is-open" : ""}`} inert={!open}>
       <div className="drawer-backdrop" onClick={onClose} aria-hidden="true" />
