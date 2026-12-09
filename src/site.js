@@ -3,7 +3,7 @@
 export const SITE = {
   name: "Harqtech Invoice",
   company: "Harqtech",
-  url: "https://harqtech-invoice.vercel.app",
+  url: "https://hartechinvoice.com",
   email: "techharq@gmail.com",
   phone: "+234 902 465 8871",
   phoneHref: "tel:+2349024658871",
