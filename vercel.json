@@ -5,15 +5,15 @@
   "outputDirectory": "dist",
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "harqtech-invoice.vercel.app" }],
-      "destination": "https://hartechinvoice.com/:path*",
+      "destination": "https://hartechinvoice.com/$1",
       "permanent": true
     },
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "www.hartechinvoice.com" }],
-      "destination": "https://hartechinvoice.com/:path*",
+      "destination": "https://hartechinvoice.com/$1",
       "permanent": true
     }
   ],
