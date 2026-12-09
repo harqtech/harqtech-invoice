@@ -422,6 +422,14 @@ function SettingsBody({ business }) {
                     PNG or JPG, square works best.
                     <span className="hidden sm:inline"> Or drop a picture on the box.</span>
                   </span>
+                  {readOnly && (
+                    <p className="rounded-xl bg-warn-bg px-3 py-2 text-xs text-warn">
+                      Logo upload is off because this business is read-only on your current plan.{" "}
+                      <Link to="/pricing" className="font-semibold underline">
+                        See plans
+                      </Link>
+                    </p>
+                  )}
                   <div className="flex w-full flex-col gap-2" aria-live="polite">
                     <ApiErrorNote error={logoErr} />
                     {logoBroken ? (
