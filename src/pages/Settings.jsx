@@ -934,7 +934,7 @@ function AccountSection({ user }) {
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm text-ink-mid">
-              Optional: verify your email so we can reach you about your account.
+              Verify your email to send invoices and receipts.
             </p>
             <button
               type="button"

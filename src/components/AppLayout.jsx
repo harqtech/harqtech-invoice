@@ -12,6 +12,7 @@ import { isAdminUser, planCodeOf } from "../lib.js";
 import { usePageFade } from "../motion.js";
 import BusinessSetup from "./BusinessSetup.jsx";
 import { ThemeSwitch } from "./ThemeToggle.jsx";
+import VerifyEmailBanner from "./VerifyEmailBanner.jsx";
 import { BurgerIcon } from "./MobileDrawer.jsx";
 import {
   IconCustomers,
@@ -220,6 +221,7 @@ export default function AppLayout() {
       </aside>
 
       <main ref={mainRef} className="relative flex min-w-0 flex-1 flex-col gap-6 px-4 pb-28 pt-6 sm:px-8 sm:pt-7 lg:pb-10">
+        <VerifyEmailBanner />
         {business?.is_read_only && String(business.is_read_only) !== "false" && (
           <p className="rounded-xl bg-warn-bg px-4 py-2.5 text-sm text-warn">
             This business is read-only on your current plan.{" "}

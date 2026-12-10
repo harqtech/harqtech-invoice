@@ -222,7 +222,7 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
   // Phones: secondary actions fold behind a More button in the bottom bar.
   const [moreOpen, setMoreOpen] = useState(false);
   const nav = useNavigate();
-  const { business } = useAuth();
+  const { business, user } = useAuth();
   const editing = Boolean(id);
   const readOnly = truthy(business?.is_read_only);
 
@@ -750,6 +750,12 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
           <Link to="/pricing" className="font-semibold underline">
             Upgrade your plan
           </Link>
+        </p>
+      )}
+      {user && user.is_email_verified === false && (
+        <p className="rounded-xl bg-warn-bg px-4 py-3 text-sm text-warn">
+          Verify your email address to save and send receipts. Check your inbox
+          for the verification link.
         </p>
       )}
       <Notice>{notice}</Notice>

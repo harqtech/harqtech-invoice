@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { request } from "../api.js";
 import { useAuth } from "../AuthContext.jsx";
 import AuthShell from "../components/AuthShell.jsx";
 import FieldError from "../components/FieldError.jsx";
@@ -45,10 +46,8 @@ function errorText(err) {
 
 export default function SignUp() {
   usePageMeta("Create a free account", "Create a free Harqtech Invoice account to save customers, keep your invoices and track payments.", "/register");
-  const { register, login } = useAuth();
-  const navigate = useNavigate();
-  // Shown only if the server will not let a new, unverified account in yet:
-  // the address the verification link went to ("Check your email").
+  const { register } = useAuth();
+  // The address we just emailed a verification link to (shows "Check your email").
   const [sent, setSent] = useState("");
   const [f, setF] = useState({
     full_name: "",
@@ -79,32 +78,23 @@ export default function SignUp() {
     e.preventDefault();
     setBusy(true);
     setErr(null);
-    const body = {
-      full_name: f.full_name.trim(),
-      email: f.email.trim(),
-      password: f.password,
-      country: f.country,
-      default_currency: f.default_currency,
-    };
-    if (f.business_name.trim()) body.business_name = f.business_name.trim();
     try {
+      const body = {
+        full_name: f.full_name.trim(),
+        email: f.email.trim(),
+        password: f.password,
+        country: f.country,
+        default_currency: f.default_currency,
+      };
+      if (f.business_name.trim()) body.business_name = f.business_name.trim();
       await register(body);
-    } catch (e2) {
-      setErr(e2);
-      setBusy(false);
-      return;
-    }
-    // Straight in: sign in with the details just used. Once signed in, the
-    // sign-up page moves on to the app by itself (GuestOnly in App.jsx).
-    try {
-      await login(body.email, body.password);
-    } catch (e2) {
+      // The server emails a verification link; tell them where it went.
+      setSent(body.email);
       setBusy(false);
       window.scrollTo({ top: 0 });
-      // The account exists. If the server still wants the email verified
-      // first, say where the link went; otherwise send them to sign in.
-      if (e2?.code === "email_not_verified") setSent(body.email);
-      else navigate("/login", { replace: true, state: { registered: true, email: body.email } });
+    } catch (e) {
+      setErr(e);
+      setBusy(false);
     }
   };
 
@@ -244,9 +234,28 @@ export default function SignUp() {
   );
 }
 
-/** After sign-up: the verification link is on its way to `email`. */
+/**
+ * After sign-up: the verification link is on its way to `email`. There is
+ * no way on from here except the link: the account only opens once the
+ * email is verified (the app checks again at sign-in).
+ */
 function CheckEmail({ email }) {
   const box = mailboxFor(email);
+  const [again, setAgain] = useState("idle"); // idle | busy | sent | failed
+  const sendAgain = async () => {
+    setAgain("busy");
+    try {
+      await request("/auth/resend-verification/", {
+        method: "POST",
+        body: { email },
+        auth: false,
+        as: "text",
+      });
+      setAgain("sent");
+    } catch {
+      setAgain("failed");
+    }
+  };
   return (
     <AuthShell
       heading="One last step."
@@ -269,18 +278,25 @@ function CheckEmail({ email }) {
               Open {box.name}
             </a>
           )}
-          <Link
-            to="/login"
-            replace
-            state={{ registered: true, email }}
+          <button
+            type="button"
             className={`btn btn-lg w-full${box ? "" : " btn-p"}`}
+            onClick={sendAgain}
+            disabled={again === "busy" || again === "sent"}
           >
-            Continue to sign in
-          </Link>
+            {again === "busy" ? "Sending…" : again === "sent" ? "New link sent" : "Send the link again"}
+          </button>
         </div>
+        {again === "failed" && (
+          <ErrorNote>We could not send a new link. Wait a minute and try again.</ErrorNote>
+        )}
         <p className="text-sm leading-relaxed text-ink-muted">
           No email after a few minutes? Check your spam or promotions folder.
-          You can send a new link after you sign in.
+          After you tap the link in the email, you can{" "}
+          <Link to="/login" replace state={{ registered: true, email }} className="font-semibold text-sky-deep underline">
+            sign in
+          </Link>
+          .
         </p>
       </div>
     </AuthShell>

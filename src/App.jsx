@@ -11,6 +11,7 @@ import { AuthProvider, useAuth } from "./AuthContext.jsx";
 import { isAdminUser } from "./lib.js";
 import Landing from "./components/Landing.jsx";
 import ThemeProvider from "./components/ThemeProvider.jsx";
+import VerifyGate from "./components/VerifyGate.jsx";
 import NotFound from "./pages/NotFound.jsx";
 
 // Every page except the landing page loads on first visit to it, so the first
@@ -110,16 +111,19 @@ const page = (Page, props) => (
   </Suspense>
 );
 
-/** Signed-out visitors go to sign in, remembering where they were headed. */
+/**
+ * Signed-out visitors go to sign in, remembering where they were headed.
+ * Signed-in accounts whose email is not verified yet see only the "Verify
+ * your email" screen: nobody uses the app before verifying (staff accounts
+ * excepted, so the admin can never be locked out).
+ */
 function Protected() {
   const { user, loading } = useAuth();
   const location = useLocation();
   if (loading) return <p className="p-10 text-center">Loading…</p>;
-  return user ? (
-    <Outlet />
-  ) : (
-    <Navigate to="/login" replace state={{ from: location }} />
-  );
+  if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
+  if (user.is_email_verified === false && !isAdminUser(user)) return <VerifyGate />;
+  return <Outlet />;
 }
 
 /** Signed-in people skip the sign-in screens and go back where they were headed. */
