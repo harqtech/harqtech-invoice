@@ -11,7 +11,7 @@ export const SITE = {
   whatsapp: "2349024658871",
   country: "Nigeria",
   // Shown as "Last updated" on the policy pages.
-  policiesUpdated: "5 December 2026",
+  policiesUpdated: "10 December 2026",
   description:
     "Create professional invoices and receipts in minutes. Free invoice generator with PDF download, customer list and payment tracking. Works on phone and desktop.",
 };

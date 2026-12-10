@@ -6,6 +6,7 @@ import { money, planCodeOf } from "../lib.js";
 import PublicHeader, { PublicFooter } from "../components/PublicHeader.jsx";
 import { ErrorNote, Loading } from "../components/ui.jsx";
 import { usePageMeta } from "../usePageMeta.js";
+import { usdFromNaira } from "../currency.js";
 
 // Short product copy under each plan name, keyed by the plan code enum
 // (free / business / pro). A plan with an unknown code simply shows none.
@@ -198,13 +199,23 @@ function PlanCard({ plan, currency, isCurrent, action, d = 0 }) {
         )}
       </div>
       {amount != null && (
-        <div className="flex flex-wrap items-baseline gap-1.5">
-          <span className="font-display text-[40px] font-extrabold tracking-[-0.02em]">
-            {price(amount, currency)}
-          </span>
-          <span className="text-sm text-ink-muted">
-            {periodLabel(plan.duration_days)}
-          </span>
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-baseline gap-1.5">
+            {/* Naira in Nigeria, about the same in dollars elsewhere. */}
+            <span className="font-display text-[40px] font-extrabold tracking-[-0.02em]">
+              <span className="cur-ngn">{price(amount, currency)}</span>
+              <span className="cur-usd">{usdFromNaira(amount)}</span>
+            </span>
+            <span className="text-sm text-ink-muted">
+              {periodLabel(plan.duration_days)}
+            </span>
+          </div>
+          {Number(amount) > 0 && (
+            <p className="cur-usd text-xs text-ink-muted">
+              Approximate. You&apos;re charged {price(amount, currency)} and
+              your bank converts it.
+            </p>
+          )}
         </div>
       )}
       {action}
@@ -456,7 +467,14 @@ export default function Pricing() {
 
         {plans && plans.length > 0 && (
           <p className="text-center text-sm text-ink-muted">
-            Prices in Nigerian naira. Payments are handled securely by Paystack.
+            <span className="cur-ngn">
+              Prices in Nigerian naira. Payments are handled securely by
+              Paystack.
+            </span>
+            <span className="cur-usd">
+              Dollar prices are approximate. Plans are charged in Nigerian
+              naira through Paystack, and your bank converts the amount.
+            </span>
           </p>
         )}
       </section>

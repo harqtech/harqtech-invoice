@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { request } from "../api.js";
+import { usdFromNaira } from "../currency.js";
 import { ARTICLES } from "../guides/articles.js";
 import { FOOTER_LINKS, SITE } from "../site.js";
 import { usePageMeta } from "../usePageMeta.js";
@@ -31,7 +32,7 @@ const DEFAULT_PLANS = [
     name: "Business",
     rank: 1,
     price_usd: "9.00",
-    price_ngn: "9000.00",
+    price_ngn: "3000.00",
     duration_days: 30,
     features: [
       "Unlimited invoices and receipts",
@@ -46,7 +47,7 @@ const DEFAULT_PLANS = [
     name: "Pro",
     rank: 2,
     price_usd: "19.00",
-    price_ngn: "19000.00",
+    price_ngn: "7000.00",
     duration_days: 30,
     features: [
       "Everything in Business",
@@ -58,7 +59,8 @@ const DEFAULT_PLANS = [
 
 const byRank = (a, b) => (Number(a.rank) || 0) - (Number(b.rank) || 0);
 
-/** Plans are paid in naira through Paystack: "₦9,000", or "₦9,000.50". */
+/** Plans are paid in naira through Paystack: "₦9,000", or "₦9,000.50".
+ *  Visitors outside Nigeria see about the same in dollars (currency.js). */
 const naira = (value) => {
   const n = Number(value) || 0;
   return `₦${n.toLocaleString("en-US", {
@@ -71,7 +73,8 @@ const Price = ({ plan }) => {
   const days = Number(plan.duration_days) || 30;
   return (
     <span className="h price">
-      {naira(plan.price_ngn)}
+      <span className="cur-ngn">{naira(plan.price_ngn)}</span>
+      <span className="cur-usd">{usdFromNaira(plan.price_ngn)}</span>
       <span className="per">{days === 30 ? "/month" : `/${days} days`}</span>
     </span>
   );
@@ -163,6 +166,7 @@ export default function Landing() {
       live = false;
     };
   }, []);
+
   return (
     <div className="lp">
       <section className="hero">
@@ -550,7 +554,13 @@ export default function Landing() {
         <div className="wrap stack">
           <div className="head" data-reveal="">
             <h2 className="h">Simple pricing</h2>
-            <p className="sub">Start free and upgrade when you are ready.</p>
+            <p className="sub">
+              Start free and upgrade when you are ready.
+              <span className="cur-usd">
+                {" "}
+                Dollar prices are approximate: plans are charged in naira.
+              </span>
+            </p>
           </div>
           <div className="g3">
             {plans.map((plan, i) => (

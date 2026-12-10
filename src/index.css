@@ -320,6 +320,13 @@ html {
   transition: none !important;
 }
 
+/* Plan prices: naira in Nigeria, dollars elsewhere (src/currency.js). Pages
+   render both; only the hidden one gets a display rule. */
+html:not([data-cur="usd"]) .cur-usd,
+html[data-cur="usd"] .cur-ngn {
+  display: none !important;
+}
+
 /* Entrance for titles: give .rise and style={{ "--d": ms }}. */
 .rise {
   animation: rise 800ms var(--ease-out) backwards;

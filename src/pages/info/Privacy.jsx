@@ -58,6 +58,9 @@ export default function Privacy() {
         <p>
           Like most websites, our hosting providers record technical data such as your IP address,
           browser type, device and the pages you visit, to keep the service running and secure.
+          Our host also tells the website which country you are in, worked out from your IP
+          address, so we can show plan prices in naira in Nigeria and in US dollars elsewhere. We
+          do not store it on our servers.
         </p>
 
         <h2>How we use your information</h2>
@@ -75,7 +78,7 @@ export default function Privacy() {
         <h2>Cookies, local storage and advertising</h2>
         <p>
           We use your browser&apos;s local storage to keep you signed in, remember which business you
-          are working on, and save drafts. You can clear it at any time in your browser settings;
+          are working on, remember your country for showing prices, and save drafts. You can clear it at any time in your browser settings;
           you will then be signed out.
         </p>
         <h3>Google AdSense</h3>

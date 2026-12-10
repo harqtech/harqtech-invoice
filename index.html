@@ -20,6 +20,47 @@
           /* storage blocked: stay light */
         }
       })();
+      // Plan prices in dollars outside Nigeria; everyone still pays naira
+      // (src/currency.js). The country comes from the last IP check, or at
+      // first from the time zone and language. Once per visit we ask our
+      // host (/api/geo) again, because a computer's clock can be set to
+      // another country's time.
+      (function () {
+        try {
+          var html = document.documentElement;
+          var show = function (cc) {
+            if (cc === "NG") html.removeAttribute("data-cur");
+            else html.setAttribute("data-cur", "usd");
+          };
+          var saved = localStorage.getItem("hq_cc");
+          var langs = navigator.languages || [navigator.language || ""];
+          if (saved) show(saved);
+          else if (
+            Intl.DateTimeFormat().resolvedOptions().timeZone !== "Africa/Lagos" &&
+            !langs.some(function (l) {
+              return /-NG$/i.test(l);
+            })
+          )
+            show("");
+          if (sessionStorage.getItem("hq_cc_checked")) return;
+          sessionStorage.setItem("hq_cc_checked", "1");
+          fetch("/api/geo", { cache: "no-store" })
+            .then(function (res) {
+              return res.ok ? res.json() : null;
+            })
+            .then(function (data) {
+              var cc = String((data && data.country) || "").toUpperCase();
+              if (!/^[A-Z]{2}$/.test(cc)) return;
+              show(cc);
+              localStorage.setItem("hq_cc", cc);
+            })
+            .catch(function () {
+              /* no answer: keep the first guess */
+            });
+        } catch (e) {
+          /* cannot tell: show naira */
+        }
+      })();
     </script>
     <link rel="canonical" href="https://hartechinvoice.com/" />
     <meta property="og:type" content="website" />

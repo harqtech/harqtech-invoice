@@ -80,10 +80,35 @@ function seoFiles() {
 // VITE_ADSENSE_CLIENT on Vercel replaces it without a code change.
 const ADSENSE_CLIENT = 'ca-pub-4297631537540138'
 
+// Naira per US dollar, for the approximate dollar prices that visitors outside
+// Nigeria see (src/currency.js). Looked up on every build from a free public
+// rates file; VITE_NGN_PER_USD on Vercel fixes it instead. The saved figure
+// is used when the lookup fails.
+const SAVED_NGN_PER_USD = 1371
+const RATE_URLS = [
+  'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json',
+  'https://latest.currency-api.pages.dev/v1/currencies/usd.json',
+]
+async function nairaPerDollar(fixed) {
+  if (Number(fixed) > 0) return Number(fixed)
+  for (const url of RATE_URLS) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(8000) })
+      const rate = res.ok ? Number((await res.json())?.usd?.ngn) : 0
+      if (rate > 100 && rate < 100000) return Math.round(rate * 100) / 100
+    } catch {
+      // try the next one
+    }
+  }
+  return SAVED_NGN_PER_USD
+}
+
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(async ({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  const ngnPerUsd = await nairaPerDollar(env.VITE_NGN_PER_USD)
   return {
     plugins: [react(), adsense(env.VITE_ADSENSE_CLIENT || ADSENSE_CLIENT), seoFiles()],
+    define: { 'import.meta.env.VITE_NGN_PER_USD': JSON.stringify(String(ngnPerUsd)) },
   }
 })
