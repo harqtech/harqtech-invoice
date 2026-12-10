@@ -11,8 +11,8 @@ import { usePageMeta } from "../usePageMeta.js";
 // (free / business / pro). A plan with an unknown code simply shows none.
 const TAGLINES = {
   free: "For trying it out and occasional invoices.",
-  business: "For freelancers and small shops billing every week.",
-  pro: "For growing teams and agencies.",
+  business: "For freelancers and businesses billing every week.",
+  pro: "For growing companies, agencies and larger businesses.",
 };
 
 const FAQ = [

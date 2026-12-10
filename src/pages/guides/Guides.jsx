@@ -5,15 +5,15 @@ import { usePageMeta } from "../../usePageMeta.js";
 
 export default function Guides() {
   usePageMeta(
-    "Invoicing guides for small businesses",
-    "Free guides on writing invoices, receipts, payment terms, VAT and getting paid faster.",
+    "Invoicing guides for every business",
+    "Free guides on invoices, receipts, quotes, proforma invoices, credit notes, VAT, sending on WhatsApp and getting paid faster.",
     "/guides",
   );
   return (
     <InfoPage
       wide
       eyebrow="Guides"
-      title="Invoicing guides for small businesses"
+      title="Invoicing guides for every business"
       intro="Plain-language help with invoices, receipts, payment terms and tax, so you get paid on time."
     >
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

@@ -563,7 +563,7 @@ export default function Landing() {
       <section id="guides" className="s" style={{ padding: "80px 0" }}>
         <div className="wrap stack">
           <div className="head" data-reveal="">
-            <h2 className="h">Guides for small businesses</h2>
+            <h2 className="h">Guides for businesses of every size</h2>
             <p className="sub">
               Plain-language help with invoices, payment terms and tax.
             </p>

@@ -6,14 +6,14 @@ import { usePageMeta } from "../../usePageMeta.js";
 export default function About() {
   usePageMeta(
     "About us",
-    "Harqtech Invoice helps freelancers and small businesses create professional invoices and receipts, get paid and keep track of what they are owed.",
+    "Harqtech Invoice helps freelancers, growing companies and large businesses create professional invoices and receipts, get paid and keep track of what they are owed.",
     "/about",
   );
   return (
     <InfoPage
       eyebrow="About us"
-      title="Simple, professional invoicing for small businesses"
-      intro={`${SITE.name} helps freelancers and small businesses create invoices and receipts in minutes, get paid, and keep track of what they are owed.`}
+      title="Simple, professional invoicing for businesses of every size"
+      intro={`${SITE.name} helps freelancers, growing companies and large businesses create invoices and receipts in minutes, get paid, and keep track of what they are owed.`}
     >
       <div className="doc">
         <h2>What we do</h2>
@@ -26,10 +26,11 @@ export default function About() {
 
         <h2>Who it is for</h2>
         <p>
-          Freelancers, consultants, designers, photographers, shop owners, agencies and anyone else
-          who bills customers and wants to look professional without learning accounting software.
-          It works the same on a phone as on a computer, so you can send an invoice the moment a
-          job is done.
+          Freelancers, consultants, shops, agencies, schools, manufacturers, distributors and large
+          companies: anyone who bills customers and wants professional invoices and receipts without
+          learning accounting software. Companies with several brands or branches can run a
+          separate business profile for each on the Pro plan. It works the same on a phone as on a
+          computer, so you can send an invoice the moment a job is done.
         </p>
 
         <h2>What you can do</h2>
