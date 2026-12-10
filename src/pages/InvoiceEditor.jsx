@@ -284,7 +284,7 @@ export default function InvoiceEditor() {
 }
 
 function Editor({ id }) {
-  const { business, user } = useAuth();
+  const { business } = useAuth();
   const nav = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
@@ -769,7 +769,6 @@ function Editor({ id }) {
     : [{ code: cur, name: cur }, ...CURRENCIES];
   const bizAddress = addressLines(business);
   const working = !!busy;
-  const unverified = user && user.is_email_verified === false;
   // The email for "send it yourself" (their own email app or WhatsApp).
   const mailSubject = emailSubject("invoice", saved?.number, business?.name);
   const mailText = emailText({
@@ -926,12 +925,6 @@ function Editor({ id }) {
           <Link to="/pricing" className="font-semibold underline">
             Upgrade to edit again
           </Link>
-        </p>
-      )}
-      {unverified && !err && (
-        <p className="rounded-xl bg-sky-tint px-4 py-3 text-sm text-sky-deep">
-          Verify your email address to save and send invoices. Check your inbox
-          for the link.
         </p>
       )}
       <Notice>{notice}</Notice>

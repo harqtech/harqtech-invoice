@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext.jsx";
 import AuthShell from "../components/AuthShell.jsx";
 import FieldError from "../components/FieldError.jsx";
@@ -45,8 +45,10 @@ function errorText(err) {
 
 export default function SignUp() {
   usePageMeta("Create a free account", "Create a free Harqtech Invoice account to save customers, keep your invoices and track payments.", "/register");
-  const { register } = useAuth();
-  // The address we just emailed a verification link to (shows "Check your email").
+  const { register, login } = useAuth();
+  const navigate = useNavigate();
+  // Shown only if the server will not let a new, unverified account in yet:
+  // the address the verification link went to ("Check your email").
   const [sent, setSent] = useState("");
   const [f, setF] = useState({
     full_name: "",
@@ -77,23 +79,32 @@ export default function SignUp() {
     e.preventDefault();
     setBusy(true);
     setErr(null);
+    const body = {
+      full_name: f.full_name.trim(),
+      email: f.email.trim(),
+      password: f.password,
+      country: f.country,
+      default_currency: f.default_currency,
+    };
+    if (f.business_name.trim()) body.business_name = f.business_name.trim();
     try {
-      const body = {
-        full_name: f.full_name.trim(),
-        email: f.email.trim(),
-        password: f.password,
-        country: f.country,
-        default_currency: f.default_currency,
-      };
-      if (f.business_name.trim()) body.business_name = f.business_name.trim();
       await register(body);
-      // The server emails a verification link; tell them where it went.
-      setSent(body.email);
+    } catch (e2) {
+      setErr(e2);
+      setBusy(false);
+      return;
+    }
+    // Straight in: sign in with the details just used. Once signed in, the
+    // sign-up page moves on to the app by itself (GuestOnly in App.jsx).
+    try {
+      await login(body.email, body.password);
+    } catch (e2) {
       setBusy(false);
       window.scrollTo({ top: 0 });
-    } catch (e) {
-      setErr(e);
-      setBusy(false);
+      // The account exists. If the server still wants the email verified
+      // first, say where the link went; otherwise send them to sign in.
+      if (e2?.code === "email_not_verified") setSent(body.email);
+      else navigate("/login", { replace: true, state: { registered: true, email: body.email } });
     }
   };
 

@@ -11,6 +11,7 @@ import { AuthProvider, useAuth } from "./AuthContext.jsx";
 import { isAdminUser } from "./lib.js";
 import Landing from "./components/Landing.jsx";
 import ThemeProvider from "./components/ThemeProvider.jsx";
+import NotFound from "./pages/NotFound.jsx";
 
 // Every page except the landing page loads on first visit to it, so the first
 // download stays small. After a new deploy an open tab may ask for a page file
@@ -231,7 +232,7 @@ export function AppRoutes() {
             </Route>
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </ThemeProvider>
     </AuthProvider>
