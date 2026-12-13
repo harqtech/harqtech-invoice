@@ -103,12 +103,21 @@ async function nairaPerDollar(fixed) {
   return SAVED_NGN_PER_USD
 }
 
+// Oldest browsers the site supports: iPhones on iOS 14 and up, plus the
+// Chrome, Edge and Firefox versions from the same time (late 2020).
+const BROWSERS = ['es2020', 'safari14', 'ios14', 'chrome87', 'edge88', 'firefox78']
+
 // https://vite.dev/config/
 export default defineConfig(async ({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const ngnPerUsd = await nairaPerDollar(env.VITE_NGN_PER_USD)
   return {
     plugins: [react(), adsense(env.VITE_ADSENSE_CLIENT || ADSENSE_CLIENT), seoFiles()],
+    // Older phones too: Vite 8's default (Safari 16.4) writes media queries as
+    // "(width<=560px)", which Safari before 16.4 ignores, so iPhone 7 / 8
+    // (iOS 15) got the desktop layout. These targets keep "(max-width:560px)"
+    // and turn newer JavaScript syntax into older, equivalent code.
+    build: { target: BROWSERS, cssTarget: BROWSERS },
     define: { 'import.meta.env.VITE_NGN_PER_USD': JSON.stringify(String(ngnPerUsd)) },
   }
 })
