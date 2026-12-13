@@ -39,7 +39,7 @@ export const ARTICLES = [
         "How to pay you",
         "Payment terms",
       ] },
-      { tip: "You can make an invoice with all of these sections in Harqtech Invoice without signing up: open Create invoice, fill in the form, check the preview and download the PDF." },
+      { tip: "You can make an invoice with all of these sections in Harqtech Invoice: open Create invoice, fill in the form and check the preview, then create a free account to download the PDF." },
     ],
   },
   {

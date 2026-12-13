@@ -19,9 +19,9 @@ export default function About() {
         <h2>What we do</h2>
         <p>
           {SITE.name} is an online tool for making, sending and tracking invoices and receipts.
-          You can create an invoice without an account: fill in the form, watch the invoice take
-          shape as you type, and download a clean PDF. With a free account you can save your
-          customers, keep a history of every document, and mark invoices as paid.
+          You can try it without an account: fill in the form and watch the invoice take shape as
+          you type. With a free account you can download a clean PDF, save your customers, keep a
+          history of every document, and mark invoices as paid.
         </p>
 
         <h2>Who it is for</h2>

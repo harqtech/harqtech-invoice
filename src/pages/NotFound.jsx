@@ -5,7 +5,7 @@ import { usePageMeta } from "../usePageMeta.js";
 
 const PLACES = [
   ["/", "Home page", "See what Harqtech Invoice can do for your business."],
-  ["/create", "Create an invoice", "Make an invoice now, free, without signing up."],
+  ["/create", "Create an invoice", "Make an invoice now and download it with a free account."],
   ["/guides", "Guides", "Help with invoices, receipts, quotes, VAT and getting paid."],
   ["/support", "Help & feedback", "Tell us what you were looking for and we will help."],
 ];

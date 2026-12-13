@@ -359,7 +359,7 @@ function Gallery({ inApp }) {
         subtitle={
           inApp
             ? "Pick a design for your invoices and receipts. Free templates are ready to use, Pro templates unlock on a paid plan."
-            : "Pick a design for your invoices and receipts. Free templates are ready to use, no sign-up needed."
+            : "Pick a design for your invoices and receipts. Free templates are ready to use with a free account."
         }
       />
 

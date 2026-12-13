@@ -18,8 +18,8 @@ const TAGLINES = {
 
 const FAQ = [
   [
-    "Can I use Harqtech without an account?",
-    "Yes. Create an invoice, preview it and download the PDF right away. An account lets you save drafts and customers.",
+    "Do I need an account?",
+    "You can fill in an invoice and see the preview without one. To download the PDF, create a free account. It also lets you save drafts and customers.",
   ],
   [
     "Can I change plan later?",

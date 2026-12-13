@@ -222,8 +222,8 @@ export default function Landing() {
             <span className="tag">Invoices and receipts, free to start</span>
             <h1 className="h">Create Professional Invoices in Seconds</h1>
             <p className="lead">
-              Fill in your details, watch the invoice take shape, and download a
-              clean PDF. No sign-up needed to get started.
+              Fill in your details and watch the invoice take shape as you type.
+              Create a free account to download a clean PDF.
             </p>
             <div className="row">
               <Link to="/create" className="btn btn-p">
@@ -333,7 +333,7 @@ export default function Landing() {
               [
                 "3",
                 "Download or print",
-                "Get a clean PDF, print it, or save it as a draft to finish later.",
+                "Sign up free, then get a clean PDF, print it, or save a draft to finish later.",
               ],
             ].map(([n, t, d]) => (
               <div className="card" key={n} data-reveal="" style={{ "--d": Number(n) * 120 }}>

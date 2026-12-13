@@ -41,11 +41,11 @@ export default function Privacy() {
           You are responsible for having the right to share your customers&apos; details with us. We
           use them only to make and keep your documents.
         </p>
-        <h3>When you use the free invoice page without an account</h3>
+        <h3>When you use the free invoice page</h3>
         <p>
           Your draft is saved in your own browser (local storage) so it is still there when you come
-          back. When you download a PDF, the invoice details are sent to our server to make the PDF;
-          we do not save them. If our server is unavailable, the PDF is made in your browser and
+          back. Downloading the PDF needs a free account. When you download it, the invoice details
+          are sent to our server to make the PDF; we do not save them. If our server is unavailable, the PDF is made in your browser and
           nothing is sent to us.
         </p>
         <h3>When you pay for a plan</h3>

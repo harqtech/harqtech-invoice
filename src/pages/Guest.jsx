@@ -1,11 +1,12 @@
 import AdSlot from "../components/AdSlot.jsx";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../AuthContext.jsx";
 import InvoiceForm from "../components/InvoiceForm.jsx";
 import InvoicePreview from "../components/InvoicePreview.jsx";
 import { downloadBlob, request } from "../api.js";
 import { invoicePdfInBrowser } from "../browserPdf.js";
-import { inDays, today, uid } from "../lib.js";
+import { inDays, isAdminUser, today, uid } from "../lib.js";
 import { usePageMeta } from "../usePageMeta.js";
 
 const KEY = "harqtech-invoice-draft";
@@ -26,7 +27,7 @@ const blank = () => ({
 export default function Guest() {
   usePageMeta(
     "Free invoice generator",
-    "Create a professional invoice online for free. Fill in the form, watch the preview update and download a PDF. No sign-up needed.",
+    "Create a professional invoice online for free. Fill in the form, watch the preview update, then download the PDF with a free account.",
     "/create",
   );
   const [inv, setInv] = useState(() => {
@@ -39,6 +40,11 @@ export default function Guest() {
   const [tab, setTab] = useState("form"); // mobile only
   const [pdfErr, setPdfErr] = useState("");
   const [busy, setBusy] = useState(false);
+  // Downloading needs a free account with a verified email. Visitors can
+  // still fill in the form and see the preview.
+  const { user } = useAuth();
+  const canDownload =
+    !!user && (user.is_email_verified !== false || isAdminUser(user));
   useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify(inv));
@@ -51,6 +57,7 @@ export default function Guest() {
   // browser makes it from the preview instead, so the download always works.
   // Only the free limit ("throttled") stops it.
   const downloadPdf = async () => {
+    if (!canDownload) return;
     setPdfErr("");
     setBusy(true);
     const file = `${inv.number || "invoice"}.pdf`;
@@ -95,6 +102,22 @@ export default function Guest() {
     }
   };
 
+  // Download PDF, or what to do first: sign up, or verify the email.
+  const downloadButton = (cls) =>
+    canDownload ? (
+      <button disabled={busy} className={cls} onClick={downloadPdf}>
+        {busy ? "Preparing…" : "Download PDF"}
+      </button>
+    ) : user ? (
+      <Link to="/app" className={cls}>
+        Verify email to download
+      </Link>
+    ) : (
+      <Link to="/register" className={cls}>
+        Sign up to download
+      </Link>
+    );
+
   return (
     <div className="min-h-screen">
       <header className="bg-navy">
@@ -110,28 +133,54 @@ export default function Guest() {
             />
           </Link>
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <Link
-              to="/login"
-              className="whitespace-nowrap px-1 py-2 text-sm font-semibold text-white underline"
-            >
-              Sign in
-            </Link>
-            <Link
-              to="/register"
-              className="btn-outline whitespace-nowrap !border-white/40 !text-white max-sm:px-3 max-sm:py-2 max-sm:text-sm"
-            >
-              Sign up
-            </Link>
-            <button
-              disabled={busy}
-              className="btn-primary whitespace-nowrap max-sm:hidden"
-              onClick={downloadPdf}
-            >
-              {busy ? "Preparing…" : "Download PDF"}
-            </button>
+            {user ? (
+              <Link
+                to="/app"
+                className="whitespace-nowrap px-1 py-2 text-sm font-semibold text-white underline"
+              >
+                Open the app
+              </Link>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="whitespace-nowrap px-1 py-2 text-sm font-semibold text-white underline"
+                >
+                  Sign in
+                </Link>
+                {/* Phones only: on wider screens "Sign up to download" sits here. */}
+                <Link
+                  to="/register"
+                  className="btn-outline whitespace-nowrap !border-white/40 !text-white max-sm:px-3 max-sm:py-2 max-sm:text-sm sm:hidden"
+                >
+                  Sign up
+                </Link>
+              </>
+            )}
+            {downloadButton("btn-primary whitespace-nowrap max-sm:hidden")}
           </div>
         </div>
       </header>
+      {!canDownload && (
+        <p className="border-b border-line bg-sky-soft px-5 py-2.5 text-center text-sm text-ink-mid">
+          {user ? (
+            <>
+              Verify your email address to download your invoice.{" "}
+              <Link to="/app" className="font-semibold text-sky-deep underline">
+                Verify now
+              </Link>
+            </>
+          ) : (
+            <>
+              Create a free account to download your invoice. What you type here
+              stays saved on this device.{" "}
+              <Link to="/register" className="font-semibold text-sky-deep underline">
+                Sign up free
+              </Link>
+            </>
+          )}
+        </p>
+      )}
       {pdfErr && (
         <p className="bg-bad-bg px-5 py-2 text-center text-sm text-bad">
           {pdfErr}
@@ -164,13 +213,7 @@ export default function Guest() {
 
       {/* Phones: Download PDF sits in a bar at the bottom, as in the mobile design. */}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 sm:hidden">
-        <button
-          disabled={busy}
-          className="btn-primary h-12 w-full"
-          onClick={downloadPdf}
-        >
-          {busy ? "Preparing…" : "Download PDF"}
-        </button>
+        {downloadButton("btn-primary h-12 w-full")}
       </div>
     </div>
   );
