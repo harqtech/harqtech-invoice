@@ -203,7 +203,7 @@ async function drawHtml(html) {
       ...body.querySelectorAll("tr"),
     ];
     const pages = pageRanges(page, blocks);
-    const canvas = await html2canvas(page, {
+    const drawn = await html2canvas(page, {
       scale: 2,
       backgroundColor: "#ffffff",
       logging: false,
@@ -211,8 +211,29 @@ async function drawHtml(html) {
       windowWidth: PAGE_W_PX,
       windowHeight: page.scrollHeight,
     });
+    // The drawing belongs to the frame's document, and the browser empties it
+    // when the frame is removed (below), which made every page white. So copy
+    // it into this page first.
+    const canvas = document.createElement("canvas");
+    canvas.width = drawn.width;
+    canvas.height = drawn.height;
+    canvas.getContext("2d").drawImage(drawn, 0, 0);
+    drawn.width = drawn.height = 0; // frees its memory now, which phones need
+    if (isEmpty(canvas)) throw new Error("The document could not be drawn. Please try again.");
     return { canvas, width: page.offsetWidth || PAGE_W_PX, pages };
   } finally {
     frame.remove();
   }
+}
+
+/** Whether nothing at all was drawn: a white page is drawn, so this means a failed drawing. */
+function isEmpty(canvas) {
+  if (!canvas.width || !canvas.height) return true;
+  const probe = document.createElement("canvas");
+  probe.width = probe.height = 32;
+  const ctx = probe.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(canvas, 0, 0, 32, 32);
+  const d = ctx.getImageData(0, 0, 32, 32).data;
+  for (let i = 3; i < d.length; i += 4) if (d[i]) return false;
+  return true;
 }
