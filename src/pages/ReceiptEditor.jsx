@@ -19,7 +19,9 @@ import AdSlot from "../components/AdSlot.jsx";
 import FitFrame from "../components/FitFrame.jsx";
 import SendYourself from "../components/SendYourself.jsx";
 import ShareDoc from "../components/ShareDoc.jsx";
+import SignatureSwitches from "../components/SignatureSwitches.jsx";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
+import { sigFields, sigFromDoc, sigNew, sigSupported } from "../signature.js";
 import {
   IconClose,
   IconDownload,
@@ -88,6 +90,7 @@ function newForm(business) {
     template: business?.default_template || "",
     template_config: undefined,
     items: [emptyItem()],
+    sig: sigNew(business),
   };
 }
 
@@ -115,6 +118,7 @@ function toForm(r) {
           unit_price: str(i.unit_price),
         }))
       : [],
+    sig: sigFromDoc(r),
   };
 }
 
@@ -133,6 +137,7 @@ function toPayload(f, editing) {
     discount_value: f.discount_type === "none" ? "0" : dec(f.discount_value),
     notes: f.notes,
     terms: f.terms,
+    ...sigFields(f.sig),
     items: f.items.filter(isSent).map((i) => ({
       description: i.description.trim(),
       quantity: dec(i.quantity, "1"),
@@ -1253,6 +1258,28 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
                 </label>
               </div>
             </div>
+
+            {f.sig && sigSupported(business) && (
+              <div className="panel flex flex-col gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-[17px] font-bold">Signatures</h2>
+                  <Link
+                    to="/app/settings"
+                    className="text-sm font-semibold text-sky-deep underline"
+                  >
+                    Change in Settings
+                  </Link>
+                </div>
+                <SignatureSwitches
+                  business={business}
+                  sig={f.sig}
+                  onChange={(sig) => setF((p) => ({ ...p, sig }))}
+                  disabled={readOnly}
+                />
+                <FieldError error={err} name="show_signature" />
+                <FieldError error={err} name="show_customer_signature" />
+              </div>
+            )}
           </fieldset>
 
           <div className="flex flex-wrap gap-2.5 xl:hidden">

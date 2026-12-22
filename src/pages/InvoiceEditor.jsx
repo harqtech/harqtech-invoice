@@ -25,7 +25,9 @@ import AdSlot from "../components/AdSlot.jsx";
 import FitFrame from "../components/FitFrame.jsx";
 import SendYourself from "../components/SendYourself.jsx";
 import ShareDoc from "../components/ShareDoc.jsx";
+import SignatureSwitches from "../components/SignatureSwitches.jsx";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
+import { sigFields, sigFromDoc, sigNew, sigSupported } from "../signature.js";
 import {
   IconCheck,
   IconClose,
@@ -108,6 +110,7 @@ function blankForm(business, template, customer) {
     tax_rate: plain(business?.default_tax_rate) || "0",
     notes: business?.default_notes || "",
     terms: business?.default_terms || "",
+    sig: sigNew(business),
   };
 }
 
@@ -142,6 +145,7 @@ function fromInvoice(inv) {
     tax_rate: plain(inv.tax_rate) || "0",
     notes: inv.notes || "",
     terms: inv.terms || "",
+    sig: sigFromDoc(inv),
   };
 }
 
@@ -165,6 +169,7 @@ function docBody(f) {
     notes: f.notes,
     terms: f.terms,
     template: f.template || null,
+    ...sigFields(f.sig),
     items: f.items.filter(isUsed).map((it) => ({
       description: it.description.trim(),
       quantity: dec(it.quantity, 3),
@@ -1597,6 +1602,29 @@ function Editor({ id }) {
               </label>
             </div>
           </Card>
+
+          {f.sig && sigSupported(business) && (
+            <Card
+              title="Signatures"
+              aside={
+                <Link
+                  to="/app/settings"
+                  className="text-sm font-semibold text-sky-deep underline"
+                >
+                  Change in Settings
+                </Link>
+              }
+            >
+              <SignatureSwitches
+                business={business}
+                sig={f.sig}
+                onChange={(sig) => setF((p) => ({ ...p, sig }))}
+                disabled={readOnly}
+              />
+              <FieldError error={err} name="show_signature" />
+              <FieldError error={err} name="show_customer_signature" />
+            </Card>
+          )}
         </section>
 
         {/* ---------------- Preview ---------------- */}

@@ -1,14 +1,20 @@
 # Signatures: server changes needed
 
 The website now lets a business owner add their signature (upload a photo
-or draw it) and choose to print a space for the customer to sign. The
-website part is already live. It stays **hidden until the API sends a
-`signature_url` key** on the business object, so nothing breaks before
-these changes ship. Once they ship, the Signatures section appears in
-Settings by itself.
+or draw it) and choose to print a space for the customer to sign:
 
-Four things to do: model fields, serializer, one endpoint, and the
-templates.
+- **Settings → Signatures**: the signature itself, a name to print under
+  it, and the default on/off for both.
+- **Invoice and receipt pages → Signatures**: two switches to change that
+  for one document ("Add my signature", "Add a space for the customer to
+  sign").
+
+The website part is already live. It stays **hidden until the API sends a
+`signature_url` key** on the business object, so nothing breaks before
+these changes ship. Once they ship, it all appears by itself.
+
+Five things to do: business fields, document fields, serializers, one
+endpoint, and the templates.
 
 ## 1. Business model
 
@@ -58,6 +64,52 @@ class BusinessSerializer(serializers.ModelSerializer):
 `signature_name`, `show_signature` and `show_customer_signature` are saved
 with the normal `PATCH /api/v1/businesses/{id}/` that Settings already
 sends.
+
+## 2b. Invoice and receipt fields (the switches on each document)
+
+Add the same two switches to the `Invoice` and `Receipt` models. They are
+**nullable**: `null` means "follow the business setting", `true`/`false`
+means the user changed it on that document.
+
+```python
+class Invoice(models.Model):  # and the same on Receipt
+    # ...existing fields...
+    show_signature = models.BooleanField(null=True, blank=True, default=None)
+    show_customer_signature = models.BooleanField(null=True, blank=True, default=None)
+```
+
+Add `"show_signature", "show_customer_signature"` (writable, `allow_null=True`)
+to the invoice and receipt serializers, so they are:
+
+- returned by `GET /invoices/{id}/` and `GET /receipts/{id}/` (the website
+  only shows the switches on a saved document when these keys are there),
+- accepted by create and update (`POST` / `PATCH`),
+- accepted by the live previews `POST /documents/preview/` and
+  `POST /documents/receipt-preview/` (same body as create).
+
+The website sends both keys on every create, update and preview, as
+`true`, `false` or `null`.
+
+To work out what to print, use this helper when rendering any invoice or
+receipt (saved, or a preview from the request body), and pass its result to
+the template:
+
+```python
+def signature_context(business, doc_show_signature=None, doc_show_customer_signature=None):
+    own = business.show_signature if doc_show_signature is None else doc_show_signature
+    cust = business.show_customer_signature if doc_show_customer_signature is None else doc_show_customer_signature
+    return {
+        "sig_owner": bool(own and business.signature),
+        "sig_customer": bool(cust),
+        # Same kind of link that already works for the logo in your PDFs
+        # (absolute URL or file path).
+        "sig_src": business.signature.url if business.signature else "",
+        "sig_name": business.signature_name,
+    }
+
+# Saved document:  context.update(signature_context(business, doc.show_signature, doc.show_customer_signature))
+# Preview:         context.update(signature_context(business, data.get("show_signature"), data.get("show_customer_signature")))
+```
 
 ## 3. Endpoint: `POST` / `DELETE /api/v1/businesses/{id}/signature/`
 
@@ -114,35 +166,35 @@ class BusinessViewSet(...):
 ## 4. Templates: print the signatures
 
 Add the block below to **every invoice and receipt template**, near the
-bottom (after the totals and notes, before the footer). The live preview
-(`/documents/preview/`, `/invoices/{id}/preview/`, `/receipts/{id}/preview/`)
-and the PDFs use the same HTML, so they all get it.
+bottom (after the totals and notes, before the footer). The live previews
+(`/documents/preview/`, `/documents/receipt-preview/`,
+`/invoices/{id}/preview/`, `/receipts/{id}/preview/`) and the PDFs use the
+same HTML, so they all get it. It uses the values from
+`signature_context()` in section 2b.
 
 It is built with a table rather than flexbox, so it works in any PDF engine
-(WeasyPrint, xhtml2pdf, wkhtmltopdf). For the image `src`, use the same kind
-of link that already works for the logo in your PDFs. If the logo uses an
-absolute URL or a file path, do the same here.
+(WeasyPrint, xhtml2pdf, wkhtmltopdf).
 
 Save it as `documents/_signatures.html` and add
 `{% include "documents/_signatures.html" %}` to each template:
 
 ```django
-{% if business.show_signature and business.signature or business.show_customer_signature %}
+{% if sig_owner or sig_customer %}
 <table class="sig-block" role="presentation">
   <colgroup><col style="width:38%"><col style="width:10%"><col style="width:32%"><col style="width:4%"><col style="width:16%"></colgroup>
   <tr>
-    <td class="sig-ink">{% if business.show_signature and business.signature %}<img src="{{ business.signature.url }}" alt="Signature">{% endif %}</td>
+    <td class="sig-ink">{% if sig_owner %}<img src="{{ sig_src }}" alt="Signature">{% endif %}</td>
     <td></td>
     <td class="sig-ink"></td>
     <td></td>
     <td class="sig-ink"></td>
   </tr>
   <tr>
-    {% if business.show_signature and business.signature %}
-      <td class="sig-line">Authorised signature{% if business.signature_name %}<span class="sig-name">{{ business.signature_name }}</span>{% endif %}</td>
+    {% if sig_owner %}
+      <td class="sig-line">Authorised signature{% if sig_name %}<span class="sig-name">{{ sig_name }}</span>{% endif %}</td>
     {% else %}<td></td>{% endif %}
     <td></td>
-    {% if business.show_customer_signature %}
+    {% if sig_customer %}
       <td class="sig-line">Customer signature</td><td></td><td class="sig-line">Date</td>
     {% else %}<td></td><td></td><td></td>{% endif %}
   </tr>
@@ -161,17 +213,16 @@ And this CSS in each template's `<style>` (or a shared stylesheet):
 .sig-block .sig-name { display: block; margin-top: 2px; font-size: 12px; font-weight: bold; color: #111827; }
 ```
 
-If a template uses a different variable name than `business` for the
-business, change it to match.
-
 ## Check when done
 
 - [ ] `GET /api/v1/businesses/` includes `signature_url` (null), `signature_name`, `show_signature`, `show_customer_signature`.
 - [ ] Upload a PNG with `POST .../signature/`: reply 200, `signature_url` set, and the link opens.
 - [ ] `PATCH /businesses/{id}/` saves the three settings.
+- [ ] `GET /invoices/{id}/` and `GET /receipts/{id}/` include `show_signature` and `show_customer_signature` (null on old documents).
 - [ ] The invoice preview, invoice PDF, receipt preview and receipt PDF show the signature, the name under it, and the customer lines when switched on.
+- [ ] Switching one off on an invoice page hides it on that invoice only. `null` follows Settings.
 - [ ] `DELETE .../signature/`: reply 204, `signature_url` back to null, and the signature is gone from new previews.
 - [ ] A read-only business gets the same error as for a logo upload.
 
-Then open Settings on hartechinvoice.com: the Signatures section should be
-there.
+Then open hartechinvoice.com: **Settings → Signatures** should be there, and
+a **Signatures** box at the bottom of the invoice and receipt pages.
