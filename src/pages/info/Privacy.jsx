@@ -33,7 +33,11 @@ export default function Privacy() {
         </p>
         <h3>When you use the app</h3>
         <ul>
-          <li>Your business details: name, email, phone, address, logo, currency and numbering settings.</li>
+          <li>
+            Your business details: name, email, phone, address, logo, currency and numbering settings,
+            and your signature if you add one. Your signature is only used to print on your own
+            invoices and receipts, and you can remove it at any time in Settings.
+          </li>
           <li>Your customers&apos; details that you add, such as name, email, phone and address.</li>
           <li>The invoices and receipts you create, including items, amounts, notes and payment status.</li>
         </ul>

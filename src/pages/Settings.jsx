@@ -7,6 +7,7 @@ import FieldError from "../components/FieldError.jsx";
 import { IconUpload } from "../components/icons.jsx";
 import { prepareLogo } from "../image.js";
 import PasswordInput from "../components/PasswordInput.jsx";
+import SignatureUpload from "../components/SignatureUpload.jsx";
 import {
   EmptyState,
   ErrorNote,
@@ -45,6 +46,11 @@ const TERM_OPTIONS = [
 ];
 
 const truthy = (v) => v === true || v === "true" || v === "True";
+const falsy = (v) => v === false || v === "false" || v === "False";
+
+// Signature settings, used only when the server sends them back (older
+// servers do not have them, and the Signatures section stays hidden).
+const has = (b, k) => !!b && typeof b === "object" && k in b;
 
 function formFrom(b) {
   const f = {};
@@ -57,6 +63,9 @@ function formFrom(b) {
   f.default_payment_terms_days = String(b?.default_payment_terms_days ?? 14);
   f.number_padding = String(b?.number_padding ?? 4);
   f.default_template = b?.default_template ?? "";
+  if (has(b, "show_signature")) f.show_signature = !falsy(b.show_signature);
+  if (has(b, "show_customer_signature")) f.show_customer_signature = truthy(b.show_customer_signature);
+  if (has(b, "signature_name")) f.signature_name = b.signature_name ?? "";
   return f;
 }
 
@@ -68,6 +77,9 @@ function payloadFrom(f) {
   body.default_payment_terms_days = Number(f.default_payment_terms_days) || 0;
   body.number_padding = Number(f.number_padding) || 1;
   body.default_template = f.default_template || null;
+  if ("show_signature" in f) body.show_signature = !!f.show_signature;
+  if ("show_customer_signature" in f) body.show_customer_signature = !!f.show_customer_signature;
+  if ("signature_name" in f) body.signature_name = String(f.signature_name ?? "").trim();
   return body;
 }
 
@@ -186,6 +198,13 @@ function SettingsBody({ business }) {
     setOk("");
     setForm((f) => ({ ...f, [k]: v }));
   };
+  const setCheck = (k) => (e) => {
+    const v = e.target.checked;
+    setOk("");
+    setForm((f) => ({ ...f, [k]: v }));
+  };
+  // The server can store a signature (it sends signature_url, even if empty).
+  const sigSupported = has(biz, "signature_url");
 
   const save = async (e) => {
     e.preventDefault();
@@ -584,6 +603,94 @@ function SettingsBody({ business }) {
               </div>
             </div>
           </Section>
+
+          {sigSupported && (
+            <Section
+              title="Signatures"
+              subtitle="Sign your invoices and receipts, and leave a space for your customer to sign."
+            >
+              <div className="flex flex-wrap items-start gap-x-8 gap-y-5">
+                <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2">
+                  <h3 className="text-sm font-semibold text-ink-mid">Your signature</h3>
+                  <SignatureUpload
+                    businessId={business.id}
+                    signatureUrl={biz?.signature_url || ""}
+                    readOnly={readOnly}
+                    onChange={(url) => {
+                      setBiz((b) => ({ ...b, signature_url: url || null }));
+                      reload().catch(() => {});
+                    }}
+                  />
+                </div>
+
+                <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-4">
+                  {"signature_name" in form && (
+                    <label className="lbl">
+                      Name under your signature
+                      <input
+                        className="in"
+                        type="text"
+                        value={form.signature_name}
+                        onChange={set("signature_name")}
+                        maxLength={100}
+                        placeholder="e.g. Ada Okafor, Director"
+                      />
+                      <span className="text-xs font-normal text-ink-muted">
+                        Optional. Printed under your signature.
+                      </span>
+                      <FieldError error={err} name="signature_name" />
+                    </label>
+                  )}
+                  {"show_signature" in form && (
+                    <div>
+                      <label className="flex items-start gap-3 text-sm font-semibold text-ink-mid">
+                        <input
+                          type="checkbox"
+                          className="mt-0.5 h-5 w-5 shrink-0 accent-sky-deep"
+                          checked={form.show_signature}
+                          onChange={setCheck("show_signature")}
+                        />
+                        <span>
+                          Show my signature on invoices and receipts
+                          {!biz?.signature_url && (
+                            <span className="block text-xs font-normal text-ink-muted">
+                              Add your signature first.
+                            </span>
+                          )}
+                        </span>
+                      </label>
+                      <FieldError error={err} name="show_signature" />
+                    </div>
+                  )}
+                  {"show_customer_signature" in form && (
+                    <div>
+                      <label className="flex items-start gap-3 text-sm font-semibold text-ink-mid">
+                        <input
+                          type="checkbox"
+                          className="mt-0.5 h-5 w-5 shrink-0 accent-sky-deep"
+                          checked={form.show_customer_signature}
+                          onChange={setCheck("show_customer_signature")}
+                        />
+                        <span>
+                          Add a space for the customer to sign
+                          <span className="block text-xs font-normal text-ink-muted">
+                            Prints a &ldquo;Customer signature&rdquo; line and a date line at the
+                            bottom, for your customer to sign the printed copy.
+                          </span>
+                        </span>
+                      </label>
+                      <FieldError error={err} name="show_customer_signature" />
+                    </div>
+                  )}
+                  {("show_signature" in form || "show_customer_signature" in form || "signature_name" in form) && (
+                    <p className="text-xs text-ink-muted">
+                      Press <span className="font-semibold">Save changes</span> after changing these.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </Section>
+          )}
 
           <Section
             title="Invoice preferences"
