@@ -1259,7 +1259,7 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
               </div>
             </div>
 
-            {f.sig && sigSupported(business) && (
+            {sigSupported(business) && (
               <div className="panel flex flex-col gap-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-[17px] font-bold">Signatures</h2>

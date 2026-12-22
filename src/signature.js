@@ -14,14 +14,35 @@ const tri = (v) => (yes(v) ? true : no(v) ? false : null);
 export const sigSupported = (business) =>
   !!business && typeof business === "object" && "signature_url" in business;
 
-/** `sig` for a new document: follow Settings. */
-export const sigNew = (business) => (sigSupported(business) ? { own: null, cust: null } : undefined);
+// Whether the server also stores the switches on each invoice and receipt.
+// A server can support signatures on the business before it does on
+// documents; it is known once a saved document comes back with the keys,
+// and remembered so new documents get the switches too.
+const DOC_KEY = "hq_doc_sig";
+const hasDocKeys = (doc) => "show_signature" in doc || "show_customer_signature" in doc;
+const docSupportKnown = () => {
+  try {
+    return localStorage.getItem(DOC_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
 
-/** `sig` from a document the server sent. */
-export const sigFromDoc = (doc) =>
-  doc && typeof doc === "object" && ("show_signature" in doc || "show_customer_signature" in doc)
-    ? { own: tri(doc.show_signature), cust: tri(doc.show_customer_signature) }
-    : undefined;
+/** `sig` for a new document: follow Settings (only if documents can store it). */
+export const sigNew = (business) =>
+  sigSupported(business) && docSupportKnown() ? { own: null, cust: null } : undefined;
+
+/** `sig` from a document the server sent (and note whether documents have it). */
+export function sigFromDoc(doc) {
+  if (!doc || typeof doc !== "object") return undefined;
+  const has = hasDocKeys(doc);
+  try {
+    localStorage.setItem(DOC_KEY, has ? "1" : "0");
+  } catch {
+    /* storage blocked: new documents just show the summary */
+  }
+  return has ? { own: tri(doc.show_signature), cust: tri(doc.show_customer_signature) } : undefined;
+}
 
 /** Request fields for `sig` (none when signatures are not supported). */
 export const sigFields = (sig) =>

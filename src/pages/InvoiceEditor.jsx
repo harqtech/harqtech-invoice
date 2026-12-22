@@ -1603,7 +1603,7 @@ function Editor({ id }) {
             </div>
           </Card>
 
-          {f.sig && sigSupported(business) && (
+          {sigSupported(business) && (
             <Card
               title="Signatures"
               aside={

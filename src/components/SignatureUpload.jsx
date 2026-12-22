@@ -228,7 +228,14 @@ export default function SignatureUpload({ businessId, signatureUrl, readOnly, on
       onChange("");
       setOk("Signature removed.");
     } catch (e) {
-      setErr(e);
+      // The server may accept uploads before it accepts removal.
+      setErr(
+        e?.status === 405 || e?.status === 404
+          ? new Error(
+              "Removing a signature is not available yet. To stop it printing, untick \u201cShow my signature on invoices and receipts\u201d and press Save changes. You can also replace it by uploading or drawing a new one.",
+            )
+          : e,
+      );
     } finally {
       setBusy(false);
     }
