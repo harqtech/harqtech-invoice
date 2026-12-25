@@ -123,7 +123,7 @@ body,
   padding-top: 20px;
   padding-bottom: 20px;
 }
-.lp nav {
+.lp header nav {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -131,7 +131,7 @@ body,
   font-weight: 500;
   color: #cbd5e1;
 }
-.lp nav a {
+.lp header nav a {
   padding: 10px 14px;
 }
 .lp .heroBody {
@@ -288,26 +288,6 @@ body,
   font-size: 34px;
   font-weight: 800;
 }
-.lp footer {
-  background: #14104d;
-  color: #cbd5e1;
-  padding: 40px 0;
-}
-.lp footer .cols {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 56px;
-  font-size: 14px;
-}
-.lp footer .cols div {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.lp footer .cols span {
-  color: #fff;
-  font-weight: 600;
-}
 @media (max-width: 900px) {
   .lp h1 {
     font-size: 44px;
@@ -346,7 +326,7 @@ body,
   .lp .wrap {
     padding: 0 16px;
   }
-  .lp nav {
+  .lp header nav {
     display: none;
   }
   .lp .g4 {
@@ -386,14 +366,14 @@ body,
 /* (All of it stops for "reduce motion"; see the end of index.css.) */
 
 /* Header links: an underline grows in on hover. */
-.lp nav a {
+.lp header nav a {
   position: relative;
   transition: color 200ms ease;
 }
-.lp nav a:hover {
+.lp header nav a:hover {
   color: #fff;
 }
-.lp nav a::after {
+.lp header nav a::after {
   content: "";
   position: absolute;
   left: 14px;
@@ -406,7 +386,7 @@ body,
   transform-origin: left;
   transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.lp nav a:hover::after {
+.lp header nav a:hover::after {
   transform: scaleX(1);
 }
 

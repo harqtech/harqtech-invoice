@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { request } from "../api.js";
 import { usdFromNaira } from "../currency.js";
 import { ARTICLES } from "../guides/articles.js";
-import { FOOTER_LINKS, SITE } from "../site.js";
+import { SITE } from "../site.js";
 import { usePageMeta } from "../usePageMeta.js";
 import { BurgerIcon, SiteDrawer } from "./MobileDrawer.jsx";
+import { PublicFooter } from "./PublicHeader.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import "./Landing.css";
 
@@ -616,32 +617,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <footer>
-        <div className="wrap between" style={{ flexWrap: "wrap", gap: 32 }}>
-          <div className="col" style={{ gap: 10, maxWidth: 320 }}>
-            <Logo h={36} />
-            <span style={{ fontSize: 14, lineHeight: 1.5 }}>
-              Invoices and receipts for businesses everywhere. Based in{" "}
-              {SITE.country}.
-            </span>
-            <span style={{ fontSize: 13, color: "#94a3b8" }}>
-              © {new Date().getFullYear()} {SITE.company}. All rights reserved.
-            </span>
-          </div>
-          <div className="cols">
-            {FOOTER_LINKS.map(([title, links]) => (
-              <div key={title}>
-                <span>{title}</span>
-                {links.map(([to, label]) => (
-                  <Link key={to} to={to}>
-                    {label}
-                  </Link>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

@@ -63,34 +63,48 @@ export default function PublicHeader() {
 }
 
 /** Navy footer used under public pages: product, company and legal links. */
+/**
+ * Dark footer of every public page, the home page included. Phones: the brand,
+ * Product and Company side by side, the Legal links in a row under them, then
+ * the copyright. Wider screens: three link columns beside the brand.
+ */
 export function PublicFooter() {
   return (
-    <footer className="mt-auto bg-navy-dark px-4 py-10 text-sm text-slate-300 sm:px-8 lg:px-16">
-      <div className="mx-auto flex max-w-[1180px] flex-wrap justify-between gap-10">
-        <div className="flex max-w-[300px] flex-col gap-2">
-          <span className="font-display text-base font-extrabold text-white">
-            {SITE.name}
-          </span>
-          <span className="leading-relaxed">
+    <footer className="mt-auto bg-navy-dark px-5 pb-8 pt-10 text-sm text-slate-300 sm:px-8 lg:px-16">
+      <div className="mx-auto flex max-w-[1180px] flex-col gap-9 lg:flex-row lg:justify-between lg:gap-16">
+        <div className="flex max-w-[320px] flex-col items-start gap-3">
+          <Link to="/" className="rounded-xl bg-white px-3 py-2" aria-label={`${SITE.name} home`}>
+            {/* The picture has empty space on its right: show only the logo. */}
+            <img src="/logo.png" alt="" className="h-8 w-[108px] object-cover object-left" />
+          </Link>
+          <p className="leading-relaxed">
             Invoices and receipts for businesses everywhere. Based in {SITE.country}.
-          </span>
+          </p>
         </div>
-        <div className="flex flex-wrap gap-x-14 gap-y-8">
-          {FOOTER_LINKS.map(([title, links]) => (
-            <nav key={title} aria-label={title} className="flex flex-col gap-2.5">
-              <span className="font-semibold text-white">{title}</span>
-              {links.map(([to, label]) => (
-                <Link key={to} to={to} className="hover:text-white hover:underline">
-                  {label}
-                </Link>
-              ))}
-            </nav>
-          ))}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-x-14">
+          {FOOTER_LINKS.map(([title, links], i) => {
+            const last = i === FOOTER_LINKS.length - 1;
+            return (
+              <nav
+                key={title}
+                aria-label={title}
+                className={`flex min-w-0 items-start gap-1 ${last ? "col-span-2 flex-row flex-wrap gap-x-5 sm:col-span-1 sm:flex-col" : "flex-col"}`}
+              >
+                <span className={`mb-1.5 font-semibold text-white ${last ? "basis-full sm:basis-auto" : ""}`}>{title}</span>
+                {links.map(([to, label]) => (
+                  <Link key={to} to={to} className="py-1 hover:text-white hover:underline">
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+            );
+          })}
         </div>
       </div>
-      <p className="mx-auto mt-8 max-w-[1180px] border-t border-white/10 pt-5 text-xs text-slate-400">
+      {/* A div, not a p: the home page's styles take the margin off paragraphs. */}
+      <div className="mx-auto mt-9 max-w-[1180px] border-t border-white/10 pt-5 text-xs text-slate-400">
         © {new Date().getFullYear()} {SITE.company}. All rights reserved.
-      </p>
+      </div>
     </footer>
   );
 }
