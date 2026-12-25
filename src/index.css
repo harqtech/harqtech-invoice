@@ -286,6 +286,10 @@ button:focus-visible {
   .doc .tip {
     @apply my-8 rounded-2xl border border-sky-line bg-sky-soft px-5 py-4 text-ink;
   }
+  /* A message to copy ({ msg }): reminders, WhatsApp texts. */
+  .doc .msg {
+    @apply mb-5 whitespace-pre-line rounded-xl border border-l-4 border-line border-l-sky-brand bg-surface px-5 py-3.5 text-[15px] leading-relaxed text-ink;
+  }
 }
 
 /* ============================== Motion ============================== */

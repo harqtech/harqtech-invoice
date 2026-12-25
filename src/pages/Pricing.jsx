@@ -33,6 +33,22 @@ const FAQ = [
     "Which currencies can my invoices use?",
     "Any major currency, including USD, EUR, GBP, NGN and ZAR.",
   ],
+  [
+    "What happens when I reach the free plan's monthly limit?",
+    "The free plan includes a set number of invoices and receipts each month, shown on the plan above. When you reach it, you can wait for the next month or upgrade to a paid plan for unlimited invoices and receipts.",
+  ],
+  [
+    "What is the branding footer?",
+    "Invoices and receipts on the free plan have a small \"Created with Harqtech Invoice\" line at the bottom. Paid plans remove it, so your documents carry only your own business name.",
+  ],
+  [
+    "Can I manage more than one business?",
+    "Yes, on the Pro plan. Each business profile has its own name, logo, contact details and invoice numbering, which suits owners with several brands or branches.",
+  ],
+  [
+    "Do you give refunds?",
+    "Our Refund policy, linked at the bottom of every page, explains when a payment can be refunded and how to ask for it.",
+  ],
 ];
 
 // Plans are paid through Paystack in naira: a new Paystack account in Nigeria

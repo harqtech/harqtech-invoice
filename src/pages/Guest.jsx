@@ -24,6 +24,63 @@ const blank = () => ({
   notes: "Payment due within 14 days.",
 });
 
+/** How to use the generator, under the form: help for visitors and for search engines. */
+function HowTo() {
+  return (
+    <section
+      aria-labelledby="how-to"
+      className="doc mx-auto w-full max-w-3xl px-4 pb-28 pt-6 sm:px-5 sm:pb-14"
+    >
+      <h2 id="how-to">How to make an invoice with this free generator</h2>
+      <ol>
+        <li>Type your business name and email at the top, so your customer knows who the invoice is from.</li>
+        <li>Add your customer's name and email.</li>
+        <li>Check the invoice number and the dates. The due date starts 14 days after today, and you can change it.</li>
+        <li>Pick the currency, then add each product or service on its own line, with a quantity and a price.</li>
+        <li>Add a discount or tax if you need them. Tax is worked out after the discount.</li>
+        <li>Use the notes for your payment details and terms, for example your bank account and “Payment due within 14 days”.</li>
+        <li>Check the preview, then create a free account to download the PDF.</li>
+      </ol>
+      <p>
+        What you type stays saved in this browser, so you can close the page and carry on later. When
+        you sign up, you can also save customers, keep drafts, make receipts, add your logo and
+        signature, and see which invoices are paid, pending or overdue.
+      </p>
+      <h2>What every invoice should include</h2>
+      <ul>
+        <li>Your business name and contact details, and your customer's</li>
+        <li>A unique invoice number, the issue date and the due date</li>
+        <li>Each item with its quantity, price and line total</li>
+        <li>The subtotal, any discount and tax, and the total due</li>
+        <li>How to pay you, and by when</li>
+      </ul>
+      <p>
+        Read our step-by-step guide on{" "}
+        <Link to="/guides/how-to-write-an-invoice">how to write an invoice</Link>, or learn{" "}
+        <Link to="/guides/add-vat-and-discounts-to-an-invoice">how to add VAT and discounts</Link>{" "}
+        with a worked example.
+      </p>
+      <h2>Questions</h2>
+      <h3>Is it really free?</h3>
+      <p>
+        Yes. You can fill in an invoice and see the preview without an account, and downloading the
+        PDF needs only a free account. Paid plans add premium templates, remove the small footer and
+        allow more invoices. See <Link to="/pricing">Pricing</Link>.
+      </p>
+      <h3>Can I make an invoice in naira or dollars?</h3>
+      <p>
+        Yes. Pick the currency at the top of the form, including naira, US dollars, pounds and
+        euros. Every amount on the invoice uses it.
+      </p>
+      <h3>Does it work on my phone?</h3>
+      <p>
+        Yes. On a phone, switch between the Form and Preview tabs, and download the PDF from the
+        button at the bottom of the screen.
+      </p>
+    </section>
+  );
+}
+
 export default function Guest() {
   usePageMeta(
     "Free invoice generator",
@@ -199,7 +256,7 @@ export default function Guest() {
         ))}
       </div>
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-4 pb-28 pt-6 sm:px-5 sm:pb-6 lg:grid-cols-2">
+      <main className="mx-auto grid max-w-7xl gap-6 px-4 pb-6 pt-6 sm:px-5 lg:grid-cols-2">
         <div className={`${tab === "form" ? "" : "hidden"} min-w-0 lg:block`}>
           <InvoiceForm inv={inv} setInv={setInv} />
         </div>
@@ -210,6 +267,8 @@ export default function Guest() {
           </div>
         </div>
       </main>
+
+      <HowTo />
 
       {/* Phones: Download PDF sits in a bar at the bottom, as in the mobile design. */}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 sm:hidden">

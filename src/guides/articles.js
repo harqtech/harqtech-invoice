@@ -1,17 +1,25 @@
 // Invoicing guides: /guides and /guides/:slug.
 // Plain data (no JSX) so vite.config.js can read it for the sitemap.
-// Blocks: { h } heading, { p } paragraph, { ul } / { ol } lists,
-// { table: { head, rows, amounts? } } (amounts: money table, figures kept on
-// one line and right-aligned), { tip } highlighted note.
+// Each guide: slug, title, description, topic (see TOPICS), published,
+// updated (optional), related (optional slugs), body.
+// Blocks: { h } heading, { h3 } sub-heading, { p } paragraph, { ul } / { ol }
+// lists, { table: { head, rows, amounts? } } (amounts: money table, figures
+// kept on one line and right-aligned), { msg } a message to copy,
+// { faq: [[question, answer], …] } "Common questions", { tip } highlighted note.
+// The reading time is worked out from the text.
 
-export const ARTICLES = [
+import { MORE } from "./more.js";
+
+const BASE = [
   {
     slug: "how-to-write-an-invoice",
     title: "How to write an invoice: a step-by-step guide",
     description:
       "What to put on an invoice, in what order, with a checklist you can use for every customer.",
+    topic: "invoices",
     published: "2026-12-05",
-    minutes: 5,
+    updated: "2026-12-25",
+    related: ["how-to-number-invoices", "add-vat-and-discounts-to-an-invoice", "choose-an-invoice-design"],
     body: [
       { p: "An invoice is a request for payment. It tells your customer what they bought, how much they owe, and how and when to pay. A clear invoice gets paid faster and saves you awkward follow-ups. Here is what to include, step by step." },
       { h: "1. Your business details" },
@@ -19,7 +27,7 @@ export const ARTICLES = [
       { h: "2. The customer's details" },
       { p: "Write the name of the person or company you are billing, and their email or address. For companies, ask who handles payments. Sending the invoice to the right person is often the quickest way to get paid." },
       { h: "3. Invoice number and dates" },
-      { p: "Every invoice needs a unique number, such as INV-0001, so both of you can refer to it. Add the issue date (the day you send it) and a due date (the last day to pay). Our guide on numbering invoices explains a simple system." },
+      { p: "Every invoice needs a unique number, such as INV-0001, so both of you can refer to it. Add the issue date (the day you send it) and a due date (the last day to pay). Our guide on [numbering invoices](/guides/how-to-number-invoices) explains a simple system." },
       { h: "4. What you are charging for" },
       { p: "List each product or service on its own line, with a short and specific description, the quantity, the price per unit and the line total. \"Logo design: 3 concepts and 2 rounds of changes\" is better than \"Design work\", because the customer can see exactly what they are paying for." },
       { h: "5. Subtotal, discount, tax and total due" },
@@ -28,6 +36,33 @@ export const ARTICLES = [
       { p: "Say exactly how you want to be paid: bank name, account name and account number, a payment link, or the other methods you accept. Missing or unclear payment details are one of the most common reasons invoices are paid late." },
       { h: "7. Payment terms and notes" },
       { p: "State your terms, such as \"Payment due within 14 days\", and repeat the due date. You can add a short thank-you, your late payment policy, or anything else the customer needs to know." },
+      { h: "A sample invoice" },
+      { p: "Here is how the pieces fit together for a small design studio billing a restaurant for a new menu and social media graphics:" },
+      { table: {
+        head: ["Item", "Amount"],
+        amounts: true,
+        rows: [
+          ["Menu design, 4 pages, print-ready files (1 × ₦120,000)", "₦120,000.00"],
+          ["Social media graphics, set of 10 (2 × ₦25,000)", "₦50,000.00"],
+          ["Printing, A4 laminated menus (30 × ₦1,500)", "₦45,000.00"],
+          ["Subtotal", "₦215,000.00"],
+          ["VAT (7.5%)", "₦16,125.00"],
+          ["Total due", "₦231,125.00"],
+        ],
+      } },
+      { p: "Above the table are the studio's name and contact details, the restaurant's name, the invoice number INV-0031, the issue date (5 January) and a due date 14 days later (19 January). Below it are the bank details and a one-line note: \"Thank you for your business. Payment is due by 19 January.\"" },
+      { h: "Common mistakes to avoid" },
+      { ul: [
+        "Leaving out the due date. Without one, \"soon\" quietly becomes \"whenever\".",
+        "Vague descriptions such as \"services\" or \"goods supplied\", which make the customer's accounts team ask questions before they pay.",
+        "Sums that do not add up. Check the line totals, the discount and the tax, or use a tool that does the maths for you.",
+        "Wrong or missing bank details. Copy them from your banking app instead of typing them from memory.",
+        "Sending an editable file such as a Word document. A PDF looks professional and cannot be changed by accident.",
+        "Using the same invoice number twice. Every invoice needs a number of its own.",
+        "Billing the wrong company name. Large customers often have a registered name that is different from their brand name.",
+      ] },
+      { h: "Invoicing in another currency" },
+      { p: "If you work with customers abroad, invoice in the currency you agreed, for example US dollars, and make the currency clear next to every amount. Do not mix currencies on one invoice. Give payment details that can receive that currency, and agree beforehand who pays the transfer fees. Our guide on [invoicing international clients](/guides/how-to-invoice-international-clients) goes into more detail." },
       { h: "Invoice checklist" },
       { ul: [
         "Your business name and contact details",
@@ -39,6 +74,13 @@ export const ARTICLES = [
         "How to pay you",
         "Payment terms",
       ] },
+      { faq: [
+        ["Does an invoice need a signature?", "Usually not. In most countries an invoice is valid without one, as long as it shows who it is from, who it is for, what was supplied and the amount due. Some companies and government offices ask for a signed or stamped invoice, so add your signature if a customer asks for it."],
+        ["Can I send an invoice before the work is finished?", "Yes, if you agreed it. Many businesses invoice a deposit before they start, or invoice in stages as parts of a project are finished. Say on the invoice what the payment covers, for example \"50% deposit for website design\". See [deposit invoices](/guides/deposit-invoices)."],
+        ["Is a handwritten invoice valid?", "A handwritten invoice that has all the details above is still an invoice. But typed invoices are easier to read, harder to dispute, and easier to keep and find later, which is why most businesses switch to digital invoices as soon as they can."],
+        ["What if the customer asks me to change the invoice?", "If nothing has been paid and the invoice is not yet in anyone's records, you can send a corrected invoice with a new number and ask the customer to ignore the old one. If it is already recorded, cancel it with a [credit note](/guides/what-is-a-credit-note) and send a new invoice. Never quietly change an invoice the customer already has."],
+        ["How long should I keep copies of my invoices?", "Keep them for at least six years. Tax authorities can ask to see past records, and your invoices are your proof of what you sold and when. Our guide on [business records](/guides/business-records-to-keep) explains what else to keep."],
+      ] },
       { tip: "You can make an invoice with all of these sections in Harqtech Invoice: open Create invoice, fill in the form and check the preview, then create a free account to download the PDF." },
     ],
   },
@@ -47,8 +89,10 @@ export const ARTICLES = [
     title: "Invoice vs receipt: what is the difference?",
     description:
       "An invoice asks for payment and a receipt confirms it. When to send each one, and what each should include.",
+    topic: "receipts",
     published: "2026-12-05",
-    minutes: 4,
+    updated: "2026-12-25",
+    related: ["how-to-make-a-receipt", "business-records-to-keep", "documents-of-a-sale"],
     body: [
       { p: "Invoices and receipts look alike, but they do opposite jobs. An invoice asks for payment. A receipt confirms that payment was made. Using the right one at the right time keeps your records clean and your customers clear about what they owe." },
       { h: "What an invoice is" },
@@ -80,8 +124,26 @@ export const ARTICLES = [
         "The invoice number, if it pays an invoice",
         "The balance left, for part payments",
       ] },
+      { h: "One job, both documents: an example" },
+      { p: "Chidi runs a small printing business. A school orders 500 exercise books for ₦400,000." },
+      { ol: [
+        "Chidi sends invoice INV-0108 for ₦400,000, due in 14 days.",
+        "A week later the school pays ₦200,000 by bank transfer. Chidi checks his banking app, sees the money, and sends receipt RCT-0051 for ₦200,000. It mentions INV-0108 and shows a balance of ₦200,000.",
+        "On delivery, the school pays the remaining ₦200,000. Chidi sends receipt RCT-0052, which shows the invoice is now paid in full.",
+      ] },
+      { p: "Chidi ends up with one invoice and two receipts that tell the whole story: what was ordered, what was paid and when. The school's bursar has the same story in their files." },
+      { h: "What about a \"paid\" invoice?" },
+      { p: "Some businesses stamp the invoice \"Paid\" and send it again instead of issuing a receipt. That can work for small jobs, but a separate receipt is clearer: it has its own number, shows the exact payment date and method, and handles part payments properly. Many companies' accounts teams ask for a receipt specifically." },
+      { h: "Is a bank alert enough?" },
+      { p: "A bank alert or a transfer screenshot shows that money moved, but not what it was for, and it is easy to fake. A receipt from you is the customer's proper proof of payment. Checking your own bank account before you issue it also protects you from fake alerts." },
       { h: "Keep copies of both" },
       { p: "Keep a copy of every invoice and receipt you issue. They are your record of sales, they help settle disagreements, and you may need them for tax." },
+      { faq: [
+        ["Is an invoice proof of payment?", "No. An invoice only shows what is owed. Proof of payment is a receipt, or a bank statement showing the money arriving."],
+        ["Do I need to give a receipt for a cash sale?", "It is good practice, and many customers will ask for one, especially businesses that need it for their expenses. A receipt also protects you if anyone ever questions whether the customer paid."],
+        ["Can one receipt cover several invoices?", "Yes. If a customer pays several invoices at once, list each invoice number and amount on the receipt, so every one can be marked as paid."],
+        ["Should invoices and receipts share one number series?", "No. Give each its own series, such as INV-0001 for invoices and RCT-0001 for receipts, so the two are never confused."],
+      ] },
       { tip: "Harqtech Invoice makes both from the same account. A receipt can show the invoice it pays, so your records match up." },
     ],
   },
@@ -90,8 +152,10 @@ export const ARTICLES = [
     title: "Payment terms explained: due on receipt, Net 30 and more",
     description:
       "The common payment terms, how to choose yours, and what to do when an invoice is paid late.",
+    topic: "paid",
     published: "2026-12-05",
-    minutes: 5,
+    updated: "2026-12-25",
+    related: ["deposit-invoices", "what-to-do-when-a-client-wont-pay", "get-invoices-paid-faster"],
     body: [
       { p: "Payment terms tell your customer when and how to pay. Clear terms set expectations before the work starts, and they give you something to point to if a payment is late." },
       { h: "Common payment terms" },
@@ -109,6 +173,35 @@ export const ARTICLES = [
       { p: "Put the terms and the actual due date on the invoice. \"Due 19 December 2026 (14 days)\" is clearer than \"Net 14\" on its own. If you will charge for late payment, tell the customer before the work starts and keep the charge reasonable." },
       { h: "Discounts for paying early" },
       { p: "Some businesses offer a small discount for paying early, for example 2% off if paid within 10 days. It can speed up payment, but it lowers your income, so offer it only if getting paid sooner is worth that to you." },
+      { h: "What the due date looks like" },
+      { p: "For an invoice dated 1 March, this is when each common term falls due:" },
+      { table: {
+        head: ["Term", "Due date"],
+        rows: [
+          ["Due on receipt", "1 March"],
+          ["Net 7", "8 March"],
+          ["Net 14", "15 March"],
+          ["Net 30", "31 March"],
+          ["End of month", "31 March"],
+          ["Net 60", "30 April"],
+        ],
+      } },
+      { h: "Terms that suit different businesses" },
+      { table: {
+        head: ["Business", "Common terms"],
+        rows: [
+          ["Freelancers and creatives", "50% deposit, then the balance on delivery or within 7 days"],
+          ["Shops and walk-in sales", "Payment on the spot, with a receipt straight away"],
+          ["Builders and contractors", "A mobilisation fee, then payments by stage"],
+          ["Suppliers to large companies", "Net 30 to Net 60, sometimes longer"],
+          ["Monthly services and retainers", "Invoice at the start of the month, due within 7 days"],
+        ],
+      } },
+      { h: "Wording you can copy" },
+      { msg: "Payment terms: 14 days. Please pay by 15 March to the account below, using the invoice number as your payment reference." },
+      { msg: "A 50% deposit is due before work starts. The balance is due within 7 days of delivery." },
+      { msg: "Invoices not paid by the due date may be charged a late fee of 2% a month on the amount outstanding, as agreed in our contract." },
+      { p: "Only use the last one if the customer agreed to late fees before the work started." },
       { h: "When an invoice is late" },
       { ol: [
         "Send a friendly reminder a few days before the due date.",
@@ -116,6 +209,13 @@ export const ARTICLES = [
         "A week later, call or message the person who approves payments.",
         "If the customer is struggling, agree a payment plan in writing.",
         "Pause new work for that customer until the balance is paid.",
+      ] },
+      { p: "If reminders do not work, see [what to do when a client will not pay](/guides/what-to-do-when-a-client-wont-pay)." },
+      { faq: [
+        ["What does Net 30 mean?", "Payment is due 30 days after the invoice date. \"Net\" means the full amount shown on the invoice, after any discount already taken off."],
+        ["Can I change my payment terms for an existing customer?", "Yes, but tell them in advance and in writing, and apply the new terms to new work, not to invoices you have already sent."],
+        ["Is it rude to ask for payment upfront?", "No. Deposits and upfront payment are normal for new customers, custom work and large orders. Explain it simply: it lets you buy materials and book time for their job. See [deposit invoices](/guides/deposit-invoices)."],
+        ["Should I charge late fees?", "Only if you agreed them before the work started, and keep them reasonable. Many small businesses find a polite reminder works better, and keep late fees for customers who are late again and again."],
       ] },
       { tip: "Harqtech Invoice marks each invoice as paid, pending or overdue, so you can see at a glance who to follow up." },
     ],
@@ -125,8 +225,9 @@ export const ARTICLES = [
     title: "How to add VAT and discounts to an invoice",
     description:
       "The right order for discounts and tax, a worked example with Nigeria's 7.5% VAT, and how to show both clearly.",
+    topic: "invoices",
     published: "2026-12-05",
-    minutes: 4,
+    updated: "2026-12-25",
     body: [
       { p: "Tax and discounts change what your customer pays, so they need to be clear on the invoice. Here is how to work them out and lay them out, with a worked example using Nigeria's 7.5% VAT." },
       { h: "The order: discount first, then tax" },
@@ -153,10 +254,39 @@ export const ARTICLES = [
         "If you are registered for VAT, add your tax identification number (TIN).",
         "Use one currency for every line on the invoice.",
       ] },
+      { h: "When your price already includes VAT" },
+      { p: "Sometimes you agree a price that already includes VAT, and need to show the VAT inside it. Divide the price by 1.075 to get the amount before VAT. The difference is the VAT." },
+      { table: {
+        head: ["Line", "Amount"],
+        amounts: true,
+        rows: [
+          ["Price including VAT", "₦107,500.00"],
+          ["Amount before VAT (₦107,500 ÷ 1.075)", "₦100,000.00"],
+          ["VAT (7.5%)", "₦7,500.00"],
+        ],
+      } },
+      { p: "Say clearly on the invoice whether prices include VAT, for example with a note such as \"All prices include 7.5% VAT\", so the customer does not think VAT has been added twice." },
+      { h: "When only some items carry VAT" },
+      { p: "If some of what you sell is exempt, work out VAT only on the items that carry it. Group the taxable and exempt items, or mark which lines are exempt, so the customer can follow the sums." },
+      { h: "Rounding" },
+      { p: "Work to two decimal places (kobo or cents) and round the tax once, on the total, rather than on every line. Rounding every line can create small differences on long invoices." },
+      { h: "Common mistakes" },
+      { ul: [
+        "Taking the discount off after tax, which charges VAT on money the customer is not paying.",
+        "Charging VAT when you are not registered to collect it.",
+        "Adding VAT to a price that already included it.",
+        "Showing only the total, so the customer cannot see how much tax they paid.",
+      ] },
       { h: "Do I have to charge VAT?" },
       { p: "It depends on your country, what you sell and the size of your business. In Nigeria the standard VAT rate is 7.5%, but some goods and services are exempt, and businesses below a yearly turnover limit may not need to charge it. Tax rules change, so check with the tax authority or an accountant before you add VAT to your invoices." },
       { h: "Other currencies" },
       { p: "The sums are the same in dollars, pounds or any other currency. Keep to one currency per invoice and say which one it is." },
+      { faq: [
+        ["Do I add VAT before or after a discount?", "After. Take the discount off first, then work out VAT on what is left."],
+        ["How do I work out 7.5% VAT quickly?", "Multiply the amount by 0.075. For ₦80,000 that is ₦6,000, so the total with VAT is ₦86,000. To go straight to the total, multiply by 1.075."],
+        ["Can I give a discount on just one item?", "Yes. Lower that line's price, or add a discount line under it and say what it is for. Tax is then worked out on the lower amount."],
+        ["Does my invoice need my TIN?", "If you are registered for VAT, include your tax identification number. Business customers often need it for their own tax records."],
+      ] },
       { tip: "Harqtech Invoice does the sums for you: enter a discount and a tax rate, and it takes off the discount first, adds tax on the rest, and shows each line on the invoice." },
     ],
   },
@@ -165,8 +295,10 @@ export const ARTICLES = [
     title: "10 ways to get your invoices paid faster",
     description:
       "Practical habits that shorten the wait between sending an invoice and seeing the money in your account.",
+    topic: "paid",
     published: "2026-12-05",
-    minutes: 5,
+    updated: "2026-12-25",
+    related: ["what-to-do-when-a-client-wont-pay", "payment-terms-explained", "send-an-invoice-on-whatsapp"],
     body: [
       { p: "Late payments are one of the biggest headaches in business, whatever its size. Most delays come from a handful of avoidable problems. These ten habits remove them." },
       { h: "1. Send the invoice straight away" },
@@ -189,6 +321,22 @@ export const ARTICLES = [
       { p: "A short, friendly message before the due date, on the day, and a week after works better than one angry message a month later." },
       { h: "10. Keep track of what is owed" },
       { p: "Know at any moment which invoices are paid, pending and overdue. You cannot chase what you cannot see." },
+      { h: "Reminder messages you can copy" },
+      { h3: "A few days before the due date" },
+      { msg: "Hello Funke, a quick reminder that invoice INV-0042 for ₦85,000 is due on Friday, 20 December. I have attached it again for you. Thank you!" },
+      { h3: "On the due date" },
+      { msg: "Hello Funke, invoice INV-0042 for ₦85,000 is due today. If it is already on its way, thank you, and please ignore this message. If anything on it is unclear, let me know and I will sort it out." },
+      { h3: "A week late" },
+      { msg: "Hello Funke, invoice INV-0042 for ₦85,000 was due on 20 December and is still open. Could you let me know when I can expect payment? I am happy to agree a plan if that helps." },
+      { h: "What usually slows payment down" },
+      { p: "When an invoice is paid late, the cause is usually one of a few things: it went to the wrong person, a detail did not match what the customer expected, it was waiting for someone to approve it, or the customer simply forgot. Each habit above fixes one of these. If one customer is always late, ask them how their payment process works, and fit your invoices to it." },
+      { h: "If the money still does not come" },
+      { p: "Most late invoices are paid after one or two reminders. If not, our guide on [what to do when a client will not pay](/guides/what-to-do-when-a-client-wont-pay) takes you through the next steps, from a payment plan to a final notice." },
+      { faq: [
+        ["How soon should I send a reminder?", "A gentle reminder two or three days before the due date is fine and rarely annoys anyone. Then follow up on the day, and again a week later."],
+        ["Is it better to call or to message?", "Start with a written message, so there is a record. If two messages get no reply, call. A short, friendly call often sorts out in two minutes what a week of messages could not."],
+        ["Should I offer a discount for paying early?", "Only if being paid sooner is worth more to you than the discount. A small discount, such as 2% for paying within 7 days, works best on large invoices."],
+      ] },
       { tip: "Harqtech Invoice keeps your invoices, customers and payment status in one place, on your phone or computer, so you always know who owes what." },
     ],
   },
@@ -197,8 +345,9 @@ export const ARTICLES = [
     title: "How to number your invoices",
     description:
       "Simple invoice numbering systems, examples you can copy, and what to do when an invoice has a mistake.",
+    topic: "invoices",
     published: "2026-12-05",
-    minutes: 3,
+    updated: "2026-12-25",
     body: [
       { p: "Every invoice needs its own number. It helps you and your customer refer to the right document, keeps your records in order, and makes a missing invoice easy to spot." },
       { h: "The simple rule: unique and in order" },
@@ -221,8 +370,20 @@ export const ARTICLES = [
         "Keep the same format once you have started.",
         "You do not have to start at 1. Starting at 1001 is fine, as long as numbers stay unique and in order.",
       ] },
+      { h: "More than one business or branch" },
+      { p: "If you run two businesses, or one business with branches that invoice separately, give each its own prefix, for example LAG-0001 for Lagos and ABJ-0001 for Abuja. Each series stays in order on its own, and you can tell at a glance where an invoice came from." },
+      { h: "Moving from paper or a spreadsheet" },
+      { p: "If you used invoice booklets or a spreadsheet before, carry on from your last number instead of starting again at 1. If your last paper invoice was 0237, make your first new one 0238. That way no two invoices ever share a number, and your records run on without a break." },
+      { h: "Why gaps matter" },
+      { p: "Numbers in order let you, your accountant or a tax officer check that no invoice is missing. A gap is not a crime, but you should be able to explain it, for example an invoice that was cancelled. That is why cancelled invoices are kept and marked as cancelled, not deleted." },
       { h: "What if an invoice has a mistake?" },
       { p: "Do not delete it and reuse the number. Issue a corrected invoice with a new number, or a credit note that cancels the old one, and tell the customer which one to pay." },
+      { faq: [
+        ["Can customers tell how many invoices I have sent?", "If you start at 0001, a customer who gets invoice 0004 may guess you are new. If that bothers you, start at a higher number such as 1001. It changes nothing else."],
+        ["Should my receipt number match the invoice number?", "No. Receipts get their own series. Write the invoice number on the receipt instead, so the two are linked."],
+        ["Do I have to restart numbering every year?", "No. You can, with the year in the number, such as 2027-001, but a single sequence that never restarts is simpler and works just as well."],
+        ["Are quotes numbered like invoices?", "Quotes and proforma invoices should have their own series too, such as Q-0001 or PF-0001, because they are not bills."],
+      ] },
       { tip: "Harqtech Invoice suggests the next number for every new invoice and receipt. You can set your own invoice and receipt prefixes in Settings." },
     ],
   },
@@ -231,8 +392,9 @@ export const ARTICLES = [
     title: "How to make a receipt for your customers",
     description:
       "What a receipt must show, how to write one step by step, and how to handle part payments and refunds.",
+    topic: "receipts",
     published: "2026-12-09",
-    minutes: 4,
+    updated: "2026-12-25",
     body: [
       { p: "A receipt is your customer's proof that they paid you. It builds trust, settles any argument about whether money was received, and gives both of you a record for returns, expense claims and tax. Here is how to make one that answers every question." },
       { h: "When to give a receipt" },
@@ -259,8 +421,25 @@ export const ARTICLES = [
       } },
       { h: "Step 6: Send it and keep a copy" },
       { p: "Hand over a printed copy, or send a PDF by email or WhatsApp. Keep your own copy of every receipt you issue: together they are your record of money received." },
+      { h: "A sample receipt" },
+      { table: {
+        head: ["Detail", "What it says"],
+        rows: [
+          ["Receipt number", "RCT-0019"],
+          ["Date of payment", "12 March"],
+          ["Received from", "Bisi Adeyemi"],
+          ["For", "Invoice INV-0044: wedding cake, 3 tiers"],
+          ["Amount paid", "₦180,000.00"],
+          ["Payment method", "Bank transfer, ref. 000123456789"],
+          ["Balance", "₦0.00 (paid in full)"],
+        ],
+      } },
+      { h: "Watch out for fake transfer alerts" },
+      { p: "Fake credit alerts, by SMS or as edited screenshots, are a common trick. Before you hand over goods or issue a receipt for a transfer, open your banking app and confirm the money has actually arrived. A receipt says \"I have been paid\", so only issue it once you are sure." },
+      { h: "Paper or digital?" },
+      { p: "Printed receipts suit shops and markets, where customers expect something in their hand. Digital receipts, sent as a PDF or a picture, are easier to keep, never fade, and can be found again in seconds when a customer asks for a copy months later. Many businesses use both: a printed receipt at the counter, and a PDF for customers who pay by transfer." },
       { h: "What about refunds?" },
-      { p: "Never edit or delete a receipt after you have issued it. If you give money back, record the refund separately, mention the original receipt number, and keep both. Our guide on credit notes explains how to correct a sale properly." },
+      { p: "Never edit or delete a receipt after you have issued it. If you give money back, record the refund separately, mention the original receipt number, and keep both. Our guide on [credit notes](/guides/what-is-a-credit-note) explains how to correct a sale properly." },
       { h: "Receipt checklist" },
       { ul: [
         "A unique receipt number",
@@ -272,6 +451,12 @@ export const ARTICLES = [
         "The payment method and reference",
         "The balance left, for part payments",
       ] },
+      { faq: [
+        ["Does a receipt need a signature or a stamp?", "Not usually, though some customers, schools and government offices ask for a signed or stamped receipt. Adding your signature is quick and makes the receipt look more official."],
+        ["Can I issue a receipt before the money arrives?", "No. A receipt confirms payment. If the customer needs something before they pay, send an invoice instead."],
+        ["What if a customer loses their receipt?", "Send them a copy of the original, with the same number and date. Do not make a new receipt for the same payment."],
+        ["Do I need to show VAT on a receipt?", "If you charged VAT, show it, so business customers can account for it: the amount before VAT, the VAT, and the total paid."],
+      ] },
       { tip: "In Harqtech Invoice you can make a receipt in a minute, then download it as a PDF or share it as a picture on WhatsApp. Set your own receipt prefix in Settings." },
     ],
   },
@@ -280,8 +465,9 @@ export const ARTICLES = [
     title: "How to send an invoice or receipt on WhatsApp",
     description:
       "Send invoices and receipts that look professional on WhatsApp: PDF or picture, what to write with it, and how to follow up.",
+    topic: "paid",
     published: "2026-12-09",
-    minutes: 4,
+    updated: "2026-12-25",
     body: [
       { p: "For many customers, WhatsApp is the quickest way to reach them. But a typed-out amount or a blurry screenshot looks careless and is easy to argue about. Sending a proper invoice or receipt takes the same few seconds and gets you paid with fewer questions." },
       { h: "PDF or picture?" },
@@ -303,8 +489,26 @@ export const ARTICLES = [
       { p: "Two blue ticks mean the message was read, not that the attachment was opened or passed to the person who pays. For company customers, ask who handles payments and email them the PDF as well." },
       { h: "Follow up politely" },
       { p: "A friendly reminder a few days before the due date, another on the day, and one a week later work far better than a single angry message. Keep reminders short and attach the invoice again so nobody has to scroll up to find it." },
+      { h: "Messages you can copy" },
+      { h3: "Sending an invoice" },
+      { msg: "Hello Mr Okafor, thank you for choosing us. Here is invoice INV-0063 for ₦240,000 for the kitchen cabinets, due on 28 March. Our bank details are on the invoice. Please use the invoice number as your payment reference." },
+      { h3: "Sending a receipt" },
+      { msg: "Hello Mr Okafor, we have received your payment of ₦240,000. Here is your receipt RCT-0027. Thank you, and enjoy your new kitchen!" },
+      { h: "Use WhatsApp Business" },
+      { p: "The free WhatsApp Business app adds features that help with invoicing: a business profile with your address and opening hours, quick replies for messages you send often, and labels such as \"Invoice sent\" and \"Paid\", so you can sort chats by where each customer is." },
+      { h: "Stay safe" },
+      { ul: [
+        "Never change your bank details in a chat without also calling the customer. Scammers who take over WhatsApp accounts often send \"new\" account numbers.",
+        "If a customer sends a payment screenshot, check your banking app before you treat the invoice as paid.",
+        "Send invoices as PDFs from a trusted app, rather than editable files that could be changed and passed on.",
+      ] },
       { h: "Keep your own records" },
       { p: "Chats get deleted and phones get lost. Keep a copy of every invoice and receipt outside WhatsApp, so you can always prove what you sent and when." },
+      { faq: [
+        ["Is an invoice sent on WhatsApp valid?", "Yes. An invoice is valid however you deliver it; what matters is what it contains. For company customers, email it as well, because their accounts team may not be in the chat."],
+        ["What if my PDF will not open on the customer's phone?", "Most phones open PDFs with a built-in viewer. If a customer cannot, send the invoice as a picture as well."],
+        ["Can I send an invoice to someone who has not saved my number?", "Yes, but it may be missed. A short call or message first, saying the invoice is coming, helps it get seen."],
+      ] },
       { tip: "Harqtech Invoice has a Share button on every invoice and receipt. Pick PDF or Picture, then share it to any app on your phone, or tap WhatsApp to open a chat with your customer's saved number with a message already written." },
     ],
   },
@@ -313,8 +517,9 @@ export const ARTICLES = [
     title: "What is a proforma invoice, and when do you need one?",
     description:
       "How a proforma invoice differs from a final invoice, when customers ask for one, and what to put on it.",
+    topic: "documents",
     published: "2026-12-09",
-    minutes: 4,
+    updated: "2026-12-25",
     body: [
       { p: "A proforma invoice is a preliminary bill you send before a sale is final. It shows the customer exactly what they will pay if they go ahead. It is not a demand for payment, and it is not recorded as a sale in your books." },
       { h: "Proforma invoice vs invoice" },
@@ -344,8 +549,30 @@ export const ARTICLES = [
         "Tax, delivery and any other charges",
         "The total, the payment terms and the delivery time",
       ] },
+      { h: "An example" },
+      { p: "A clinic wants to buy equipment and needs a proforma invoice to get its board's approval:" },
+      { table: {
+        head: ["Item", "Amount"],
+        amounts: true,
+        rows: [
+          ["Examination couch × 2 (₦210,000 each)", "₦420,000.00"],
+          ["Blood pressure monitor × 4 (₦35,000 each)", "₦140,000.00"],
+          ["Delivery and installation", "₦40,000.00"],
+          ["Subtotal", "₦600,000.00"],
+          ["VAT (7.5%)", "₦45,000.00"],
+          ["Total", "₦645,000.00"],
+        ],
+      } },
+      { p: "The proforma, numbered PF-0012, says the prices are valid for 14 days and that delivery takes 5 working days after payment. Once the board approves and the clinic confirms the order, the supplier issues invoice INV-0090 for the same ₦645,000, with \"Ref. PF-0012\" on it." },
+      { h: "Proforma invoice or quotation?" },
+      { p: "They are close cousins. A quotation is an offer: here is what the job will cost if you choose us. A proforma invoice usually comes a step later, when the customer has chosen you and needs a document that looks like the final invoice, for approval, for a bank or for customs. If a customer asks for a proforma, they are usually close to saying yes. See [the documents of a sale](/guides/documents-of-a-sale) for how they all fit together." },
       { h: "After the customer agrees" },
       { p: "Once the order is confirmed, issue a real invoice with its own invoice number and mention the proforma reference on it. The prices should match the proforma unless you have agreed a change in writing." },
+      { faq: [
+        ["Is a proforma invoice legally binding?", "Usually not. It states what the sale will cost but does not demand payment. The binding agreement is the confirmed order, and the final invoice that follows it."],
+        ["Can a customer pay against a proforma invoice?", "Yes, and many do, especially when payment comes before delivery. When they pay, issue the final invoice and a receipt, so the sale is properly recorded."],
+        ["Do I show VAT on a proforma?", "Show VAT the same way it will appear on the final invoice, so the customer sees the true total. VAT is accounted for on the final invoice, not on the proforma."],
+      ] },
       { tip: "When your customer accepts, make the final invoice in Harqtech Invoice: pick their saved details, add the items and send it as a PDF in a couple of minutes." },
     ],
   },
@@ -354,8 +581,10 @@ export const ARTICLES = [
     title: "How to write a quotation that wins the job",
     description:
       "What to put in a quote, how it differs from an estimate and an invoice, and tips that help customers say yes.",
+    topic: "documents",
     published: "2026-12-09",
-    minutes: 5,
+    updated: "2026-12-25",
+    related: ["how-to-price-your-services", "deposit-invoices", "documents-of-a-sale"],
     body: [
       { p: "A quotation, or quote, tells a customer what a job will cost before they agree to it. A clear quote wins more work, because the customer can see exactly what they get, and it prevents arguments later about what was promised." },
       { h: "Quote, estimate or invoice?" },
@@ -388,8 +617,34 @@ export const ARTICLES = [
       ] },
       { h: "Protect yourself" },
       { p: "Prices of materials and exchange rates can move quickly, so always give a validity date. Ask for a deposit before you buy materials for a big job, and if the customer changes the job, send a new quote rather than agreeing changes by phone." },
+      { h: "Offer options: an example" },
+      { p: "A painter quoting for a three-bedroom flat could offer three versions of the job:" },
+      { table: {
+        head: ["Option", "What is included", "Price"],
+        rows: [
+          ["Basic", "Walls in 2 rooms, 2 coats, customer buys the paint", "₦90,000"],
+          ["Standard", "Walls in every room, 2 coats, paint included", "₦210,000"],
+          ["Premium", "Walls and ceilings in every room, premium paint, cleaning afterwards", "₦320,000"],
+        ],
+      } },
+      { p: "Many customers pick the middle option. Options also change the question in the customer's mind from \"should I hire this painter?\" to \"which one do I want?\"" },
+      { h: "How to price a quote" },
+      { ol: [
+        "Add up your costs: materials, transport, tools and anything you pay other people.",
+        "Estimate your time honestly, then add a little for the things that always go wrong.",
+        "Multiply your time by your rate, add your costs, then add your profit.",
+        "Check the total against what others charge and what the customer has said about their budget.",
+      ] },
+      { p: "Our guide on [pricing your services](/guides/how-to-price-your-services) explains how to set your rate in the first place." },
+      { h: "A follow-up message you can copy" },
+      { msg: "Hello Mrs Bello, I hope you have had a chance to look at quote Q-0015 for painting your flat. Do you have any questions, or would you like me to change anything? The prices are valid until 30 March." },
       { h: "From quote to invoice" },
       { p: "When the job is agreed or finished, send an invoice that mentions the quote number and uses the same prices. The customer can then match the two at a glance and approve payment faster." },
+      { faq: [
+        ["How long should a quote be valid?", "Usually 14 to 30 days. If your material prices or exchange rates change often, keep it shorter, such as 7 days."],
+        ["Can I change a quote after the customer accepts it?", "Only if the job changes, and then by sending a revised quote that the customer accepts in writing. Do not change the price of an accepted quote for the same work."],
+        ["Should I charge for a quote?", "Small jobs are usually quoted for free. For large or technical jobs that need a site visit, drawings or detailed planning, many businesses charge a fee and take it off the final bill if they win the job."],
+      ] },
       { tip: "In Harqtech Invoice, set your usual payment terms and notes once in Settings and they fill in on every new invoice, so moving from an accepted quote to an invoice takes minutes." },
     ],
   },
@@ -398,8 +653,10 @@ export const ARTICLES = [
     title: "How to invoice large companies and get paid on time",
     description:
       "Vendor registration, purchase orders, withholding tax and long payment terms: what big customers expect on your invoice.",
+    topic: "paid",
     published: "2026-12-09",
-    minutes: 5,
+    updated: "2026-12-25",
+    related: ["documents-of-a-sale", "what-is-a-delivery-note", "payment-terms-explained"],
     body: [
       { p: "Large companies, banks, oil and gas firms, government agencies and international organisations can bring big, steady orders. Their payment process has more steps, though, and an invoice missing one detail can sit in a queue for weeks. Here is how to get it right the first time." },
       { h: "1. Register as a vendor before you start" },
@@ -423,8 +680,37 @@ export const ARTICLES = [
         "A reference to the delivery note or job completion certificate",
         "A name and phone number for questions",
       ] },
+      { h: "How withholding tax changes what you receive" },
+      { p: "Say you invoice a company ₦1,000,000 for a service, plus 7.5% VAT, and the withholding tax rate for your kind of service is 5%. Withholding tax is usually worked out on the amount before VAT:" },
+      { table: {
+        head: ["Line", "Amount"],
+        amounts: true,
+        rows: [
+          ["Service fee", "₦1,000,000.00"],
+          ["VAT (7.5%)", "₦75,000.00"],
+          ["Invoice total", "₦1,075,000.00"],
+          ["Withholding tax deducted (5% of ₦1,000,000)", "−₦50,000.00"],
+          ["Paid into your account", "₦1,025,000.00"],
+        ],
+      } },
+      { p: "The ₦50,000 is not lost. The company pays it to the tax authority in your name, and you can use it to reduce your own income tax. Ask for the evidence that it was paid over and keep it with your records. Rates depend on the type of service and change from time to time, so confirm yours with an accountant." },
+      { p: "Some organisations, such as government agencies and some large companies, also keep back the VAT and pay it to the tax authority themselves. Ask how they handle tax before you send your first invoice, so the amount you receive is not a surprise." },
+      { h: "Documents to have ready" },
+      { ul: [
+        "Your certificate of incorporation or business name registration",
+        "Your tax identification number (TIN), and a tax clearance certificate if they ask for one",
+        "A letter on your letterhead confirming your bank details",
+        "A company profile with past clients and work",
+        "Valid ID for the owner or directors",
+      ] },
       { h: "8. Follow up with the right people" },
       { p: "About a week after sending, check that the invoice was received and approved, and ask for the expected payment date. A polite, early check catches problems while there is still time to fix them." },
+      { p: "For how quotes, purchase orders, delivery notes and invoices fit together, see [the documents of a sale](/guides/documents-of-a-sale)." },
+      { faq: [
+        ["What if the company never sent me a purchase order?", "Ask for one before you deliver. If the work has already started, ask your contact to raise it now, because the accounts team may not be able to pay without it."],
+        ["My invoice was rejected. What now?", "Ask exactly what was wrong, fix it, and send a corrected invoice as they ask. Note the fix, so the next invoice is right the first time."],
+        ["Can I charge interest if a large company pays late?", "Only if your contract says so. Large customers often have their own terms, so read them before you sign and raise any worries about payment times then."],
+      ] },
       { tip: "In Harqtech Invoice, add your tax or registration number in Settings so it appears on every invoice, and put the PO number in the invoice notes. Companies with several brands or branches can keep a separate business profile for each on the Pro plan." },
     ],
   },
@@ -433,8 +719,9 @@ export const ARTICLES = [
     title: "What is a credit note? How to correct or cancel an invoice",
     description:
       "When to issue a credit note, what it should show, and how to fix a wrong invoice without breaking your records.",
+    topic: "documents",
     published: "2026-12-09",
-    minutes: 4,
+    updated: "2026-12-25",
     body: [
       { p: "Mistakes happen: a wrong price, goods returned, an order cancelled after you invoiced it. Once an invoice has been sent, the clean way to fix it is not to edit or delete it, but to issue a credit note." },
       { h: "What a credit note is" },
@@ -471,14 +758,92 @@ export const ARTICLES = [
       { p: "A credit note can cancel the whole invoice or just part of it. If the original price was simply wrong, a common approach is to cancel the old invoice in full with a credit note and send a corrected invoice with a new number." },
       { h: "If the customer has already paid" },
       { p: "Either refund the difference or, if the customer agrees, keep it as credit against their next order. Write down which one you chose, and confirm it to the customer in writing." },
+      { h: "Credit notes and VAT" },
+      { p: "If the original invoice included VAT, the credit note should take the VAT off too, so your tax records stay right. For example, crediting one returned chair from the invoice above:" },
+      { table: {
+        head: ["Line", "Amount"],
+        amounts: true,
+        rows: [
+          ["1 office chair returned", "₦40,000.00"],
+          ["VAT (7.5%)", "₦3,000.00"],
+          ["Total credit", "₦43,000.00"],
+        ],
+      } },
+      { h: "Credit note, refund or debit note?" },
+      { table: {
+        head: ["Document", "What it does"],
+        rows: [
+          ["Credit note", "Reduces or cancels what the customer owes on an invoice"],
+          ["Refund", "Money you pay back to the customer, often after a credit note"],
+          ["Debit note", "Asks for more, for example when you undercharged. Many small businesses send an extra invoice instead"],
+        ],
+      } },
       { h: "Why not just edit the invoice?" },
       { p: "Your customer may already have recorded the original invoice in their accounts, and your tax records need to show what was actually issued. Changing or deleting invoices leaves gaps and confusion. A credit note keeps a clear trail that anyone can follow." },
+      { faq: [
+        ["Does a credit note need its own number?", "Yes. Number credit notes in their own series, such as CN-0001, so they can be tracked like invoices."],
+        ["Can I issue a credit note for an invoice from last year?", "Yes. Date the credit note today and refer to the original invoice. Your accountant will put it in the right period."],
+        ["Do I need a credit note if the customer has not paid yet?", "Yes, if the invoice is already in your records or the customer's. The credit note tells both sides that the amount owed has changed."],
+      ] },
       { tip: "Harqtech Invoice keeps every invoice with its own number and history, so you can always look up the original when you issue a credit note or a corrected invoice." },
     ],
   },
 ];
 
+/** The guides, grouped on /guides in this order. */
+export const TOPICS = [
+  {
+    id: "invoices",
+    title: "Writing invoices",
+    intro: "What goes on an invoice, how to number it, how to add tax and discounts, and how to bill freelance, overseas and monthly work.",
+  },
+  {
+    id: "paid",
+    title: "Getting paid",
+    intro: "Payment terms, deposits, reminders and what to do when a customer is late, from small shops to large companies.",
+  },
+  {
+    id: "receipts",
+    title: "Receipts and records",
+    intro: "Proof of payment for your customers, and the records that keep your business and your taxes in order.",
+  },
+  {
+    id: "documents",
+    title: "Quotes and other documents",
+    intro: "Quotations, proforma invoices, purchase orders, delivery notes and credit notes: what each one is for and when to use it.",
+  },
+];
+
+const words = (v) =>
+  typeof v === "string"
+    ? v.split(/\s+/).filter(Boolean).length
+    : Array.isArray(v)
+      ? v.reduce((n, x) => n + words(x), 0)
+      : v && typeof v === "object"
+        ? Object.values(v).reduce((n, x) => n + words(x), 0)
+        : 0;
+
+/** Every guide, with its reading time worked out from its length (200 words a minute). */
+export const ARTICLES = [...BASE, ...MORE].map((a) => ({
+  ...a,
+  minutes: Math.max(2, Math.ceil(words(a.body) / 200)),
+}));
+
 export const articleBySlug = (slug) => ARTICLES.find((a) => a.slug === slug);
+
+/** Three guides to read next: the ones the guide names, then others on the same topic. */
+export function relatedArticles(a, count = 3) {
+  const named = (a.related || []).map(articleBySlug).filter(Boolean);
+  const i = ARTICLES.indexOf(a);
+  const after = [...ARTICLES.slice(i + 1), ...ARTICLES.slice(0, i)];
+  const rest = [...after.filter((x) => x.topic === a.topic), ...after];
+  const out = [];
+  for (const x of [...named, ...rest]) {
+    if (x !== a && !out.includes(x)) out.push(x);
+    if (out.length === count) break;
+  }
+  return out;
+}
 
 /** "2026-12-05" -> "5 December 2026" */
 export const fmtDate = (iso) =>

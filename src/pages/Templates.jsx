@@ -449,10 +449,64 @@ function Gallery({ inApp }) {
   );
 }
 
+/** Help with choosing a design, under the gallery on the public page. */
+function ChoosingHelp() {
+  return (
+    <section aria-labelledby="choosing" className="doc mt-6 max-w-3xl">
+      <h2 id="choosing">Which template should you use?</h2>
+      <p>
+        Every template has the same parts in the same order: your business details and logo, the
+        customer, the invoice number and dates, the items, the totals and how to pay. Customers know
+        where to look, whichever design you pick. What changes is the look, so choose the one that
+        feels like your business.
+      </p>
+      <ul>
+        <li>
+          <strong>Classic</strong>: a traditional, balanced layout with a clear header. A safe
+          choice for any business, and a good fit for company and government customers.
+        </li>
+        <li>
+          <strong>Minimal</strong>: plenty of white space and very little decoration. It suits
+          designers, consultants, developers and other professional work.
+        </li>
+        <li>
+          <strong>Bold</strong>: strong colour and large headings, for shops, food, fashion, beauty
+          and events, where your brand should stand out.
+        </li>
+      </ul>
+      <h2>Invoices and receipts that match</h2>
+      <p>
+        Each design works for both invoices and receipts. Use the same one for both, so a customer
+        can tell your documents apart from anyone else's at a glance. Set a default design once, and
+        every new invoice and receipt starts with it. You can still pick a different design for any
+        single document.
+      </p>
+      <h2>Make it yours</h2>
+      <p>
+        Add your logo and business details once in Settings and they appear on every document. You
+        can also add your signature, and a space for your customer to sign. Choose any currency, add
+        VAT or a discount, and download a clean PDF or share it as a picture on WhatsApp.
+      </p>
+      <h2>Tips for a professional invoice</h2>
+      <ul>
+        <li>Keep your logo a modest size, so the total and due date stay easy to find.</li>
+        <li>Describe each item clearly: “Logo design, 3 concepts” beats “Design work”.</li>
+        <li>Put complete payment details on every invoice, and check them before you send.</li>
+        <li>Send a PDF rather than a Word file, so the invoice looks the same on every phone.</li>
+      </ul>
+      <p>
+        For more ideas, read our guide on{" "}
+        <Link to="/guides/choose-an-invoice-design">choosing an invoice design that looks professional</Link>, or{" "}
+        <Link to="/guides/how-to-write-an-invoice">how to write an invoice</Link> step by step.
+      </p>
+    </section>
+  );
+}
+
 export default function Templates({ inApp = false }) {
   usePageMeta(
     "Invoice templates",
-    "Free and premium invoice and receipt templates. Pick a design, set your colours and logo, and download a PDF.",
+    "Free invoice and receipt templates: Classic, Minimal and Bold. Pick a design, add your logo and signature, and download a PDF.",
     "/templates",
   );
   if (inApp) return <Gallery inApp />;
@@ -461,6 +515,7 @@ export default function Templates({ inApp = false }) {
       <PublicHeader />
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-8 sm:py-10">
         <Gallery inApp={false} />
+        <ChoosingHelp />
       </main>
       <PublicFooter />
     </div>

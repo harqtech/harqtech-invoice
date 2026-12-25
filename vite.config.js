@@ -45,7 +45,7 @@ function seoFiles() {
       if (this.environment?.config?.build?.ssr) return
       const urls = [
         ...PUBLIC_PAGES.map((p) => ({ loc: p, lastmod: null })),
-        ...ARTICLES.map((a) => ({ loc: `/guides/${a.slug}`, lastmod: a.published })),
+        ...ARTICLES.map((a) => ({ loc: `/guides/${a.slug}`, lastmod: a.updated || a.published })),
       ]
       const xml =
         '<?xml version="1.0" encoding="UTF-8"?>\n' +

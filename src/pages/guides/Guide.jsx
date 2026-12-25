@@ -1,19 +1,47 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 import AdSlot from "../../components/AdSlot.jsx";
 import InfoPage from "../../components/InfoPage.jsx";
-import { ARTICLES, articleBySlug, fmtDate } from "../../guides/articles.js";
+import { articleBySlug, fmtDate, relatedArticles } from "../../guides/articles.js";
 import { SITE } from "../../site.js";
 import { usePageMeta } from "../../usePageMeta.js";
+
+/** Text with links written as [label](/path): links inside the site. */
+function Rich({ t }) {
+  const parts = String(t).split(/\[([^\]]+)\]\((\/[^)\s]*)\)/);
+  return parts.map((x, i) =>
+    i % 3 === 1 ? (
+      <Link key={i} to={parts[i + 1]}>
+        {x}
+      </Link>
+    ) : i % 3 === 2 ? null : (
+      x
+    ),
+  );
+}
 
 /** One block of an article (see guides/articles.js). */
 function Block({ b }) {
   if (b.h) return <h2>{b.h}</h2>;
-  if (b.p) return <p>{b.p}</p>;
+  if (b.h3) return <h3>{b.h3}</h3>;
+  if (b.p) return <p><Rich t={b.p} /></p>;
+  if (b.msg) return <blockquote className="msg">{b.msg}</blockquote>;
+  if (b.faq)
+    return (
+      <>
+        <h2>Common questions</h2>
+        {b.faq.map(([q, ans]) => (
+          <div key={q}>
+            <h3>{q}</h3>
+            <p><Rich t={ans} /></p>
+          </div>
+        ))}
+      </>
+    );
   if (b.ul)
     return (
       <ul>
         {b.ul.map((t) => (
-          <li key={t}>{t}</li>
+          <li key={t}><Rich t={t} /></li>
         ))}
       </ul>
     );
@@ -21,7 +49,7 @@ function Block({ b }) {
     return (
       <ol>
         {b.ol.map((t) => (
-          <li key={t}>{t}</li>
+          <li key={t}><Rich t={t} /></li>
         ))}
       </ol>
     );
@@ -53,7 +81,7 @@ function Block({ b }) {
   if (b.tip)
     return (
       <div className="tip">
-        <p className="!mb-3">{b.tip}</p>
+        <p className="!mb-3"><Rich t={b.tip} /></p>
         <Link to="/create" className="btn btn-p !text-navy !no-underline">
           Create a free invoice
         </Link>
@@ -67,14 +95,14 @@ export default function Guide() {
   const a = articleBySlug(slug);
   usePageMeta(a?.title, a?.description, a ? `/guides/${a.slug}` : undefined);
   if (!a) return <Navigate to="/guides" replace />;
-  const more = ARTICLES.filter((x) => x.slug !== a.slug).slice(0, 3);
+  const more = relatedArticles(a);
 
   return (
     <InfoPage
       eyebrow="Guide"
       title={a.title}
       intro={a.description}
-      meta={`${fmtDate(a.published)} · ${a.minutes} min read · ${SITE.name}`}
+      meta={`${a.updated ? `Updated ${fmtDate(a.updated)}` : fmtDate(a.published)} · ${a.minutes} min read · ${SITE.name}`}
     >
       <article className="doc">
         {a.body.map((b, i) => (
