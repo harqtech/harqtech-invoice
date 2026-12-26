@@ -153,7 +153,7 @@ function fromInvoice(inv) {
 const isUsed = (it) => it.description.trim() || num(it.unit_price) > 0;
 
 /** Fields shared by the preview, create and update requests. */
-function docBody(f) {
+function docBody(f, business) {
   const b = {
     issue_date: f.issue_date,
     currency: f.currency,
@@ -169,7 +169,7 @@ function docBody(f) {
     notes: f.notes,
     terms: f.terms,
     template: f.template || null,
-    ...sigFields(f.sig),
+    ...sigFields(f.sig, business),
     items: f.items.filter(isUsed).map((it) => ({
       description: it.description.trim(),
       quantity: dec(it.quantity, 3),
@@ -457,7 +457,7 @@ function Editor({ id }) {
 
   const previewBody = useMemo(() => {
     if (!f) return null;
-    const b = docBody(f);
+    const b = docBody(f, business);
     b.status =
       saved?.status === "draft" || !saved
         ? f.payment === "paid"
@@ -472,7 +472,7 @@ function Editor({ id }) {
     else if (f.custMode === "new" && hasCust(f.cust))
       b.customer_details = custBody(f.cust);
     return b;
-  }, [f, saved]);
+  }, [f, saved, business]);
   const hasItems = !!previewBody?.items.length;
 
   // Live preview, debounced: the server returns the exact HTML the PDF uses.
@@ -564,7 +564,7 @@ function Editor({ id }) {
     }
 
     const body = {
-      ...docBody(form),
+      ...docBody(form, business),
       customer:
         form.custMode === "existing" && form.customer ? form.customer : null,
     };

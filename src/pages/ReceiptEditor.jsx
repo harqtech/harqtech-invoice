@@ -126,7 +126,7 @@ function toForm(r) {
 const isSent = (i) => Boolean(i.description.trim() || str(i.unit_price).trim());
 
 /** Form state -> Receipt / PatchedReceipt body. */
-function toPayload(f, editing) {
+function toPayload(f, editing, business) {
   const p = {
     status: f.status,
     currency: f.currency,
@@ -137,7 +137,7 @@ function toPayload(f, editing) {
     discount_value: f.discount_type === "none" ? "0" : dec(f.discount_value),
     notes: f.notes,
     terms: f.terms,
-    ...sigFields(f.sig),
+    ...sigFields(f.sig, business),
     items: f.items.filter(isSent).map((i) => ({
       description: i.description.trim(),
       quantity: dec(i.quantity, "1"),
@@ -230,6 +230,11 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
   const { business, user } = useAuth();
   const editing = Boolean(id);
   const readOnly = truthy(business?.is_read_only);
+  // For the load below, which must not run again when the business refreshes.
+  const businessRef = useRef(business);
+  useEffect(() => {
+    businessRef.current = business;
+  }, [business]);
 
   // `boot` is the receipt handed over right after creating it (no refetch needed).
   const [boot] = useState(seed);
@@ -245,7 +250,7 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
           },
   );
   const [savedKey, setSavedKey] = useState(() =>
-    seed ? JSON.stringify(toPayload(toForm(seed), true)) : null,
+    seed ? JSON.stringify(toPayload(toForm(seed), true, business)) : null,
   );
   const [loading, setLoading] = useState(editing && !seed);
   const [loadErr, setLoadErr] = useState(null);
@@ -277,7 +282,7 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
         const form = toForm(r);
         setRec(r);
         setF(form);
-        setSavedKey(JSON.stringify(toPayload(form, true)));
+        setSavedKey(JSON.stringify(toPayload(form, true, businessRef.current)));
         setLoading(false);
       })
       .catch((e) => {
@@ -329,7 +334,7 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
       items: p.items.map((it, n) => (n === i ? { ...it, [k]: v } : it)),
     }));
 
-  const payload = useMemo(() => toPayload(f, editing), [f, editing]);
+  const payload = useMemo(() => toPayload(f, editing, business), [f, editing, business]);
   // Form index of each row in payload.items, to place per-row server errors.
   const sentIdx = f.items
     .map((it, n) => (isSent(it) ? n : -1))
@@ -423,7 +428,7 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
         const form = toForm(r);
         setRec(r);
         setF(form);
-        setSavedKey(JSON.stringify(toPayload(form, true)));
+        setSavedKey(JSON.stringify(toPayload(form, true, business)));
         setNotice("Receipt saved.");
         return r;
       }

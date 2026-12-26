@@ -44,9 +44,16 @@ export function sigFromDoc(doc) {
   return has ? { own: tri(doc.show_signature), cust: tri(doc.show_customer_signature) } : undefined;
 }
 
-/** Request fields for `sig` (none when signatures are not supported). */
-export const sigFields = (sig) =>
-  sig ? { show_signature: sig.own, show_customer_signature: sig.cust } : {};
+/**
+ * Request fields for `sig` (none when signatures are not supported).
+ * Always true or false, never null: what the switches show, with "follow
+ * Settings" filled in from the business. A server may read null as "no".
+ */
+export const sigFields = (sig, business) => {
+  if (!sig) return {};
+  const shown = sigShown(business, sig);
+  return { show_signature: shown.own, show_customer_signature: shown.cust };
+};
 
 /** What will print: the document's own choice, else the business setting. */
 export const sigShown = (business, sig) => ({
