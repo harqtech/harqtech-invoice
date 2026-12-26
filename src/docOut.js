@@ -3,7 +3,7 @@
 // server cannot (for example while its PDF engine is down: 503).
 
 import { downloadBlob, request } from "./api.js";
-import { sigShownForDoc, withSignatures } from "./signature.js";
+import { signatureSrc, sigShownForDoc, withSignatures } from "./signature.js";
 
 /** Errors that mean "the server could not make the PDF", not "you may not". */
 const serverCannot = (e) =>
@@ -24,7 +24,9 @@ async function previewHtml(kind, doc, business) {
       /* plain HTML after all */
     }
   }
-  return business ? withSignatures(html, business, sigShownForDoc(business, doc)) : html;
+  if (!business) return html;
+  const src = await signatureSrc(business.signature_url);
+  return withSignatures(html, business, sigShownForDoc(business, doc), src);
 }
 
 /** "INV-0001.pdf" */

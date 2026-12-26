@@ -27,6 +27,7 @@ import {
   sigNew,
   sigShownForBody,
   sigSupported,
+  signatureSrc,
   withSignatures,
 } from "../signature.js";
 import {
@@ -402,7 +403,9 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
         body,
         as: "text",
       })
-        .then((text) => {
+        .then(async (text) => {
+          if (!live) return;
+          const src = await signatureSrc(business?.signature_url);
           if (!live) return;
           let html = text;
           if (/^\s*\{/.test(text)) {
@@ -413,7 +416,7 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
               /* plain HTML after all */
             }
           }
-          html = withSignatures(html, business, sigShownForBody(business, body));
+          html = withSignatures(html, business, sigShownForBody(business, body), src);
           setPreview({ key: previewKey, html, error: null });
         })
         .catch(

@@ -33,6 +33,7 @@ import {
   sigNew,
   sigShownForBody,
   sigSupported,
+  signatureSrc,
   withSignatures,
 } from "../signature.js";
 import {
@@ -493,7 +494,9 @@ function Editor({ id }) {
         body: previewBody,
         as: "text",
       })
-        .then((text) => {
+        .then(async (text) => {
+          if (mine !== seq.current) return;
+          const src = await signatureSrc(business?.signature_url);
           if (mine !== seq.current) return;
           let out = text;
           if (/^\s*\{/.test(text)) {
@@ -504,7 +507,7 @@ function Editor({ id }) {
               /* plain HTML after all */
             }
           }
-          setHtml(withSignatures(out, business, sigShownForBody(business, previewBody)));
+          setHtml(withSignatures(out, business, sigShownForBody(business, previewBody), src));
           setPreviewErr(null);
         })
         .catch((e) => {
