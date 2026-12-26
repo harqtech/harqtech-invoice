@@ -27,7 +27,14 @@ import SendYourself from "../components/SendYourself.jsx";
 import ShareDoc from "../components/ShareDoc.jsx";
 import SignatureSwitches from "../components/SignatureSwitches.jsx";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
-import { sigFields, sigFromDoc, sigNew, sigSupported } from "../signature.js";
+import {
+  sigFields,
+  sigFromDoc,
+  sigNew,
+  sigShownForBody,
+  sigSupported,
+  withSignatures,
+} from "../signature.js";
 import {
   IconCheck,
   IconClose,
@@ -497,7 +504,7 @@ function Editor({ id }) {
               /* plain HTML after all */
             }
           }
-          setHtml(out);
+          setHtml(withSignatures(out, business, sigShownForBody(business, previewBody)));
           setPreviewErr(null);
         })
         .catch((e) => {
@@ -508,7 +515,7 @@ function Editor({ id }) {
         });
     }, 400);
     return () => clearTimeout(t);
-  }, [previewBody]);
+  }, [previewBody, business]);
 
   /* ---------- form updates ---------- */
 
@@ -634,7 +641,7 @@ function Editor({ id }) {
       if (!readOnly && (!inv || dirty))
         inv = await persist(inv ? undefined : "draft");
       // The server's PDF, or the same design made in the browser if it cannot.
-      await downloadDoc("invoice", inv, html);
+      await downloadDoc("invoice", inv, html, business);
       if (wasNew) return goToSaved(inv, "Saved as a draft and downloaded.");
     } catch (e) {
       setErr(e);
@@ -789,9 +796,9 @@ function Editor({ id }) {
   const diyPdf = async () => {
     let inv = saved;
     if (dirty && !readOnly) inv = await persist(undefined);
-    return docPdf("invoice", inv, html);
+    return docPdf("invoice", inv, html, business);
   };
-  const shareImage = () => docImage("invoice", saved, html);
+  const shareImage = () => docImage("invoice", saved, html, business);
   const customerPhone =
     (f.custMode === "new" ? f.cust.phone : selectedCustomer?.phone) ||
     saved?.customer_snapshot?.phone ||

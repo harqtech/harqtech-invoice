@@ -220,7 +220,7 @@ export default function Receipts() {
   const download = (rec) =>
     run(rec, "pdf", async () => {
       // The server's PDF, or the same design made in the browser if it cannot.
-      await downloadDoc("receipt", rec);
+      await downloadDoc("receipt", rec, undefined, business);
     });
 
   const remove = (rec) =>

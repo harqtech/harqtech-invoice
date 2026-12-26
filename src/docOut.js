@@ -3,23 +3,28 @@
 // server cannot (for example while its PDF engine is down: 503).
 
 import { downloadBlob, request } from "./api.js";
+import { sigShownForDoc, withSignatures } from "./signature.js";
 
 /** Errors that mean "the server could not make the PDF", not "you may not". */
 const serverCannot = (e) =>
   !e?.status || e.status >= 500 || e.status === 404 || e.status === 405 || e.code === "pdf_unavailable";
 
-/** The server-made HTML of a saved document (the HTML its PDF uses). */
-async function previewHtml(kind, id) {
-  const text = await request(`/${kind}s/${id}/preview/`, { as: "text" });
+/**
+ * The server-made HTML of a saved document (the HTML its PDF uses), with
+ * the signatures added if the server left them out (see withSignatures).
+ */
+async function previewHtml(kind, doc, business) {
+  const text = await request(`/${kind}s/${doc.id}/preview/`, { as: "text" });
+  let html = text;
   if (/^\s*\{/.test(text)) {
     try {
       const j = JSON.parse(text);
-      return j?.html ?? j?.content ?? "";
+      html = j?.html ?? j?.content ?? "";
     } catch {
       /* plain HTML after all */
     }
   }
-  return text;
+  return business ? withSignatures(html, business, sigShownForDoc(business, doc)) : html;
 }
 
 /** "INV-0001.pdf" */
@@ -30,12 +35,12 @@ export const pdfName = (kind, doc) => `${doc?.number || kind}.pdf`;
  * `html`: the document's HTML when the page already has it (the editor's
  * preview), so the browser copy matches what is on screen.
  */
-export async function docPdf(kind, doc, html) {
+export async function docPdf(kind, doc, html, business) {
   try {
     return await request(`/${kind}s/${doc.id}/pdf/`, { as: "blob" });
   } catch (e) {
     if (!serverCannot(e)) throw e;
-    const src = html || (await previewHtml(kind, doc.id).catch(() => ""));
+    const src = html || (await previewHtml(kind, doc, business).catch(() => ""));
     if (!src) throw e;
     const { htmlPdfInBrowser } = await import("./browserPdf.js");
     return htmlPdfInBrowser(src, doc.number || kind);
@@ -43,8 +48,8 @@ export async function docPdf(kind, doc, html) {
 }
 
 /** Downloads the PDF (see docPdf). */
-export async function downloadDoc(kind, doc, html) {
-  downloadBlob(await docPdf(kind, doc, html), pdfName(kind, doc));
+export async function downloadDoc(kind, doc, html, business) {
+  downloadBlob(await docPdf(kind, doc, html, business), pdfName(kind, doc));
 }
 
 /** "RCT-0001.png" */
@@ -55,8 +60,8 @@ export const imageName = (kind, doc) => `${doc?.number || kind}.png`;
  * from the same HTML as its PDF. For apps that take pictures, not PDFs
  * (Instagram, Facebook, WhatsApp Status).
  */
-export async function docImage(kind, doc, html) {
-  const src = html || (await previewHtml(kind, doc.id));
+export async function docImage(kind, doc, html, business) {
+  const src = html || (await previewHtml(kind, doc, business));
   if (!src) throw new Error("The document could not be drawn.");
   const { htmlImageInBrowser } = await import("./browserPdf.js");
   return htmlImageInBrowser(src);

@@ -206,7 +206,7 @@ export default function Invoices() {
   const download = (inv) =>
     run(inv, "pdf", async () => {
       // The server's PDF, or the same design made in the browser if it cannot.
-      await downloadDoc("invoice", inv);
+      await downloadDoc("invoice", inv, undefined, business);
     });
 
   const setPaid = (inv, paid) =>

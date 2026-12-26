@@ -21,7 +21,14 @@ import SendYourself from "../components/SendYourself.jsx";
 import ShareDoc from "../components/ShareDoc.jsx";
 import SignatureSwitches from "../components/SignatureSwitches.jsx";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
-import { sigFields, sigFromDoc, sigNew, sigSupported } from "../signature.js";
+import {
+  sigFields,
+  sigFromDoc,
+  sigNew,
+  sigShownForBody,
+  sigSupported,
+  withSignatures,
+} from "../signature.js";
 import {
   IconClose,
   IconDownload,
@@ -389,14 +396,26 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
     if (!hasItems) return undefined;
     let live = true;
     const timer = setTimeout(() => {
+      const body = JSON.parse(previewKey);
       request("/documents/receipt-preview/", {
         method: "POST",
-        body: JSON.parse(previewKey),
+        body,
         as: "text",
       })
-        .then(
-          (html) => live && setPreview({ key: previewKey, html, error: null }),
-        )
+        .then((text) => {
+          if (!live) return;
+          let html = text;
+          if (/^\s*\{/.test(text)) {
+            try {
+              const j = JSON.parse(text);
+              html = j?.html ?? j?.content ?? "";
+            } catch {
+              /* plain HTML after all */
+            }
+          }
+          html = withSignatures(html, business, sigShownForBody(business, body));
+          setPreview({ key: previewKey, html, error: null });
+        })
         .catch(
           (error) =>
             live && setPreview((p) => ({ ...p, key: previewKey, error })),
@@ -406,7 +425,7 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
       live = false;
       clearTimeout(timer);
     };
-  }, [previewKey, hasItems]);
+  }, [previewKey, hasItems, business]);
   const previewing = hasItems && preview.key !== previewKey;
 
   const frame = useRef(null);
@@ -468,7 +487,7 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
     setErr(null);
     try {
       // The server's PDF, or the same design made in the browser if it cannot.
-      await downloadDoc("receipt", r, preview.html);
+      await downloadDoc("receipt", r, preview.html, business);
       return null;
     } catch (e) {
       setErr(e);
@@ -650,11 +669,11 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
   const diyPdf = async () => {
     const r = await ensureSaved();
     if (!r?.id) throw new Error("Save the receipt first.");
-    return docPdf("receipt", r, preview.html);
+    return docPdf("receipt", r, preview.html, business);
   };
   // What "Share receipt" sends: the on-screen design, when it is up to date.
   const shownHtml = preview.key === previewKey ? preview.html : "";
-  const shareImage = () => docImage("receipt", rec, shownHtml);
+  const shareImage = () => docImage("receipt", rec, shownHtml, business);
   const customerPhone =
     customer?.phone || (f.customer === rec?.customer ? snapshot?.phone : "");
   const shareText = chatText({
