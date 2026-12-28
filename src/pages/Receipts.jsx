@@ -329,7 +329,7 @@ export default function Receipts() {
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
             />
             <input
-              className="in h-11 !pl-[38px] text-[15px]"
+              className="in h-11 !pl-[38px] text-base sm:text-[15px]"
               type="search"
               aria-label="Search receipts"
               placeholder="Search by number or customer"

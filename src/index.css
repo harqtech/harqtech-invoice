@@ -110,7 +110,8 @@ body {
 
 @layer components {
   .field {
-    @apply w-full rounded-[10px] border border-field bg-surface px-3 py-3 text-[15px] outline-none focus:border-sky-brand focus:ring-2 focus:ring-sky-brand/30;
+    /* 16px on phones: iPhones zoom the page in on boxes with smaller text. */
+    @apply w-full rounded-[10px] border border-field bg-surface px-3 py-3 text-base outline-none focus:border-sky-brand focus:ring-2 focus:ring-sky-brand/30 sm:text-[15px];
   }
   .label {
     @apply mb-1 block text-[13px] font-semibold text-ink-mid;

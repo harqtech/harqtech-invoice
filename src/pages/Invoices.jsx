@@ -471,7 +471,7 @@ export default function Invoices() {
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted"
               />
               <input
-                className="in h-11 !pl-[38px] text-[15px] font-normal"
+                className="in h-11 !pl-[38px] text-base font-normal sm:text-[15px]"
                 type="search"
                 placeholder="Search by number or customer"
                 value={term}
