@@ -26,6 +26,7 @@ import FitFrame from "../components/FitFrame.jsx";
 import SendYourself from "../components/SendYourself.jsx";
 import ShareDoc from "../components/ShareDoc.jsx";
 import SignatureSwitches from "../components/SignatureSwitches.jsx";
+import { getCustomerSig, setCustomerSig } from "../customerSignature.js";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
 import {
   sigFields,
@@ -329,6 +330,8 @@ function Editor({ id }) {
     boot.inv && boot.form ? JSON.stringify(boot.form) : null,
   );
   const [loadErr, setLoadErr] = useState(null);
+  // The customer's signature on this invoice, kept on this device.
+  const [custSig, setCustSig] = useState(null);
   // Phones: secondary actions fold behind a More button in the bottom bar.
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -381,6 +384,20 @@ function Editor({ id }) {
       })
       .catch(setLoadErr);
   }, [id, boot.inv]);
+
+  useEffect(() => {
+    if (!id) return undefined;
+    let live = true;
+    getCustomerSig("invoice", id).then((v) => live && setCustSig(v));
+    return () => {
+      live = false;
+    };
+  }, [id]);
+  /** Saved invoices keep it at once; a new one keeps it when it is created. */
+  const changeCustSig = async (v) => {
+    if (saved?.id) await setCustomerSig("invoice", saved.id, v);
+    setCustSig(v);
+  };
 
   useEffect(() => {
     if (id) return;
@@ -507,7 +524,7 @@ function Editor({ id }) {
               /* plain HTML after all */
             }
           }
-          setHtml(withSignatures(out, business, sigShownForBody(business, previewBody), src));
+          setHtml(withSignatures(out, business, sigShownForBody(business, previewBody), src, custSig));
           setPreviewErr(null);
         })
         .catch((e) => {
@@ -518,7 +535,7 @@ function Editor({ id }) {
         });
     }, 400);
     return () => clearTimeout(t);
-  }, [previewBody, business]);
+  }, [previewBody, business, custSig]);
 
   /* ---------- form updates ---------- */
 
@@ -583,6 +600,7 @@ function Editor({ id }) {
     let inv = saved
       ? await request(`/invoices/${saved.id}/`, { method: "PATCH", body })
       : await request("/invoices/", { method: "POST", body });
+    if (!saved && inv?.id && custSig) await setCustomerSig("invoice", inv.id, custSig).catch(() => {});
 
     if (inv.status && inv.status !== "draft") {
       if (form.payment === "paid" && inv.status !== "paid")
@@ -1630,6 +1648,8 @@ function Editor({ id }) {
                 sig={f.sig}
                 onChange={(sig) => setF((p) => ({ ...p, sig }))}
                 disabled={readOnly}
+                custSig={custSig}
+                onCustSig={changeCustSig}
               />
               <FieldError error={err} name="show_signature" />
               <FieldError error={err} name="show_customer_signature" />

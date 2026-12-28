@@ -20,6 +20,7 @@ import FitFrame from "../components/FitFrame.jsx";
 import SendYourself from "../components/SendYourself.jsx";
 import ShareDoc from "../components/ShareDoc.jsx";
 import SignatureSwitches from "../components/SignatureSwitches.jsx";
+import { getCustomerSig, setCustomerSig } from "../customerSignature.js";
 import { ErrorNote, Loading, Notice, StatusChip } from "../components/ui.jsx";
 import {
   sigFields,
@@ -261,6 +262,8 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
     seed ? JSON.stringify(toPayload(toForm(seed), true, business)) : null,
   );
   const [loading, setLoading] = useState(editing && !seed);
+  // The customer's signature on this receipt, kept on this device.
+  const [custSig, setCustSig] = useState(null);
   const [loadErr, setLoadErr] = useState(null);
 
   const [customers, setCustomers] = useState([]);
@@ -302,6 +305,20 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
       live = false;
     };
   }, [id, boot]);
+
+  useEffect(() => {
+    if (!id) return undefined;
+    let live = true;
+    getCustomerSig("receipt", id).then((v) => live && setCustSig(v));
+    return () => {
+      live = false;
+    };
+  }, [id]);
+  /** Saved receipts keep it at once; a new one keeps it when it is created. */
+  const changeCustSig = async (v) => {
+    if (id) await setCustomerSig("receipt", id, v);
+    setCustSig(v);
+  };
 
   useEffect(() => {
     let live = true;
@@ -416,7 +433,7 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
               /* plain HTML after all */
             }
           }
-          html = withSignatures(html, business, sigShownForBody(business, body), src);
+          html = withSignatures(html, business, sigShownForBody(business, body), src, custSig);
           setPreview({ key: previewKey, html, error: null });
         })
         .catch(
@@ -428,7 +445,7 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
       live = false;
       clearTimeout(timer);
     };
-  }, [previewKey, hasItems, business]);
+  }, [previewKey, hasItems, business, custSig]);
   const previewing = hasItems && preview.key !== previewKey;
 
   const frame = useRef(null);
@@ -455,6 +472,7 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
         return r;
       }
       const r = await request("/receipts/", { method: "POST", body: payload });
+      if (r?.id && custSig) await setCustomerSig("receipt", r.id, custSig).catch(() => {});
       if (r?.id) {
         const extra =
           (typeof afterCreate === "function" && (await afterCreate(r))) || {};
@@ -1302,6 +1320,8 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
                   sig={f.sig}
                   onChange={(sig) => setF((p) => ({ ...p, sig }))}
                   disabled={readOnly}
+                  custSig={custSig}
+                  onCustSig={changeCustSig}
                 />
                 <FieldError error={err} name="show_signature" />
                 <FieldError error={err} name="show_customer_signature" />

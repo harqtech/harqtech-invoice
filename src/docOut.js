@@ -3,6 +3,7 @@
 // server cannot (for example while its PDF engine is down: 503).
 
 import { downloadBlob, request } from "./api.js";
+import { getCustomerSig } from "./customerSignature.js";
 import { signatureSrc, sigShownForDoc, withSignatures } from "./signature.js";
 
 /** Errors that mean "the server could not make the PDF", not "you may not". */
@@ -11,7 +12,8 @@ const serverCannot = (e) =>
 
 /**
  * The server-made HTML of a saved document (the HTML its PDF uses), with
- * the signatures added if the server left them out (see withSignatures).
+ * the signatures added if the server left them out, and the customer's
+ * signature kept on this device (see withSignatures).
  */
 async function previewHtml(kind, doc, business) {
   const text = await request(`/${kind}s/${doc.id}/preview/`, { as: "text" });
@@ -25,8 +27,11 @@ async function previewHtml(kind, doc, business) {
     }
   }
   if (!business) return html;
-  const src = await signatureSrc(business.signature_url);
-  return withSignatures(html, business, sigShownForDoc(business, doc), src);
+  const [src, custSig] = await Promise.all([
+    signatureSrc(business.signature_url),
+    getCustomerSig(kind, doc.id),
+  ]);
+  return withSignatures(html, business, sigShownForDoc(business, doc), src, custSig);
 }
 
 /** "INV-0001.pdf" */
@@ -38,15 +43,21 @@ export const pdfName = (kind, doc) => `${doc?.number || kind}.pdf`;
  * preview), so the browser copy matches what is on screen.
  */
 export async function docPdf(kind, doc, html, business) {
-  try {
-    return await request(`/${kind}s/${doc.id}/pdf/`, { as: "blob" });
-  } catch (e) {
-    if (!serverCannot(e)) throw e;
-    const src = html || (await previewHtml(kind, doc, business).catch(() => ""));
-    if (!src) throw e;
-    const { htmlPdfInBrowser } = await import("./browserPdf.js");
-    return htmlPdfInBrowser(src, doc.number || kind);
+  // The server's PDF cannot have the customer's signature kept on this
+  // device: with one, the PDF is always made here.
+  let failed = null;
+  if (!(await getCustomerSig(kind, doc.id))) {
+    try {
+      return await request(`/${kind}s/${doc.id}/pdf/`, { as: "blob" });
+    } catch (e) {
+      if (!serverCannot(e)) throw e;
+      failed = e;
+    }
   }
+  const src = html || (await previewHtml(kind, doc, business).catch(() => ""));
+  if (!src) throw failed || new Error("The document could not be drawn.");
+  const { htmlPdfInBrowser } = await import("./browserPdf.js");
+  return htmlPdfInBrowser(src, doc.number || kind);
 }
 
 /** Downloads the PDF (see docPdf). */

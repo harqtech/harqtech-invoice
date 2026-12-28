@@ -90,12 +90,16 @@ export const sigShownForDoc = (business, doc) =>
 //  - a signature line the server printed without a picture gets the picture;
 //  - otherwise the signature (and the customer lines, if wanted and missing)
 //    are added at the bottom of the page.
+//  - the customer's signature, when one was added to the document, goes on
+//    the customer's line and the date it was signed on the Date line.
 
 const esc = (s) =>
   String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 const MARK = "hq-signatures";
 const IMG_MARK = "hq-signature-img";
+const CUST_MARK = "hq-customer-signature";
+const DATE_MARK = "hq-customer-date";
 
 // The picture as a data: link, so it shows wherever the HTML is drawn
 // (preview frame, PDF, picture) without fetching it again. Kept per link.
@@ -148,16 +152,96 @@ function signatureImages(doc, url) {
   });
 }
 
-/** The smallest element whose text is the business's signature label. */
-function signatureLabel(doc) {
-  const own = /authori[sz]ed\s+signat|signed\s+by|^\s*(business\s+|owner'?s?\s+)?signature\s*:?\s*$/i;
+
+const OWN_LABEL = /authori[sz]ed\s+signat|signed\s+by|^\s*(business\s+|owner'?s?\s+)?signature\s*:?\s*$/i;
+const CUST_LABEL = /customer[\u2019']?s?\s+signature|signature\s+of\s+(the\s+)?customer|^\s*received\s+by\s*:?\s*$/i;
+const DATE_LABEL = /^\s*(date|date\s+signed|signed\s+on)\s*:?\s*$/i;
+const TABLEY = /^(TR|TBODY|THEAD|TFOOT|TABLE|UL|OL|DL)$/;
+
+/** The smallest element inside `within` whose text matches `re` (and not `not`). */
+function labelIn(within, re, not) {
   let best = null;
-  for (const el of doc.body.querySelectorAll("*")) {
+  for (const el of within.querySelectorAll("*")) {
     const t = (el.textContent || "").trim();
-    if (t.length > 60 || !own.test(t) || /customer/i.test(t)) continue;
+    if (t.length > 60 || !re.test(t) || (not && not.test(t))) continue;
     if (!best || best.contains(el)) best = el;
   }
   return best;
+}
+
+/** The "Date" label that goes with the customer's line: the nearest one around it. */
+function dateLabelNear(label) {
+  let box = label.parentElement;
+  for (let i = 0; box && i < 4; i++, box = box.parentElement) {
+    if ((box.textContent || "").trim().length > 300) break;
+    const found = labelIn(box, DATE_LABEL);
+    if (found && !label.contains(found)) return found;
+  }
+  return null;
+}
+
+/**
+ * What is kept just above a label for the signature: "space" (a blank
+ * element), "line" (a blank element drawn as a line), or "" (nothing).
+ */
+function slotAbove(label) {
+  const prev = label.previousElementSibling;
+  if (!prev || (prev.textContent || "").trim() || prev.querySelector("img, svg, canvas")) return "";
+  if (prev.tagName === "HR" || /border/i.test(prev.getAttribute("style") || "")) return "line";
+  return /^(BR|IMG|INPUT|TD|TH|TR)$/.test(prev.tagName) ? "" : "space";
+}
+
+/**
+ * Puts `node` (a signature picture) on the line labelled `label`: into the
+ * blank space kept above the label, else above the line drawn there, else at
+ * the top of the label's small box, else inside the label itself (when its
+ * box is a table row or also holds other lines: `other`), else just before
+ * the label.
+ */
+function putOnLine(doc, label, node, other) {
+  const box = label.parentElement;
+  const boxText = (box?.textContent || "").trim();
+  const slot = slotAbove(label);
+  if (slot === "space") label.previousElementSibling.appendChild(node);
+  else if (slot === "line") box.insertBefore(node, label.previousElementSibling);
+  else if (!box || TABLEY.test(box.tagName) || other.test(boxText)) label.insertBefore(node, label.firstChild);
+  else if (box !== doc.body && boxText.length < 140) box.insertBefore(node, box.firstChild);
+  else box.insertBefore(node, label);
+}
+
+/** Writes the signing date on the "Date" line labelled `label`. */
+function putDate(doc, label, text) {
+  const span = doc.createElement("span");
+  span.className = DATE_MARK;
+  const slot = slotAbove(label);
+  if (slot) {
+    span.setAttribute("style", "display:block;font-size:12px;color:#111827;margin:0 0 4px;white-space:nowrap");
+    span.textContent = text;
+    if (slot === "space") label.previousElementSibling.appendChild(span);
+    else label.parentElement.insertBefore(span, label.previousElementSibling);
+  } else {
+    // "Date:" with nothing kept for it: the date goes after the word.
+    span.setAttribute("style", "white-space:nowrap");
+    span.textContent = `${/:\s*$/.test(label.textContent || "") ? "" : ":"} ${text}`;
+    label.appendChild(span);
+  }
+}
+
+const picture = (doc, src, cls, alt) => {
+  const img = doc.createElement("img");
+  img.className = cls;
+  img.alt = alt;
+  img.setAttribute("src", src);
+  img.setAttribute("style", "display:block;max-height:58px;max-width:200px;object-fit:contain;margin:0 0 4px");
+  return img;
+};
+
+/** "28 Dec 2026" from "2026-12-28". */
+export function signedDate(iso) {
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(iso || "") ? new Date(`${iso}T00:00`) : null;
+  return d && !Number.isNaN(d.getTime())
+    ? d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    : String(iso || "");
 }
 
 /** Element whose own text is the "Made with Harqtech Invoice" line. */
@@ -189,10 +273,12 @@ function placeSignatures(body, block) {
 /**
  * `html` with the signatures put in where they are wanted (see above).
  * `show`: { own, cust } (see sigShown). `src`: the link to use for the
- * picture (see signatureSrc), else the business's signature link. Returns
- * `html` unchanged when nothing is needed, or when it cannot be read.
+ * business's picture (see signatureSrc), else its signature link.
+ * `custSig`: the customer's signature on this document, { pic, date }
+ * (see customerSignature.js), printed on the customer's line when `show.cust`.
+ * Returns `html` unchanged when nothing is needed, or when it cannot be read.
  */
-export function withSignatures(html, business, show, src) {
+export function withSignatures(html, business, show, src, custSig) {
   const url = business?.signature_url || "";
   const pic = src || url;
   const own = !!(show?.own && url);
@@ -204,7 +290,9 @@ export function withSignatures(html, business, show, src) {
   } catch {
     return html;
   }
-  if (!doc?.body || doc.querySelector(`.${MARK}, .${IMG_MARK}`)) return html;
+  if (!doc?.body || doc.querySelector(`.${MARK}, .${IMG_MARK}, .${CUST_MARK}, .${DATE_MARK}`)) return html;
+  const cpic = cust && typeof custSig?.pic === "string" ? custSig.pic : "";
+  const cdate = cpic && custSig.date ? signedDate(custSig.date) : "";
   let changed = false;
 
   let needOwn = false;
@@ -221,48 +309,57 @@ export function withSignatures(html, business, show, src) {
       }
       changed = true;
     } else {
-      const label = signatureLabel(doc);
+      const label = labelIn(doc.body, OWN_LABEL, /customer/i);
       if (label) {
         // The server printed the line but no picture: put the picture on it.
-        const img = doc.createElement("img");
-        img.className = IMG_MARK;
-        img.alt = "Signature";
-        img.setAttribute("src", pic);
-        img.setAttribute("style", "display:block;max-height:58px;max-width:200px;object-fit:contain;margin:0 0 4px");
-        // Above the label: at the top of its small box (above any line drawn
-        // there), else inside the label itself where the box is a table row
-        // or also holds the customer's line, else just before the label.
-        const box = label.parentElement;
-        const boxText = (box?.textContent || "").trim();
-        // A blank element just before the label is the space (or the line)
-        // kept for the signature.
-        const prev = label.previousElementSibling;
-        const blank = prev && !(prev.textContent || "").trim() && !prev.querySelector("img, svg, canvas");
-        const isLine = blank && (prev.tagName === "HR" || /border/i.test(prev.getAttribute("style") || ""));
-        if (blank && !isLine && !/^(BR|IMG|INPUT|TD|TH|TR)$/.test(prev.tagName)) prev.appendChild(img);
-        else if (isLine) box.insertBefore(img, prev);
-        else if (!box || /^(TR|TBODY|THEAD|TFOOT|TABLE|UL|OL|DL)$/.test(box.tagName) || /customer/i.test(boxText))
-          label.insertBefore(img, label.firstChild);
-        else if (box !== doc.body && boxText.length < 140) box.insertBefore(img, box.firstChild);
-        else box.insertBefore(img, label);
+        putOnLine(doc, label, picture(doc, pic, IMG_MARK, "Signature"), /customer/i);
         changed = true;
       } else needOwn = true;
     }
   }
-  const needCust = cust && !/customer[\u2019']?s?\s+signature/i.test(doc.body.textContent || "");
+
+  let needCust = false;
+  if (cust) {
+    const label = labelIn(doc.body, CUST_LABEL);
+    if (!label) needCust = true;
+    else if (cpic) {
+      // The server printed the customer's lines: sign them.
+      putOnLine(doc, label, picture(doc, cpic, CUST_MARK, "Customer signature"), /authori[sz]ed|signed\s+by|date/i);
+      if (cdate) {
+        const dateLabel = dateLabelNear(label);
+        if (dateLabel) putDate(doc, dateLabel, cdate);
+        else {
+          const d = doc.createElement("span");
+          d.className = DATE_MARK;
+          d.setAttribute("style", "display:block;font-size:11px;margin-top:2px;white-space:nowrap");
+          d.textContent = `Date: ${cdate}`;
+          label.appendChild(d);
+        }
+      }
+      changed = true;
+    }
+  }
 
   if (needOwn || needCust) {
     const line = (inner, label) =>
       `<div style="flex:0 1 210px;min-width:120px"><div style="height:62px;display:flex;align-items:flex-end">${inner}</div><div style="border-top:1px solid #111827;margin-top:4px;padding-top:6px">${label}</div></div>`;
+    const img = (cls, s, alt) =>
+      `<img class="${cls}" src="${esc(s)}" alt="${alt}" style="display:block;max-height:58px;max-width:200px;object-fit:contain">`;
     const name = (business?.signature_name || "").trim();
     const mine = needOwn
       ? line(
-          `<img src="${esc(pic)}" alt="Signature" style="display:block;max-height:58px;max-width:200px;object-fit:contain">`,
+          img(IMG_MARK, pic, "Signature"),
           `Authorised signature${name ? `<br><strong style="color:#111827">${esc(name)}</strong>` : ""}`,
         )
       : "<div></div>";
     const theirs = needCust
-      ? `<div style="display:flex;gap:24px;flex:0 1 auto">${line("", "Customer signature")}${line("", "Date")}</div>`
+      ? `<div style="display:flex;gap:24px;flex:0 1 auto">${line(
+          cpic ? img(CUST_MARK, cpic, "Customer signature") : "",
+          "Customer signature",
+        )}${line(
+          cdate ? `<span class="${DATE_MARK}" style="font-size:12px;color:#111827;white-space:nowrap">${esc(cdate)}</span>` : "",
+          "Date",
+        )}</div>`
       : "";
     const block = doc.createElement("div");
     block.className = MARK;

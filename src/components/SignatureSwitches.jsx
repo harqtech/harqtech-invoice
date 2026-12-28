@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { sigShown } from "../signature.js";
+import CustomerSignature from "./CustomerSignature.jsx";
 
 function Row({ on, children }) {
   return (
@@ -19,7 +20,7 @@ function Row({ on, children }) {
  * What will print, when this document cannot change it (the server keeps
  * the signature choices for the whole business only): from Settings.
  */
-function SignatureSummary({ business }) {
+function SignatureSummary({ business, custSig, onCustSig, disabled }) {
   const shown = sigShown(business, undefined);
   const url = business?.signature_url;
   return (
@@ -47,6 +48,9 @@ function SignatureSummary({ business }) {
           You can change this in Settings.
         </span>
       </Row>
+      {shown.cust && onCustSig && (
+        <CustomerSignature value={custSig} onChange={onCustSig} disabled={disabled} />
+      )}
     </div>
   );
 }
@@ -55,10 +59,14 @@ function SignatureSummary({ business }) {
  * The two signature switches on the invoice and receipt pages.
  * `sig`: the form's { own, cust } (see signature.js), or undefined when
  * the server cannot store them per document (a summary is shown then).
- * `onChange(sig)`.
+ * `onChange(sig)`. `custSig`, `onCustSig`: the customer's signature on this
+ * document (see CustomerSignature), asked for when their space is printed.
  */
-export default function SignatureSwitches({ business, sig, onChange, disabled }) {
-  if (!sig) return <SignatureSummary business={business} />;
+export default function SignatureSwitches({ business, sig, onChange, disabled, custSig, onCustSig }) {
+  if (!sig)
+    return (
+      <SignatureSummary business={business} custSig={custSig} onCustSig={onCustSig} disabled={disabled} />
+    );
   const shown = sigShown(business, sig);
   const url = business?.signature_url;
   return (
@@ -105,6 +113,9 @@ export default function SignatureSwitches({ business, sig, onChange, disabled })
           </span>
         </span>
       </label>
+      {shown.cust && onCustSig && (
+        <CustomerSignature value={custSig} onChange={onCustSig} disabled={disabled} />
+      )}
     </div>
   );
 }

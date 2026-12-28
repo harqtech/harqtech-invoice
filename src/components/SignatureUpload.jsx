@@ -13,7 +13,13 @@ const INK = "#0f172a";
 const INK_PX = 2.6; // pen width, in CSS pixels
 
 /** A box to sign in. Calls onSave(File) with the signature as a PNG. */
-function SignaturePad({ busy, onSave, onCancel }) {
+export function SignaturePad({
+  busy,
+  onSave,
+  onCancel,
+  saveText = "Save signature",
+  label = "Signature box. Draw your signature here with your finger, a pen or the mouse.",
+}) {
   const canvas = useRef(null);
   const stroke = useRef(null);
   const [empty, setEmpty] = useState(true);
@@ -118,7 +124,7 @@ function SignaturePad({ busy, onSave, onCancel }) {
         <canvas
           ref={canvas}
           className="absolute inset-0 h-full w-full cursor-crosshair touch-none"
-          aria-label="Signature box. Draw your signature here with your finger, a pen or the mouse."
+          aria-label={label}
           role="img"
           onPointerDown={down}
           onPointerMove={move}
@@ -141,7 +147,7 @@ function SignaturePad({ busy, onSave, onCancel }) {
       <ErrorNote error={err} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn btn-p h-10 text-sm" onClick={save} disabled={busy || empty}>
-          {busy ? "Saving…" : "Save signature"}
+          {busy ? "Saving…" : saveText}
         </button>
         <button type="button" className="btn h-10 text-sm" onClick={clear} disabled={busy || empty}>
           Clear
