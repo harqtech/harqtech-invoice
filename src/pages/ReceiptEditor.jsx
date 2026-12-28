@@ -820,7 +820,6 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
           getImage={shareImage}
           text={shareText}
           whatsapp={whatsappNumber(customerPhone, f.currency)}
-          onEmail={readOnly ? null : openSend}
           onClose={() => setShareOpen(false)}
         />
       )}

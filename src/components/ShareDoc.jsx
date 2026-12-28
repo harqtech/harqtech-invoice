@@ -7,7 +7,6 @@ import {
   IconDownload,
   IconFile,
   IconImage,
-  IconMail,
   IconShare,
   IconWhatsApp,
 } from "./icons.jsx";
@@ -30,7 +29,7 @@ const FORMATS = {
  * getPdf / getImage: async () => Blob. text: the chat message.
  * whatsapp: the customer's WhatsApp number ("" lets WhatsApp ask).
  */
-export default function ShareDoc({ kind, fileBase, getPdf, getImage, text, whatsapp, onEmail, onClose }) {
+export default function ShareDoc({ kind, fileBase, getPdf, getImage, text, whatsapp, onClose }) {
   const noun = kind === "invoice" ? "invoice" : "receipt";
   const [format, setFormat] = useState("pdf");
   const [files, setFiles] = useState({}); // format -> { blob } | { error }
@@ -182,12 +181,6 @@ export default function ShareDoc({ kind, fileBase, getPdf, getImage, text, whats
           <IconWhatsApp className="text-[#25D366]" />
           WhatsApp
         </a>
-        {onEmail && (
-          <button type="button" className="btn justify-start" onClick={onEmail}>
-            <IconMail />
-            Email
-          </button>
-        )}
         <button type="button" className="btn justify-start" onClick={copy}>
           <IconCopy />
           Copy message

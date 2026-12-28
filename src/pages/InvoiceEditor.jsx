@@ -979,7 +979,6 @@ function Editor({ id }) {
           getImage={shareImage}
           text={shareText}
           whatsapp={whatsappNumber(customerPhone, cur)}
-          onEmail={readOnly ? null : openSend}
           onClose={() => setShareOpen(false)}
         />
       )}
