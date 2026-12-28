@@ -7,17 +7,12 @@ import {
   docImage,
   docPdf,
   downloadDoc,
-  emailSubject,
-  emailText,
-  pdfName,
-  serverCouldNotSend,
   whatsappNumber,
 } from "../docOut.js";
 import { CURRENCIES, money, today } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
 import AdSlot from "../components/AdSlot.jsx";
 import FitFrame from "../components/FitFrame.jsx";
-import SendYourself from "../components/SendYourself.jsx";
 import ShareDoc from "../components/ShareDoc.jsx";
 import SignatureSwitches from "../components/SignatureSwitches.jsx";
 import { getCustomerSig, setCustomerSig } from "../customerSignature.js";
@@ -37,7 +32,6 @@ import {
   IconMore,
   IconPlus,
   IconPrint,
-  IconSend,
   IconShare,
   IconTrash,
 } from "../components/icons.jsx";
@@ -275,11 +269,6 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
   const [busy, setBusy] = useState(null); // 'save' | 'pdf' | 'send'
   const [tab, setTab] = useState("form");
 
-  const [sendOpen, setSendOpen] = useState(false);
-  const [send, setSend] = useState({ to: "", message: "", copy: false });
-  const [sendErr, setSendErr] = useState(null);
-  // "Send it yourself" panel: null, or { reason } (why our server could not send).
-  const [diy, setDiy] = useState(null);
   // "Share receipt" panel (WhatsApp, Instagram, Facebook… as a PDF or picture).
   const [shareOpen, setShareOpen] = useState(Boolean(seedShare));
 
@@ -552,17 +541,8 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
     });
   };
 
-  const openSend = () => {
-    setSend((s) => ({ ...s, to: s.to || customerEmail || "" }));
-    setSendErr(null);
-    setDiy(null);
-    setShareOpen(false);
-    setSendOpen(true);
-  };
-
   /** Open "Share receipt", saving first so the shared file matches the screen. */
   const openShare = async () => {
-    setSendOpen(false);
     setNotice("");
     if (!editing) {
       if (!readOnly) await save(() => ({ share: true }));
@@ -570,64 +550,6 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
     }
     if (dirty && !readOnly && !(await save())) return;
     setShareOpen(true);
-  };
-
-  /** Email a saved receipt. Returns { notice } or { error }. */
-  const deliver = async (r) => {
-    setBusy("send");
-    try {
-      const body = { send_copy_to_me: send.copy };
-      if (send.to.trim()) body.to = send.to.trim();
-      if (send.message.trim()) body.message = send.message.trim();
-      await request(`/receipts/${r.id}/send/`, { method: "POST", body });
-      setSendOpen(false);
-      const to = send.to.trim();
-      const msg = `Receipt sent${to ? ` to ${to}` : ""}.`;
-      setNotice(msg);
-      return { notice: msg };
-    } catch (e2) {
-      if (serverCouldNotSend(e2) && !(e2.details && (e2.details.to || e2.details.message))) {
-        // Our email service is down: offer their own email app or WhatsApp.
-        setDiy({
-          reason: `Our email service could not send this right now${
-            e2.message ? ` (${e2.message.replace(/\.$/, "")})` : ""
-          }. You can still send it yourself:`,
-        });
-        return {};
-      }
-      setSendErr(e2);
-      return { error: e2 };
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const sendNow = async (e) => {
-    e.preventDefault();
-    setSendErr(null);
-    setNotice("");
-    if (!editing && !readOnly) {
-      // Create, send, then move to the new receipt's URL.
-      await save(async (r) => {
-        const res = await deliver(r);
-        return res.error
-          ? {
-              error: carry(
-                res.error,
-                "The receipt was saved, but it could not be sent.",
-              ),
-            }
-          : res;
-      });
-      return;
-    }
-    const r = await ensureSaved();
-    if (!r?.id) return;
-    const res = await deliver(r);
-    if (res.notice)
-      request(`/receipts/${r.id}/`)
-        .then((fresh) => setRec(fresh))
-        .catch(() => {});
   };
 
   // ---- derived display values ----
@@ -677,16 +599,6 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
 
   const disabled = Boolean(busy);
   const title = editing ? `Receipt ${rec?.number || ""}`.trim() : "New receipt";
-  // The email for "send it yourself" (their own email app or WhatsApp).
-  const mailSubject = emailSubject("receipt", rec?.number, business?.name);
-  const mailText = emailText({
-    kind: "receipt",
-    number: rec?.number,
-    customer: customer?.name || snapshot?.name,
-    amount: fmtMoney(total, f.currency),
-    message: send.message.trim(),
-    business: business?.name,
-  });
   const diyPdf = async () => {
     const r = await ensureSaved();
     if (!r?.id) throw new Error("Save the receipt first.");
@@ -746,18 +658,6 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
             <IconDownload size={18} />
             {busy === "pdf" ? "Preparing…" : "Download PDF"}
           </button>
-          {editing && (
-            <button
-              type="button"
-              className={`btn ${moreOpen ? "max-lg:order-last max-lg:w-full" : "max-lg:hidden"}`}
-              onClick={openSend}
-              disabled={disabled || readOnly}
-              aria-expanded={sendOpen}
-            >
-              <IconSend size={18} />
-              Send by email
-            </button>
-          )}
           <button
             type="button"
             className="btn max-lg:w-12 max-lg:!px-0"
@@ -822,86 +722,6 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
           whatsapp={whatsappNumber(customerPhone, f.currency)}
           onClose={() => setShareOpen(false)}
         />
-      )}
-
-      {sendOpen && (
-        <form
-          className="panel flex flex-col gap-4"
-          onSubmit={sendNow}
-          aria-label="Send receipt by email"
-        >
-          <h2 className="text-[17px] font-bold">Send by email</h2>
-          <div className="grid gap-3.5 sm:grid-cols-2">
-            <label className="lbl">
-              To
-              <input
-                className="in"
-                type="email"
-                value={send.to}
-                onChange={(e) => setSend({ ...send, to: e.target.value })}
-                placeholder="customer@email.com"
-              />
-              <FieldError error={sendErr} name="to" />
-            </label>
-            <label className="lbl sm:col-span-2">
-              Message (optional)
-              <textarea
-                className="in"
-                rows={3}
-                maxLength={1000}
-                value={send.message}
-                onChange={(e) => setSend({ ...send, message: e.target.value })}
-              />
-              <FieldError error={sendErr} name="message" />
-            </label>
-          </div>
-          <label className="flex items-center gap-2 text-sm font-medium text-ink-mid">
-            <input
-              type="checkbox"
-              className="h-4 w-4 accent-sky-deep"
-              checked={send.copy}
-              onChange={(e) => setSend({ ...send, copy: e.target.checked })}
-            />
-            Send me a copy
-          </label>
-          <ApiNote error={sendErr} />
-          {dirty && (
-            <p className="text-sm text-ink-muted">
-              Your changes will be saved before the receipt is sent.
-            </p>
-          )}
-          <div className="flex flex-wrap gap-2.5">
-            <button type="submit" className="btn btn-p" disabled={disabled}>
-              <IconSend size={18} />
-              {busy === "send" ? "Sending…" : "Send receipt"}
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setSendOpen(false)}
-            >
-              Cancel
-            </button>
-          </div>
-          {diy ? (
-            <SendYourself
-              reason={diy.reason}
-              getPdf={diyPdf}
-              fileName={pdfName("receipt", rec)}
-              to={send.to.trim()}
-              subject={mailSubject}
-              text={mailText}
-            />
-          ) : (
-            <button
-              type="button"
-              className="self-start text-sm font-semibold text-sky-deep hover:underline"
-              onClick={() => setDiy({ reason: "" })}
-            >
-              Or send it from your own email or WhatsApp
-            </button>
-          )}
-        </form>
       )}
 
       {/* Phones and tablets: switch between the form and the preview. */}

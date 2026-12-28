@@ -13,17 +13,12 @@ import {
   docImage,
   docPdf,
   downloadDoc,
-  emailSubject,
-  emailText,
-  pdfName,
-  serverCouldNotSend,
   whatsappNumber,
 } from "../docOut.js";
 import { CURRENCIES, inDays, money, today, uid } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
 import AdSlot from "../components/AdSlot.jsx";
 import FitFrame from "../components/FitFrame.jsx";
-import SendYourself from "../components/SendYourself.jsx";
 import ShareDoc from "../components/ShareDoc.jsx";
 import SignatureSwitches from "../components/SignatureSwitches.jsx";
 import { getCustomerSig, setCustomerSig } from "../customerSignature.js";
@@ -44,7 +39,6 @@ import {
   IconMore,
   IconPlus,
   IconPrint,
-  IconSend,
   IconShare,
   IconTrash,
 } from "../components/icons.jsx";
@@ -354,10 +348,6 @@ function Editor({ id }) {
   const [resend, setResend] = useState("");
   const [tab, setTab] = useState("form");
 
-  const [sendForm, setSendForm] = useState(null);
-  const [sendErr, setSendErr] = useState(null);
-  // "Send it yourself" panel: null, or { reason } (why our server could not send).
-  const [diy, setDiy] = useState(null);
   // "Share invoice" panel (WhatsApp, Instagram, Facebook… as a PDF or picture).
   const [shareOpen, setShareOpen] = useState(false);
 
@@ -475,10 +465,6 @@ function Editor({ id }) {
         ? { ...saved.customer_snapshot, id: f.customer, fromSnapshot: true }
         : null)
     : null;
-  const customerEmail =
-    (f?.custMode === "new" ? f.cust.email : selectedCustomer?.email) ||
-    saved?.customer_snapshot?.email ||
-    "";
 
   const previewBody = useMemo(() => {
     if (!f) return null;
@@ -706,16 +692,8 @@ function Editor({ id }) {
     }
   };
 
-  const openSend = () => {
-    setSendErr(null);
-    setDiy(null);
-    setShareOpen(false);
-    setSendForm({ to: customerEmail, message: "", send_copy_to_me: false });
-  };
-
   /** Open "Share invoice", saving first so the shared file matches the screen. */
   const openShare = async () => {
-    setSendForm(null);
     if (dirty && !readOnly) {
       clearMessages();
       setBusy("share");
@@ -729,38 +707,6 @@ function Editor({ id }) {
       }
     }
     setShareOpen(true);
-  };
-
-  const sendEmail = async (e) => {
-    e.preventDefault();
-    clearMessages();
-    setSendErr(null);
-    setBusy("send");
-    try {
-      if (dirty && !readOnly) await persist(undefined);
-      const body = {
-        to: sendForm.to.trim(),
-        send_copy_to_me: sendForm.send_copy_to_me,
-      };
-      if (sendForm.message.trim()) body.message = sendForm.message.trim();
-      await request(`/invoices/${saved.id}/send/`, { method: "POST", body });
-      const fresh = await request(`/invoices/${saved.id}/`).catch(() => null);
-      if (fresh?.id) setSaved(fresh);
-      setNotice(`Invoice sent to ${body.to}.`);
-      setSendForm(null);
-    } catch (e2) {
-      if (e2.details && (e2.details.to || e2.details.message)) setSendErr(e2);
-      else if (serverCouldNotSend(e2))
-        // Our email service is down: offer their own email app or WhatsApp.
-        setDiy({
-          reason: `Our email service could not send this right now${
-            e2.message ? ` (${e2.message.replace(/\.$/, "")})` : ""
-          }. You can still send it yourself:`,
-        });
-      else setErr(e2);
-    } finally {
-      setBusy("");
-    }
   };
 
   const resendVerification = () => {
@@ -803,17 +749,6 @@ function Editor({ id }) {
   const bizAddress = addressLines(business);
   const working = !!busy;
   const unverified = user && user.is_email_verified === false;
-  // The email for "send it yourself" (their own email app or WhatsApp).
-  const mailSubject = emailSubject("invoice", saved?.number, business?.name);
-  const mailText = emailText({
-    kind: "invoice",
-    number: saved?.number,
-    customer: (f.custMode === "new" ? f.cust.name : selectedCustomer?.name) || saved?.customer_snapshot?.name,
-    amount: sums ? fmt(sums.total, cur) : "",
-    due: f.due_date,
-    message: sendForm?.message?.trim(),
-    business: business?.name,
-  });
   const diyPdf = async () => {
     let inv = saved;
     if (dirty && !readOnly) inv = await persist(undefined);
@@ -847,17 +782,6 @@ function Editor({ id }) {
           )}
         </div>
         <div className="flex flex-wrap gap-2.5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:gap-2 max-lg:border-t max-lg:border-line max-lg:bg-surface max-lg:px-4 max-lg:pt-3 max-lg:pb-[max(12px,env(safe-area-inset-bottom))] max-lg:[&>*]:h-12 max-lg:[&>*]:shrink-0 max-lg:[&>*]:px-3">
-          {saved && (
-            <button
-              type="button"
-              className={`btn ${moreOpen ? "max-lg:order-last max-lg:w-full" : "max-lg:hidden"}`}
-              onClick={openSend}
-              disabled={working || readOnly}
-            >
-              <IconSend />
-              Send by email
-            </button>
-          )}
           {saved && status !== "paid" && status !== "draft" && (
             <button
               type="button"
@@ -981,89 +905,6 @@ function Editor({ id }) {
           whatsapp={whatsappNumber(customerPhone, cur)}
           onClose={() => setShareOpen(false)}
         />
-      )}
-
-      {sendForm && (
-        <form
-          className="panel flex flex-col gap-4"
-          onSubmit={sendEmail}
-          aria-label="Send invoice by email"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[17px] font-bold">Send by email</h2>
-            <button
-              type="button"
-              className="text-sm font-semibold text-ink-muted underline"
-              onClick={() => setSendForm(null)}
-            >
-              Cancel
-            </button>
-          </div>
-          <ErrorNote error={sendErr} />
-          <div className="grid gap-3.5 sm:grid-cols-2">
-            <label className="lbl sm:col-span-2">
-              Recipient email
-              <input
-                className="in"
-                type="email"
-                required
-                value={sendForm.to}
-                onChange={(e) =>
-                  setSendForm((s) => ({ ...s, to: e.target.value }))
-                }
-              />
-              <FieldError error={sendErr} name="to" />
-            </label>
-            <label className="lbl sm:col-span-2">
-              Message (optional)
-              <textarea
-                className="in"
-                rows="3"
-                maxLength={1000}
-                value={sendForm.message}
-                onChange={(e) =>
-                  setSendForm((s) => ({ ...s, message: e.target.value }))
-                }
-              />
-              <FieldError error={sendErr} name="message" />
-            </label>
-          </div>
-          <label className="flex items-center gap-2.5 text-sm text-ink-mid">
-            <input
-              type="checkbox"
-              className="h-5 w-5 accent-sky-deep"
-              checked={sendForm.send_copy_to_me}
-              onChange={(e) =>
-                setSendForm((s) => ({ ...s, send_copy_to_me: e.target.checked }))
-              }
-            />
-            Send me a copy
-          </label>
-          <div>
-            <button type="submit" className="btn btn-p" disabled={working}>
-              <IconSend />
-              {busy === "send" ? "Sending…" : "Send invoice"}
-            </button>
-          </div>
-          {diy ? (
-            <SendYourself
-              reason={diy.reason}
-              getPdf={diyPdf}
-              fileName={pdfName("invoice", saved)}
-              to={sendForm.to.trim()}
-              subject={mailSubject}
-              text={mailText}
-            />
-          ) : (
-            <button
-              type="button"
-              className="self-start text-sm font-semibold text-sky-deep hover:underline"
-              onClick={() => setDiy({ reason: "" })}
-            >
-              Or send it from your own email or WhatsApp
-            </button>
-          )}
-        </form>
       )}
 
       {/* Phone / tablet: Form and Preview tabs */}
