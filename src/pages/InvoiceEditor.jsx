@@ -13,7 +13,6 @@ import {
   docImage,
   docPdf,
   downloadDoc,
-  whatsappNumber,
 } from "../docOut.js";
 import { CURRENCIES, inDays, money, today, uid } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
@@ -756,10 +755,6 @@ function Editor({ id }) {
     return docPdf("invoice", inv, html, business);
   };
   const shareImage = () => docImage("invoice", saved, html, business);
-  const customerPhone =
-    (f.custMode === "new" ? f.cust.phone : selectedCustomer?.phone) ||
-    saved?.customer_snapshot?.phone ||
-    "";
   const shareText = chatText({
     kind: "invoice",
     number: saved?.number,
@@ -904,7 +899,6 @@ function Editor({ id }) {
           getPdf={diyPdf}
           getImage={shareImage}
           text={shareText}
-          whatsapp={whatsappNumber(customerPhone, cur)}
           onClose={() => setShareOpen(false)}
           anchor={shareBtn}
         />

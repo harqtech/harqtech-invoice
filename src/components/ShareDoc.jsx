@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { downloadBlob } from "../api.js";
-import { canShareType, whatsappLink } from "../docOut.js";
+import { canShareType } from "../docOut.js";
 import {
   IconClose,
   IconCopy,
@@ -9,7 +9,6 @@ import {
   IconFile,
   IconImage,
   IconShare,
-  IconWhatsApp,
 } from "./icons.jsx";
 
 const FORMATS = {
@@ -22,18 +21,17 @@ const FORMATS = {
  * Facebook, Telegram and other apps, as a PDF or as a picture.
  *
  * On phones (and Windows / Mac browsers that can) "Share to apps" opens the
- * device's share sheet with the file attached. Everywhere, WhatsApp opens
- * with the message typed, and the file downloads so it can be attached.
+ * device's share sheet with the file attached. Everywhere, the message can be
+ * copied and the file downloaded, to attach in any app.
  * Files are made ahead of the tap, because browsers only allow sharing
  * straight after a tap.
  *
  * getPdf / getImage: async () => Blob. text: the chat message.
- * whatsapp: the customer's WhatsApp number ("" lets WhatsApp ask).
  * anchor: ref to the Share button. The panel then pops up from that button
  * (below it, or above it when the button is at the bottom of the screen, as
  * on phones), and closes on a tap outside it or Escape.
  */
-export default function ShareDoc({ kind, fileBase, getPdf, getImage, text, whatsapp, onClose, anchor }) {
+export default function ShareDoc({ kind, fileBase, getPdf, getImage, text, onClose, anchor }) {
   const noun = kind === "invoice" ? "invoice" : "receipt";
   const [format, setFormat] = useState("pdf");
   const [files, setFiles] = useState({}); // format -> { blob } | { error }
@@ -146,7 +144,7 @@ export default function ShareDoc({ kind, fileBase, getPdf, getImage, text, whats
       await navigator.share({ files: [new File([blob], fileName, { type: fmt.type })], text });
     } catch (e) {
       if (e?.name !== "AbortError")
-        setNote("Sharing did not work here. Use WhatsApp or download the file instead.");
+        setNote("Sharing did not work here. Download the file and attach it instead.");
     }
   };
   const copy = async () => {
@@ -239,17 +237,6 @@ export default function ShareDoc({ kind, fileBase, getPdf, getImage, text, whats
             </span>
           </button>
         )}
-        <a
-          className={`btn justify-start ${blob || error ? "" : "pointer-events-none opacity-60"}`}
-          href={whatsappLink(whatsapp, text)}
-          target="_blank"
-          rel="noreferrer"
-          onClick={save}
-          aria-disabled={!blob && !error}
-        >
-          <IconWhatsApp className="text-[#25D366]" />
-          WhatsApp
-        </a>
         <button type="button" className="btn justify-start" onClick={copy}>
           <IconCopy />
           Copy message
@@ -263,8 +250,8 @@ export default function ShareDoc({ kind, fileBase, getPdf, getImage, text, whats
       <p className="text-[13px] text-ink-muted" role="status">
         {note ||
           (canShare
-            ? `Share to apps attaches the ${fmt.noun} for you. WhatsApp opens with the message ready and downloads the ${fmt.noun} to attach.`
-            : `WhatsApp opens with the message ready and the ${fmt.noun} downloads, so you can attach it in the chat. For Instagram or Facebook, post the downloaded picture.`)}
+            ? `Share to apps attaches the ${fmt.noun} for you.`
+            : `Download the ${fmt.noun} and attach it in any app, with the copied message. For Instagram or Facebook, post the downloaded picture.`)}
       </p>
     </section>
   );

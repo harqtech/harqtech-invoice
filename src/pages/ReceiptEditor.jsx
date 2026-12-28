@@ -7,7 +7,6 @@ import {
   docImage,
   docPdf,
   downloadDoc,
-  whatsappNumber,
 } from "../docOut.js";
 import { CURRENCIES, money, today } from "../lib.js";
 import FieldError from "../components/FieldError.jsx";
@@ -608,8 +607,6 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
   // What "Share receipt" sends: the on-screen design, when it is up to date.
   const shownHtml = preview.key === previewKey ? preview.html : "";
   const shareImage = () => docImage("receipt", rec, shownHtml, business);
-  const customerPhone =
-    customer?.phone || (f.customer === rec?.customer ? snapshot?.phone : "");
   const shareText = chatText({
     kind: "receipt",
     number: rec?.number,
@@ -721,7 +718,6 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
           getPdf={diyPdf}
           getImage={shareImage}
           text={shareText}
-          whatsapp={whatsappNumber(customerPhone, f.currency)}
           onClose={() => setShareOpen(false)}
           anchor={shareBtn}
         />
