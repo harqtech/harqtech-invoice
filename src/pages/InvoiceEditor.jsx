@@ -349,6 +349,7 @@ function Editor({ id }) {
   const [tab, setTab] = useState("form");
 
   // "Share invoice" panel (WhatsApp, Instagram, Facebook… as a PDF or picture).
+  const shareBtn = useRef(null);
   const [shareOpen, setShareOpen] = useState(false);
 
   const readOnly = yes(business?.is_read_only);
@@ -803,7 +804,8 @@ function Editor({ id }) {
                     : "max-lg:hidden"
                   : "max-lg:w-12 max-lg:!px-0"
               }`}
-              onClick={openShare}
+              ref={shareBtn}
+              onClick={shareOpen ? () => setShareOpen(false) : openShare}
               disabled={working || !hasItems}
               aria-expanded={shareOpen}
               title="Share on WhatsApp, Instagram, Facebook…"
@@ -904,6 +906,7 @@ function Editor({ id }) {
           text={shareText}
           whatsapp={whatsappNumber(customerPhone, cur)}
           onClose={() => setShareOpen(false)}
+          anchor={shareBtn}
         />
       )}
 

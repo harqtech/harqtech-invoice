@@ -270,6 +270,7 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
   const [tab, setTab] = useState("form");
 
   // "Share receipt" panel (WhatsApp, Instagram, Facebook… as a PDF or picture).
+  const shareBtn = useRef(null);
   const [shareOpen, setShareOpen] = useState(Boolean(seedShare));
 
   // Load the receipt (edit mode), customers, templates and the next number.
@@ -661,7 +662,8 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
           <button
             type="button"
             className="btn max-lg:w-12 max-lg:!px-0"
-            onClick={openShare}
+            ref={shareBtn}
+            onClick={shareOpen ? () => setShareOpen(false) : openShare}
             disabled={disabled || !hasItems || (!rec && readOnly)}
             aria-expanded={shareOpen}
             title="Share on WhatsApp, Instagram, Facebook…"
@@ -721,6 +723,7 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
           text={shareText}
           whatsapp={whatsappNumber(customerPhone, f.currency)}
           onClose={() => setShareOpen(false)}
+          anchor={shareBtn}
         />
       )}
 

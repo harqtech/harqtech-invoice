@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { downloadBlob } from "../api.js";
 import { canShareType, whatsappLink } from "../docOut.js";
 import {
@@ -28,16 +29,81 @@ const FORMATS = {
  *
  * getPdf / getImage: async () => Blob. text: the chat message.
  * whatsapp: the customer's WhatsApp number ("" lets WhatsApp ask).
+ * anchor: ref to the Share button. The panel then pops up from that button
+ * (below it, or above it when the button is at the bottom of the screen, as
+ * on phones), and closes on a tap outside it or Escape.
  */
-export default function ShareDoc({ kind, fileBase, getPdf, getImage, text, whatsapp, onClose }) {
+export default function ShareDoc({ kind, fileBase, getPdf, getImage, text, whatsapp, onClose, anchor }) {
   const noun = kind === "invoice" ? "invoice" : "receipt";
   const [format, setFormat] = useState("pdf");
   const [files, setFiles] = useState({}); // format -> { blob } | { error }
   const [note, setNote] = useState("");
   const makers = useRef({ pdf: getPdf, image: getImage });
+  const closeRef = useRef(onClose);
   useEffect(() => {
     makers.current = { pdf: getPdf, image: getImage };
+    closeRef.current = onClose;
   });
+
+  // Pop up from the Share button, and follow it when the page moves.
+  const box = useRef(null);
+  useLayoutEffect(() => {
+    const btn = anchor?.current;
+    const el = box.current;
+    if (!btn || !el) return undefined;
+    const place = () => {
+      const r = btn.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      const gap = 10;
+      const edge = 12;
+      const width = Math.min(420, vw - edge * 2);
+      const left = Math.min(Math.max(edge, r.right - width), vw - edge - width);
+      const below = vh - r.bottom - gap - edge;
+      const above = r.top - gap - edge;
+      const up = below < 360 && above > below;
+      el.dataset.side = up ? "up" : "down";
+      el.style.left = `${left}px`;
+      el.style.width = `${width}px`;
+      el.style.top = up ? "" : `${r.bottom + gap}px`;
+      el.style.bottom = up ? `${vh - r.top + gap}px` : "";
+      el.style.setProperty("--share-max-h", `${Math.max(200, up ? above : below)}px`);
+      el.style.setProperty("--share-arrow-x", `${Math.min(Math.max(r.left + r.width / 2 - left, 22), width - 22)}px`);
+      el.style.visibility = "visible";
+    };
+    place();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null;
+    ro?.observe(btn);
+    if (btn.parentElement) ro?.observe(btn.parentElement);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    el.focus({ preventScroll: true });
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [anchor]);
+
+  // Close on a tap outside (the Share button itself toggles it) or Escape.
+  useEffect(() => {
+    if (!anchor) return undefined;
+    const down = (e) => {
+      if (box.current?.contains(e.target) || anchor.current?.contains(e.target)) return;
+      closeRef.current?.();
+    };
+    const key = (e) => {
+      if (e.key !== "Escape") return;
+      closeRef.current?.();
+      anchor.current?.focus();
+    };
+    document.addEventListener("pointerdown", down);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", down);
+      document.removeEventListener("keydown", key);
+    };
+  }, [anchor]);
 
   // Make the chosen file as soon as it is picked (once per format; again on "Try again").
   const started = useRef({});
@@ -92,8 +158,11 @@ export default function ShareDoc({ kind, fileBase, getPdf, getImage, text, whats
     }
   };
 
-  return (
-    <section className="panel flex flex-col gap-4" aria-label={`Share ${noun}`}>
+  const panel = (
+    <section
+      className={`panel flex flex-col gap-4 ${anchor ? "max-h-[var(--share-max-h)] overflow-y-auto overscroll-contain !p-5 shadow-[0_12px_40px_rgba(16,24,40,0.22)]" : ""}`}
+      aria-label={anchor ? undefined : `Share ${noun}`}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <h2 className="text-[17px] font-bold">Share {noun}</h2>
@@ -198,5 +267,26 @@ export default function ShareDoc({ kind, fileBase, getPdf, getImage, text, whats
             : `WhatsApp opens with the message ready and the ${fmt.noun} downloads, so you can attach it in the chat. For Instagram or Facebook, post the downloaded picture.`)}
       </p>
     </section>
+  );
+
+  if (!anchor || typeof document === "undefined") return panel;
+  return createPortal(
+    <div
+      ref={box}
+      role="dialog"
+      aria-label={`Share ${noun}`}
+      tabIndex={-1}
+      data-side="down"
+      className="group fixed z-[35] outline-none"
+      style={{ visibility: "hidden" }}
+    >
+      {/* Pointer to the Share button. */}
+      <span
+        aria-hidden="true"
+        className="absolute left-[calc(var(--share-arrow-x)-8px)] h-4 w-4 rotate-45 border-line bg-surface group-data-[side=down]:-top-2 group-data-[side=down]:border-l group-data-[side=down]:border-t group-data-[side=up]:-bottom-2 group-data-[side=up]:border-b group-data-[side=up]:border-r"
+      />
+      {panel}
+    </div>,
+    document.body,
   );
 }
