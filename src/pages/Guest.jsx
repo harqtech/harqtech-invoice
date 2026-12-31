@@ -11,8 +11,8 @@ import { usePageMeta } from "../usePageMeta.js";
 
 const KEY = "harqtech-invoice-draft";
 const blank = () => ({
-  from: { name: "Your Business Name", email: "hello@yourbusiness.com" },
-  to: { name: "Customer Name", email: "customer@email.com" },
+  from: { name: "Your Business Name", email: "hello@yourbusiness.com", address: "" },
+  to: { name: "Customer Name", phone: "" },
   number: "INV-0001",
   status: "Pending",
   issued: today(),
@@ -33,8 +33,8 @@ function HowTo() {
     >
       <h2 id="how-to">How to make an invoice with this free generator</h2>
       <ol>
-        <li>Type your business name and email at the top, so your customer knows who the invoice is from.</li>
-        <li>Add your customer's name and email.</li>
+        <li>Type your business name, email and address at the top, so your customer knows who the invoice is from.</li>
+        <li>Add your customer's name and phone number.</li>
         <li>Check the invoice number and the dates. The due date starts 14 days after today, and you can change it.</li>
         <li>Pick the currency, then add each product or service on its own line, with a quantity and a price.</li>
         <li>Add a discount or tax if you need them. Tax is worked out after the discount.</li>
@@ -125,8 +125,12 @@ export default function Guest() {
         as: "blob",
         timeout: 15000,
         body: {
-          business_details: { name: inv.from.name, email: inv.from.email },
-          customer_details: { name: inv.to.name, email: inv.to.email },
+          business_details: {
+            name: inv.from.name,
+            email: inv.from.email,
+            address_line1: inv.from.address || "",
+          },
+          customer_details: { name: inv.to.name, phone: inv.to.phone || "" },
           number: inv.number,
           issue_date: inv.issued,
           due_date: inv.due,

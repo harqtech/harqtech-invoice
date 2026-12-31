@@ -361,8 +361,8 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
     rec?.customer_snapshot && typeof rec.customer_snapshot === "object"
       ? rec.customer_snapshot
       : null;
-  const customerEmail =
-    customer?.email || (f.customer === rec?.customer ? snapshot?.email : "");
+  const customerPhone =
+    customer?.phone || (f.customer === rec?.customer ? snapshot?.phone : "");
 
   // Live preview: the server returns the exact HTML the PDF will use.
   const previewBody = useMemo(() => {
@@ -799,13 +799,13 @@ function Editor({ id, seed, seedNotice, seedError, seedShare, initialTemplate })
                   <FieldError error={err} name="customer" />
                 </label>
                 <label className="lbl">
-                  Customer email
+                  Phone number
                   <input
                     className="in bg-app"
-                    type="email"
+                    type="tel"
                     readOnly
-                    value={customerEmail || ""}
-                    placeholder={f.customer ? "No email on file" : ""}
+                    value={customerPhone || ""}
+                    placeholder={f.customer ? "No phone number on file" : ""}
                   />
                 </label>
               </div>

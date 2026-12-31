@@ -42,11 +42,16 @@ export default function InvoicePreview({ inv, bare = false }) {
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <div className="grid h-10 w-10 place-items-center rounded-[10px] bg-sky-deep font-display font-extrabold text-white">
-            {(inv.from.name || "Y").charAt(0).toUpperCase()}
-          </div>
+          {/* Free invoices have no logo upload, so the contacts sit at the left edge. */}
+          {(inv.from.address || inv.from.email) && (
+            <div className="min-w-0 text-xs text-ink-muted">
+              {inv.from.address && (
+                <p className="whitespace-pre-line">{inv.from.address}</p>
+              )}
+              {inv.from.email && <p>{inv.from.email}</p>}
+            </div>
+          )}
           <p className="mt-3 text-sm font-bold">{inv.from.name}</p>
-          <p className="text-xs text-ink-muted">{inv.from.email}</p>
         </div>
         <div className="max-w-[50%] shrink-0 text-right">
           <p
@@ -74,8 +79,10 @@ export default function InvoicePreview({ inv, bare = false }) {
       >
         <div className="min-w-0">
           <p className={CAP}>Bill to</p>
-          <p className="font-semibold">{inv.to.name}</p>
-          <p className="text-xs text-ink-muted">{inv.to.email}</p>
+          <p className="font-bold">{inv.to.name}</p>
+          {inv.to.phone?.trim() && (
+            <p className="text-xs text-ink-muted">{inv.to.phone}</p>
+          )}
         </div>
         <div className="min-w-0">
           <p className={CAP}>Issued</p>

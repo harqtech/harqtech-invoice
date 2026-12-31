@@ -41,6 +41,18 @@ export default function InvoiceForm({ inv, setInv }) {
               }
             />
           </div>
+          <div className="sm:col-span-2">
+            <label className="label" htmlFor="from-address">Company address</label>
+            <textarea
+              id="from-address"
+              rows="2"
+              className="field"
+              value={inv.from.address || ""}
+              onChange={(e) =>
+                setInv({ ...inv, from: { ...inv.from, address: e.target.value } })
+              }
+            />
+          </div>
         </div>
       </section>
 
@@ -58,12 +70,16 @@ export default function InvoiceForm({ inv, setInv }) {
             />
           </div>
           <div>
-            <label className="label">Customer email</label>
+            <label className="label" htmlFor="to-phone">Phone number</label>
             <input
+              id="to-phone"
+              type="tel"
+              autoComplete="off"
+              placeholder="+234 801 234 5678"
               className="field"
-              value={inv.to.email}
+              value={inv.to.phone || ""}
               onChange={(e) =>
-                setInv({ ...inv, to: { ...inv.to, email: e.target.value } })
+                setInv({ ...inv, to: { ...inv.to, phone: e.target.value } })
               }
             />
           </div>

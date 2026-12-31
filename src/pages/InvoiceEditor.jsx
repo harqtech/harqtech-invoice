@@ -77,7 +77,7 @@ const addressLines = (o) =>
       ].filter(Boolean)
     : [];
 
-const CUST_FIELDS = ["name", "email", "phone", "address_line1", "city", "state"];
+const CUST_FIELDS = ["name", "phone"];
 const blankCust = () =>
   Object.fromEntries(CUST_FIELDS.map((k) => [k, ""]));
 const custBody = (c) =>
@@ -1111,15 +1111,9 @@ function Editor({ id }) {
                     <span className="font-semibold text-ink">
                       {selectedCustomer.name}
                     </span>
-                    {selectedCustomer.email && (
-                      <span>{selectedCustomer.email}</span>
-                    )}
                     {selectedCustomer.phone && (
                       <span>{selectedCustomer.phone}</span>
                     )}
-                    {addressLines(selectedCustomer).map((l) => (
-                      <span key={l}>{l}</span>
-                    ))}
                   </div>
                 )}
               </div>
@@ -1137,54 +1131,15 @@ function Editor({ id }) {
                     <FieldError error={custErr} name="name" />
                   </label>
                   <label className="lbl">
-                    Email
-                    <input
-                      className="in"
-                      type="email"
-                      value={f.cust.email}
-                      onChange={setCust("email")}
-                    />
-                    <FieldError error={custErr} name="email" />
-                  </label>
-                  <label className="lbl">
-                    Phone
+                    Phone number
                     <input
                       className="in"
                       type="tel"
+                      placeholder="+234 801 234 5678"
                       value={f.cust.phone}
                       onChange={setCust("phone")}
                     />
                     <FieldError error={custErr} name="phone" />
-                  </label>
-                  <label className="lbl sm:col-span-2">
-                    Street address
-                    <input
-                      className="in"
-                      type="text"
-                      value={f.cust.address_line1}
-                      onChange={setCust("address_line1")}
-                    />
-                    <FieldError error={custErr} name="address_line1" />
-                  </label>
-                  <label className="lbl">
-                    City
-                    <input
-                      className="in"
-                      type="text"
-                      value={f.cust.city}
-                      onChange={setCust("city")}
-                    />
-                    <FieldError error={custErr} name="city" />
-                  </label>
-                  <label className="lbl">
-                    State or region
-                    <input
-                      className="in"
-                      type="text"
-                      value={f.cust.state}
-                      onChange={setCust("state")}
-                    />
-                    <FieldError error={custErr} name="state" />
                   </label>
                 </div>
                 <p className="text-[13px] text-ink-muted">
